@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hindsight — 3 分钟仓库速成可视化解读</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #eef1f8;
+    --bg-panel: #f9fafd;
+    --border: #dfe4ee;
+    --border-strong: #c8d1e2;
+    --fg: #151c2c;
+    --fg-muted: #52607a;
+    --fg-subtle: #7a879e;
+    --acc1: #2563eb;
+    --acc1-soft: #eaf1ff;
+    --acc2: #0f9d7a;
+    --acc2-soft: #e6f7f2;
+    --acc3: #d97706;
+    --acc3-soft: #fef4e6;
+    --acc4: #7c3aed;
+    --acc4-soft: #f2ebff;
+    --acc5: #dc2626;
+    --acc5-soft: #feeceb;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --canvas-bg: #fcfdff;
+    --canvas-grid: rgba(37, 99, 235, 0.06);
+    --wire: #b9c5dc;
+    --code-bg: #eef2f9;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b101b;
+    --bg-elev: #111827;
+    --bg-soft: #172133;
+    --bg-panel: #0f1624;
+    --border: #233149;
+    --border-strong: #324464;
+    --fg: #eef3fb;
+    --fg-muted: #9eb0cc;
+    --fg-subtle: #6f82a3;
+    --acc1: #60a5fa;
+    --acc1-soft: rgba(96, 165, 250, 0.14);
+    --acc2: #34d399;
+    --acc2-soft: rgba(52, 211, 153, 0.14);
+    --acc3: #fbbf24;
+    --acc3-soft: rgba(251, 191, 36, 0.14);
+    --acc4: #a78bfa;
+    --acc4-soft: rgba(167, 139, 250, 0.15);
+    --acc5: #f87171;
+    --acc5-soft: rgba(248, 113, 113, 0.15);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+    --canvas-bg: #0a0f1a;
+    --canvas-grid: rgba(96, 165, 250, 0.07);
+    --wire: #304463;
+    --code-bg: #172236;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  a { color: var(--acc1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--acc1), var(--acc4));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-links a { color: var(--fg-muted); font-size: 13px; padding: 5px 10px; border-radius: 7px; font-weight: 500; }
+  .nav-links a:hover { background: var(--bg-soft); color: var(--fg); text-decoration: none; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
+  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
+  .section { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow-sm); }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .section-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--acc1); text-transform: uppercase; margin-bottom: 4px; }
+  .section-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .section-sub { margin: 4px 0 0; color: var(--fg-muted); font-size: 13.5px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
+  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .pill-red { background: var(--acc5-soft); color: var(--acc5); }
+  .pill-neutral { background: var(--bg-soft); color: var(--fg-muted); border-color: var(--border); }
+
+  .hero {
+    background:
+      radial-gradient(900px 260px at 90% -10%, var(--acc1-soft), transparent 60%),
+      radial-gradient(650px 240px at 8% 110%, var(--acc2-soft), transparent 60%),
+      var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.28; font-weight: 800; letter-spacing: -0.025em; }
+  .hero-lead { font-size: 16px; color: var(--fg-muted); max-width: 940px; margin: 0 0 22px; }
+  .hero-lead strong { color: var(--fg); }
+
+  .example-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
+  .example-label { font-size: 12px; font-weight: 700; color: var(--acc2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .example-flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1.15fr; gap: 12px; align-items: center; }
+  .ex-step { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
+  .ex-step-title { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); margin-bottom: 4px; }
+  .ex-arrow { color: var(--acc1); font-weight: 800; font-size: 18px; text-align: center; }
+
+  .fact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .fact-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .fact-k { font-size: 12px; color: var(--fg-subtle); font-weight: 600; margin-bottom: 4px; }
+  .fact-v { font-size: 14px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+  .fact-d { font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; }
+
+  .panel-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg-tabs { display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; flex-wrap: wrap; }
+  .seg-tab { border: none; background: transparent; color: var(--fg-muted); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .seg-tab.active { background: var(--bg-elev); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .panel-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.98fr); gap: 16px; align-items: start; }
+  .canvas-frame {
+    background: radial-gradient(circle at 1px 1px, var(--canvas-grid) 1px, transparent 0) 0 0 / 20px 20px, var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-muted); }
+  .canvas-dots { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-r { background: #f87171; }
+  .dot-y { background: #fbbf24; }
+  .dot-g { background: #34d399; }
+  .status-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--acc2); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); animation: pulse-ring 1.6s infinite; }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc2) 55%, transparent); }
+    70% { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .svg-wrap { padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
+  svg#live-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .node-group { cursor: pointer; }
+  .node-box { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
+  .node-group:hover .node-box { stroke: var(--acc1); stroke-width: 2.2; }
+  .canvas-hint { padding: 8px 14px; border-top: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-subtle); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  .side-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .side-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .step-counter { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--acc1-soft); color: var(--acc1); }
+  .narration-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .narr-item { border: 1px solid var(--border); background: var(--bg-elev); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: all 0.2s ease; opacity: 0.72; }
+  .narr-item:hover { opacity: 0.96; border-color: var(--border-strong); }
+  .narr-item.active { opacity: 1; border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 55%, var(--bg-elev)); box-shadow: 0 3px 12px color-mix(in srgb, var(--acc1) 14%, transparent); padding: 10px 12px; }
+  .narr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .narr-step-tag { font-size: 11px; font-weight: 800; color: var(--acc1); }
+  .narr-file { font-size: 10.5px; color: var(--fg-subtle); background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+  .narr-title { font-size: 12.8px; font-weight: 700; }
+  .narr-desc { display: none; margin-top: 4px; font-size: 12.2px; color: var(--fg-muted); line-height: 1.5; }
+  .narr-item.active .narr-desc { display: block; }
+
+  .inspector-box { border-top: 1px solid var(--border); background: var(--bg-elev); padding: 13px 15px; }
+  .inspector-k { font-size: 11.5px; font-weight: 700; color: var(--acc4); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .inspector-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+  .inspector-body { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 8px; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--fg); }
+
+  .gem-list { display: flex; flex-direction: column; gap: 12px; }
+  details.gem-card { border: 1px solid var(--border); background: var(--bg-panel); border-radius: 14px; overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  details.gem-card[open] { border-color: var(--acc1); background: var(--bg-elev); box-shadow: var(--shadow-sm); }
+  details.gem-card summary { list-style: none; cursor: pointer; padding: 16px 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
+  details.gem-card summary::-webkit-details-marker { display: none; }
+  .gem-num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .gem-num-1 { background: var(--acc1-soft); color: var(--acc1); }
+  .gem-num-2 { background: var(--acc2-soft); color: var(--acc2); }
+  .gem-num-3 { background: var(--acc4-soft); color: var(--acc4); }
+  .gem-title { font-size: 15.5px; font-weight: 800; margin: 0 0 4px; }
+  .gem-oneliner { font-size: 13.5px; color: var(--fg-muted); margin: 0; }
+  .gem-toggle { font-size: 12px; font-weight: 700; color: var(--acc1); background: var(--acc1-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+  details.gem-card[open] .gem-toggle::after { content: " 收起"; }
+  details.gem-card:not([open]) .gem-toggle::after { content: " 展开深挖"; }
+  .gem-detail { padding: 14px 20px 18px 68px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gem-subcard { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .gem-subcard h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--fg); }
+  .gem-subcard p { margin: 0; color: var(--fg-muted); font-size: 13px; }
+  .gem-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-muted); }
+
+  .evo-results-grid, .product-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
+  .timeline, .journey-list { display: flex; flex-direction: column; gap: 9px; }
+  .stage-row, .journey-row { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: start; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+  .stage-row.deferred { opacity: 0.65; border-style: dashed; }
+  .journey-row { cursor: pointer; transition: all 0.15s ease; }
+  .journey-row:hover { border-color: var(--border-strong); }
+  .journey-row.active { border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 45%, var(--bg-elev)); }
+  .stage-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; text-align: center; }
+  .st-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .st-green { background: var(--acc2-soft); color: var(--acc2); }
+  .st-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .st-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .st-red { background: var(--acc5-soft); color: var(--acc5); }
+  .st-neutral { background: var(--bg-soft); color: var(--fg-subtle); }
+  .stage-name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .stage-desc { font-size: 12.5px; color: var(--fg-muted); }
+  .journey-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--fg-subtle); }
+  .journey-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
+
+  .chart-card, .boundary-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .metric-tabs, .bound-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .metric-tab, .bound-tab { border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg-muted); padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .metric-tab.active, .bound-tab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .bars, .bound-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 8px; }
+  .bar-track { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .insight-list { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .insight-item { font-size: 12.5px; color: var(--fg-muted); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+  .insight-item strong { color: var(--fg); }
+  .bound-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .bound-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .bound-item-title { font-size: 13px; font-weight: 700; }
+  .bound-item-desc { font-size: 12.3px; color: var(--fg-muted); }
+
+  .map-layers { display: grid; grid-template-columns: 1.38fr 0.84fr 0.78fr; gap: 14px; }
+  .layer-col { border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px; }
+  .layer-col.core { border-top: 3px solid var(--acc1); }
+  .layer-col.ext { border-top: 3px solid var(--acc3); }
+  .layer-col.skip { border-top: 3px solid var(--fg-subtle); opacity: 0.86; }
+  .layer-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .layer-title .pill { white-space: nowrap; flex-shrink: 0; }
+  .mod-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mod-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .mod-role { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 6px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table.comp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 740px; }
+  .comp-table th, .comp-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .comp-table th { background: var(--bg-soft); font-weight: 700; font-size: 12.5px; color: var(--fg); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr.highlight-row td { background: color-mix(in srgb, var(--acc1-soft) 52%, var(--bg-elev)); }
+  .comp-name { font-weight: 800; font-size: 13.5px; margin-bottom: 2px; }
+  .comp-tag { font-size: 11.5px; color: var(--fg-subtle); }
+
+  .roadmap-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 18px; }
+  .read-list { display: flex; flex-direction: column; gap: 10px; }
+  .read-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; }
+  .read-idx { width: 28px; height: 28px; border-radius: 50%; background: var(--acc1); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .read-time { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); background: var(--bg-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .quickrun-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+  pre.cmd { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); border: 1px solid var(--border); font-size: 11.8px; overflow-x: auto; line-height: 1.55; color: var(--fg); }
+  .footer-note { text-align: center; font-size: 12px; color: var(--fg-subtle); padding-top: 8px; }
+
+  @media (max-width: 960px) {
+    .example-flow { grid-template-columns: 1fr; }
+    .ex-arrow { transform: rotate(90deg); }
+    .fact-grid { grid-template-columns: repeat(2, 1fr); }
+    .live-grid, .evo-results-grid, .product-grid, .map-layers, .roadmap-grid { grid-template-columns: 1fr; }
+    .gem-detail { grid-template-columns: 1fr; padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <span class="brand-badge">H</span>
+      <span>Hindsight 仓库速成解读</span>
+    </div>
+    <div class="nav-links">
+      <a href="#overview">30秒速览</a>
+      <a href="#live-panel">活架构面板</a>
+      <a href="#highlights">3大亮点</a>
+      <a href="#adaptive">演进与跑分</a>
+      <a href="#repomap">仓库地图</a>
+      <a href="#compare">同类对比</a>
+      <a href="#roadmap">30分钟读码</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="btn-theme" type="button">切换暗色面板</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section class="hero" id="overview">
+    <div class="pills">
+      <span class="pill pill-blue">Agent 记忆引擎 + 开放基准评测</span>
+      <span class="pill pill-green">单库 PostgreSQL + pgvector · 零图数据库</span>
+      <span class="pill pill-purple">74.6k ★ · 5,932 文件 · 开源 0.8B 决策模型</span>
+      <span class="pill pill-neutral">hindsightai/hindsight · v1.3.2</span>
+    </div>
+    <h1>Hindsight：单库 PostgreSQL 仿生记忆引擎——让 0.8B 决策小模型做判断、大模型只管写</h1>
+    <p class="hero-lead">一句话看懂：<strong>Hindsight</strong> 是一个让 AI Agent 真正“越用越聪明”的开源记忆引擎，不靠外挂图数据库，只用单个 <strong>PostgreSQL + pgvector</strong> 就把记忆拆成 <strong>原始事实 → 带证据的观察结论 → 自动刷新的心智 Wiki 页</strong> 四层；检索时并行跑 4 路召回（语义/BM25/图谱/时间），并把高频微判断交给开源 <strong>0.8B System-1 决策小模型</strong>——在 <strong>LongMemEval-S 拿到 94.6%</strong>，在 <strong>1000 万 Token 的 BEAM 拿到 64.1%</strong>。</p>
+
+    <div class="example-box">
+      <div class="example-label">● 举个最直观的真实场景：当用户改变主意时，它怎么“学会”而不是被旧记忆误导？</div>
+      <div class="example-flow">
+        <div class="ex-step">
+          <div class="ex-step-title">① 隔了几周存入两条矛盾信息</div>
+          第 1 周存入：“用户很喜欢 React 的组件模型”；第 3 周存入：“用户已切到 Vue，不再用 React”。然后调 <code>reflect()</code> 问该推荐什么前端教程。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">② 后台巩固修正信念 + 4 路并行召回</div>
+          后台巩固器不会粗暴覆盖，而是把旧观察演进成带 <code>proof_count</code> 与时间线的完整结论；<code>reflect()</code> 自顶向下查 Wiki 页 → 观察 → 原始事实并验鲜。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">③ 给出有理有据、带溯源 ID 的回答</div>
+          精准推荐 <strong>Vue</strong>（并知道用户曾有 React 背景、避开推 React），同时返回逐条核验过的 <code>based_on</code> 证据 ID 列表。
+        </div>
+      </div>
+    </div>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-k">它真正解决什么痛点</div>
+        <div class="fact-v">让记忆会演进，而非静态向量切片</div>
+        <div class="fact-d">彻底解决普通 RAG 面对信念反转、双时间轴（发生 vs 提及）和千万 Token 多跳查询的崩盘。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">最适合谁来深读</div>
+        <div class="fact-v">做 Agent 记忆 / RAG 的架构师</div>
+        <div class="fact-d">堪称单库混合检索、RRF 踩坑治理与“大小模型分工（System 1/2）”的教科书级源码。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">部署与运维门槛</div>
+        <div class="fact-v">单库 PostgreSQL（或内置 pg0）</div>
+        <div class="fact-d">无需额外运维 Neo4j / 独立向量库；提供全合一 Docker、FastAPI、FastMCP 与 4 语言 SDK。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">为什么含金量极高</div>
+        <div class="fact-v">开源专用权重 + 坦诚公开反直觉坑</div>
+        <div class="fact-d">附带 0.8B/114M/112M 开源记忆模型，并用真实评测揭露了经典重排器与 Listwise 的翻车点。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="live-panel">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
+        <h2 class="section-title">活的系统运转面板：看懂一条记忆如何从写入走向反思</h2>
+        <p class="section-sub">不用一头扎进 5,932 个文件——切换核心读写主链路与后台巩固/评测闭环，点击任意模块直查对应源码。</p>
+      </div>
+      <div class="panel-controls">
+        <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
+        <button class="btn btn-primary" id="btn-play" type="button">⏸ 暂停动画</button>
+        <button class="btn" id="btn-next-step" type="button">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="panel-toolbar">
+      <div class="seg-tabs" role="tablist">
+        <button class="seg-tab active" data-flow="core" type="button">场景 1：Retain 写入 → 单库四边图谱 → 4 路 Recall → Reflect 反思</button>
+        <button class="seg-tab" data-flow="consolidate" type="button">场景 2：0.8B 决策分流、自动刷新心智页与 AMB 开放评测</button>
+      </div>
+      <span class="pill pill-neutral" id="flow-summary-pill">仿生四层认知栈：原始事实 → 证据观察 → 自动刷新心智页</span>
+    </div>
+
+    <div class="live-grid">
+      <div class="canvas-frame">
+        <div class="canvas-bar">
+          <div class="canvas-dots">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span class="mono" id="canvas-title" style="margin-left:6px;">hindsight :: retain_recall_reflect_loop</span>
+          </div>
+          <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="live-svg" viewBox="0 0 820 465" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 点击画布中任意模块方框，可在右侧底部查看对应职责与仓库真实路径</span>
+          <span class="mono">6 模块全景 · 零代码墙</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="side-head">
+          <span>实时运行旁白（白话同步）</span>
+          <span class="step-counter" id="step-counter">第 1 / 6 步</span>
+        </div>
+        <div class="narration-list" id="narration-list"></div>
+        <div class="inspector-box" id="inspector-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="highlights">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
+        <h2 class="section-title">最值得抄作业的 3 个设计亮点</h2>
+        <p class="section-sub">默认只露 1~2 句人话精华；点击任意卡片展开看底层机制、真实省钱/提分数据与源码入口。</p>
+      </div>
+      <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
+    </div>
+
+    <div class="gem-list">
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-1">01</span>
+          <div>
+            <h3 class="gem-title">“大模型只管写，0.8B 决策小模型管判断”——System-1 分流让综合成本直降 19 倍</h3>
+            <p class="gem-oneliner">记忆系统里绝大多数 Token 都浪费在重复的是/否微判断上。Hindsight 把分流、重排、证据充分性与页面脏检查全交给开源 0.8B 决策模型（167 ms），把大模型彻底解放出来只做综合写作。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 真实跑出来的硬核收益</h4>
+            <p>给 <code>gemini-3.8-flash</code> 加上 <code>hs-decide-1-flash</code> 后，总费用降 <strong>2.5×</strong>、Reflect 输入 Token 从 <strong>45K 压到 7.5K</strong>（省 4.6×）且质量还反升 +2.2 分；更炸裂的是给弱模型 <code>glm-5.3-flash</code> 挂上它后，巩固准确率从 <strong>36 飙到 84</strong>，综合 <strong>87.1 分仅花 $7.72/千例</strong>（追平 $147/千例的 <code>gemini-3.8-flash</code>，便宜 <strong>19 倍</strong>）。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你自己的 Agent 里？</h4>
+            <p>把你系统里所有 LLM 调用过一遍，凡是<strong>二分类/选选项/打分判断</strong>（要不要跳过？相关吗？够不够回答？）统统拆给轻量类型化小模型（带大模型降级兜底），只在真正需要写长文/做合成时才请旗舰模型。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>hindsight-api-slim/hindsight_api/engine/decision_model.py</code> · <code>hindsight-api-slim/hindsight_api/engine/consolidation/triage.py</code> · <code>hindsight-api-slim/hindsight_api/engine/search/decision_reranker.py</code></span>
+            <span>关联文档：<code>hindsight-docs/docs/developer/decision-models.mdx</code> · <code>hindsight-docs/blog/2026-11-03-hindsight-models.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-2">02</span>
+          <div>
+            <h3 class="gem-title">仿生四层认知隔离：事实 → 观察 → 活的 Wiki 页（冲突只演进、绝不静默覆盖）</h3>
+            <p class="gem-oneliner">不把聊天记录糊进一张扁平向量表，而是按说话人视角拆开 <code>world</code> / <code>experience</code> 事实、记双时间轴、沉淀带 <code>proof_count</code> 的观察结论，并投影成不互相循环引用的常驻 Wiki 页。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 它怎么防“越用越乱”的记忆漂移？</h4>
+            <p>遇到前后矛盾不是直接删旧改新，而是<strong>保留历史演变与证据数</strong>；日期先后比较全在 Python 代码里算，绝不指望小模型心算时间；心智 Wiki 页<strong>只准从观察层投影</strong>、严禁页面引用页面，既杜绝自我放大幻觉，又让 <code>reflect()</code> 读常驻结论达到 O(1) 速度。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你自己的 Agent 里？</h4>
+            <p>做长期记忆别直接 <code>UPDATE</code> 覆盖旧记录：保留不可变的原始事实账本，异步提炼带 <code>source_memory_ids</code> 溯源和水位标记的派生结论，查询时自顶向下从摘要按需下钻原件。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py</code> · <code>hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py</code> · <code>hindsight-api-slim/hindsight_api/engine/memories/base.py</code></span>
+            <span>关联文档：<code>hindsight-docs/docs/developer/observations.mdx</code> · <code>hindsight-docs/docs/developer/pages.mdx</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-3">03</span>
+          <div>
+            <h3 class="gem-title">单库 PostgreSQL 四路混合检索：把生产里最隐蔽的 4 个坑全在 SQL 层封死</h3>
+            <p class="gem-oneliner">语义 HNSW、IDF 过滤 BM25、三信号图谱扩展与时间分桶全跑在单个 PostgreSQL 内，并改用有界乘法加权与按 <code>max_tokens</code> 贪心打包替代粗糙的 <code>top-k</code>。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 源码里藏着的硬核工程细节</h4>
+            <p>① BM25 先查 <code>pg_stats.most_common_elems</code> 剔除高频词，避免 <code>ts_rank_cd</code> 卡死 60 秒；② 图谱实体共现加 <code>tanh(count*0.5)</code> 阻尼和 <code>LATERAL</code> 上限，防 <code>user</code> 超级节点淹没因果边；③ 巩固去重刻意换掉 RRF 改用轮询 <code>interleave_fusion</code>，防止语义第一名的同义项被压死；④ 辅助信号乘法加权锁死在 <code>[-23%, +27%]</code> 内。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你自己的系统里？</h4>
+            <p>别再写死 <code>top_k=10</code> 了，改成按 <code>max_tokens</code> 预算贪心装填（遇超大单条跳过不早截）；而且在急着同时运维 Neo4j + Qdrant + ES 前，先看看单库 PG 偏索引 + 单 CTE 能打到什么高度。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py</code> · <code>hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py</code> · <code>hindsight-api-slim/hindsight_api/engine/search/fusion.py</code> · <code>hindsight-api-slim/hindsight_api/engine/search/reranking.py</code></span>
+            <span>关联文档：<code>hindsight-docs/docs/developer/retrieval.md</code> · <code>hindsight-docs/docs/developer/storage.md</code></span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="adaptive">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">ARCHITECTURE EVOLUTION &amp; EMPIRICAL BENCHMARKS</div>
+        <h2 class="section-title">6 层仿生记忆架构怎么叠起来的？真实评测跑出了什么数字？</h2>
+        <p class="section-sub">左边看从原始事实到 0.8B 决策模型的 6 层演进，右边直接看仓库里实打实的榜单与编程 Agent 降本成绩。</p>
+      </div>
+    </div>
+
+    <div class="evo-results-grid">
+      <div class="timeline">
+        <div class="stage-row">
+          <span class="stage-badge st-blue">Layer 1</span>
+          <div>
+            <div class="stage-name">双时间轴 + 视角分离事实抽取（<code>retain</code>）</div>
+            <div class="stage-desc">严格区分 <code>world</code> 与 <code>experience</code> 视角，并分别记录事件发生时间与被提及时间。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-blue">Layer 2</span>
+          <div>
+            <div class="stage-name">单库 PostgreSQL 四边图谱存储（<code>PostgresMemories</code>）</div>
+            <div class="stage-desc">单库 ACID 同步存向量与实体/时间/语义/因果四类边，支持内置 <code>pg0</code> 零配置启动与 Oracle 23ai。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-blue">Layer 3</span>
+          <div>
+            <div class="stage-name">四路并行召回与 Token 预算打包（<code>TEMPR</code>）</div>
+            <div class="stage-desc">偏索引 HNSW + 低频词 BM25 + 单 CTE 图扩展 + 分桶时间检索，按 <code>max_tokens</code> 打包。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-purple">Layer 4</span>
+          <div>
+            <div class="stage-name">后台异步信念巩固（<code>observations</code>）</div>
+            <div class="stage-desc">将原始事实提炼为带 <code>proof_count</code> 与 JSONB 历史的观察结论，自动合并相似度 &gt;=0.97 的重复项。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-amber">Layer 5</span>
+          <div>
+            <div class="stage-name">分层反思与活的 Wiki 心智页（<code>reflect</code> / <code>pages</code>）</div>
+            <div class="stage-desc">注入性格倾向与硬指令；常驻页按水位增量改写，还能用 <code>hindsight fs mount</code> 挂载为本地 Markdown。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-green">Layer 6</span>
+          <div>
+            <div class="stage-name">开源 0.8B 决策小模型与 AMB 评测（<code>hs-decide-1-flash</code>）</div>
+            <div class="stage-desc">把 System-1 判断从大模型拆出，并用黑盒陷阱集与开放 AMB 基准严控每次改动。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div>
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">Hindsight 真实基准与降本成绩（核对自仓库文档）</div>
+          <div style="font-size:12px;color:var(--fg-muted);">数据直接取自 <code>HomeBenchmarks.tsx</code>、<code>blog/2026-04-02-beam-sota.md</code>、<code>2026-11-03-hindsight-models.md</code> 与 <code>coding-agents/README.md</code></div>
+        </div>
+
+        <div class="metric-tabs" id="metric-tabs">
+          <button class="metric-tab active" data-metric="leaderboards" type="button">记忆准确率榜单 (AMB)</button>
+          <button class="metric-tab" data-metric="beam10m" type="button">千万 Token 极限 (BEAM)</button>
+          <button class="metric-tab" data-metric="decision" type="button">0.8B 决策小模型降本</button>
+          <button class="metric-tab" data-metric="sdebench" type="button">真实编程 Agent 降本</button>
+        </div>
+
+        <div class="bars" id="metric-bars"></div>
+
+        <div class="insight-list">
+          <div class="insight-item"><strong>反直觉发现 1：</strong><strong>裸 RRF（10/19）竟然打赢了本地 MiniLM 重排器（6/19）</strong>——因为经典交叉编码器对记忆时间戳和提问日期完全失明，而感知日期的 0.8B 决策模型直接拿下 <strong>19/19</strong>。</div>
+          <div class="insight-item"><strong>反直觉发现 2：</strong><strong>Listwise 横向排序赢了 Recall@1（0.94 vs 0.87），却让最终回答质量暴跌 20 分（0.59 vs 0.79）</strong>——Agent 需要同时喂几十条记忆，横向挑第一名破坏了长尾校准，逐条独立判断（<code>Noul</code>）反杀。</div>
+          <div class="insight-item"><strong>反直觉发现 3：</strong>在真实编程仓（<code>sdebench</code>）里，强模型没记忆也能做完 60/61 题——<strong>记忆真正的业务价值是把人类反复纠偏砍掉最高 65%、Token 成本砍掉 52%</strong>。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="repomap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">DENOISED REPO MAP</div>
+        <h2 class="section-title">去噪版「仓库地图」：5,932 个文件一眼分清主次</h2>
+        <p class="section-sub">七成以上文件在自动生成 SDK、官网文档、前端与 60+ 集成插件里；真正的核心引擎全收敛在 <code>hindsight_api</code> 一棵树下。</p>
+      </div>
+    </div>
+
+    <div class="map-layers">
+      <div class="layer-col core">
+        <div class="layer-title">
+          <span>🔥 核心记忆引擎（必看）</span>
+          <span class="pill pill-blue" style="margin:0;">hindsight_api</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">1. 中枢调度与写入管线</div>
+          <div class="mod-role">管多库隔离、三级配置、事实抽取、双时间轴与崩溃检查点。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/memory_engine.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/retain/orchestrator.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">2. 四路召回、融合与决策重排</div>
+          <div class="mod-role">并行检索、RRF vs 交错融合、有界乘法加权与 0.8B 决策模型客户端。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/search/retrieval.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/search/fusion.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/search/decision_reranker.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/decision_model.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">3. 单库 PostgreSQL 向量与图存储</div>
+          <div class="mod-role">偏索引 HNSW、单 CTE 三信号图扩展、实体消歧与 4 类边构建器。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/memories/base.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/memories/pg/entity_resolver.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">4. 信念巩固与分层反思</div>
+          <div class="mod-role">观察分流、冲突调和、水位增量心智页与带引用核验的 Reflect 循环。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/consolidation/triage.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/engine/reflect/agent.py</span></div>
+        </div>
+      </div>
+      <div class="layer-col ext">
+        <div class="layer-title">
+          <span>🧩 协议入口与评测工具</span>
+          <span class="pill pill-amber" style="margin:0;">按需看</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">REST、FastMCP 与异步 Worker</div>
+          <div class="mod-role">FastAPI 路由、按库隔离 MCP 工具、SKIP LOCKED 调度器与扩展点。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-api-slim/hindsight_api/api/http.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/api/mcp.py</span><span class="file-chip mono">hindsight-api-slim/hindsight_api/worker/poller.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">黑盒评测与 AMB 榜单运行器</div>
+          <div class="mod-role">无模型故事测试、真 LLM 陷阱评测与锁定版本的 AMB 跑分入口。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-system-tests/README.md</span><span class="file-chip mono">hindsight-system-evals/README.md</span><span class="file-chip mono">hindsight-system-evals/hindsight_system_evals/amb.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">Rust CLI 与本地守护进程</div>
+          <div class="mod-role">支持 <code>hindsight fs mount</code> 把心智页挂成 Markdown 文件的 CLI 与内嵌服务。</div>
+          <div class="file-chips"><span class="file-chip mono">hindsight-cli/</span><span class="file-chip mono">hindsight-embed/</span></div>
+        </div>
+      </div>
+      <div class="layer-col skip">
+        <div class="layer-title">
+          <span>🧹 直接跳过</span>
+          <span class="pill pill-neutral" style="margin:0;">约 70%+ 文件</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>hindsight-api-slim/tests/</code>（约 500 文件）</div>
+          <div class="mod-role">庞大的单元与集成测试集，查边界行为时再翻，初读完全跳过。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>hindsight-clients/</code> 与 <code>hindsight-control-plane/</code></div>
+          <div class="mod-role">OpenAPI 自动生成的 4 语言客户端 SDK 与 Next.js 管理后台。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>hindsight-integrations/</code> 与 <code>hindsight-docs/</code></div>
+          <div class="mod-role">60+ 框架/编程 Agent 胶水插件与文档站点构建文件。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
+        <h2 class="section-title">同类记忆方案对比：Hindsight vs Mem0 vs Zep/Graphiti vs 普通 RAG</h2>
+        <p class="section-sub">放进 2026 Agent 记忆生态坐标里，一眼看清 Hindsight 的不可替代优势与它不适合的场景。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:20%;">方案</th>
+            <th style="width:24%;">存储与运维成本</th>
+            <th style="width:21%;">记忆结构与检索机制</th>
+            <th style="width:18%;">主要代价 / 局限</th>
+            <th style="width:17%;">什么情况选它</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td>
+              <div class="comp-name">Hindsight（本仓库）</div>
+              <div class="comp-tag">单库仿生记忆引擎 + 决策模型</div>
+            </td>
+            <td><strong>单库 PostgreSQL + pgvector</strong>（或内置 <code>pg0</code> / Oracle 23ai），零独立图库</td>
+            <td><strong>四层认知架构</strong> + 4 路并行 SQL + 0.8B System-1 分流 + Token 预算打包</td>
+            <td>写入与后台巩固链路较重；如果只是查静态文档库属于杀鸡用牛刀</td>
+            <td>长周期 Agent、用户偏好会反复变化、需要千万 Token 多跳与时间推理</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">Mem0</div>
+              <div class="comp-tag">轻量级记忆 API</div>
+            </td>
+            <td>向量库 +（开图模式时）额外挂接 Neo4j / Kuzu</td>
+            <td>抽取原子用户/会话记忆，向量召回 + LLM 就地增删改</td>
+            <td>就地覆盖容易丢演变过程；百万级以上多跳整合能力较弱</td>
+            <td>想 5 分钟给普通聊天机器人加上轻量用户画像与简单偏好记忆</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">Zep / Graphiti</div>
+              <div class="comp-tag">双时间知识图谱引擎</div>
+            </td>
+            <td>以图数据库为核心（<strong>Neo4j / FalkorDB</strong>）外加向量索引</td>
+            <td>严谨的双时间实体/关系图谱，支持显式边失效（<code>t_invalid</code>）</td>
+            <td>图库运维成本较高；缺少内建活 Wiki 心智页与 0.8B 决策分流模型</td>
+            <td>团队已稳定运维 Neo4j，核心诉求是严格的实体关系失效图谱</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">普通向量 RAG</div>
+              <div class="comp-tag">无状态文档切片检索</div>
+            </td>
+            <td>任意单个向量库，架构最简单</td>
+            <td>单一余弦相似度召回 + 固定 <code>top_k</code> 切片</td>
+            <td>新旧矛盾切片一起塞给模型；时间与多跳场景严重退化（BEAM 10M 仅 <strong>24.9%</strong>）</td>
+            <td>公司规章、帮助文档等静态知识库问答</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
+        <h2 class="section-title">如果你只花 30 分钟读源码，按这 5 个入口直切心脏</h2>
+        <p class="section-sub">跳过 98% 的外围代码，顺着这 5 处看一遍，就能吃透 Hindsight 最值钱的工程架构。</p>
+      </div>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="read-list">
+        <div class="read-step">
+          <span class="read-idx">1</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">hindsight-api-slim/hindsight_api/engine/search/retrieval.py</code> + <code class="mono">hindsight-api-slim/hindsight_api/engine/search/fusion.py</code>（四路召回与双融合策略）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看清四路召回如何并行触发，以及为什么巩固去重必须用 <code>interleave_fusion</code> 替代 RRF。</div>
+          </div>
+          <span class="read-time">约 5 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">2</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py</code> + <code class="mono">hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py</code>（单库 SQL 与三信号图 CTE）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">学偏索引 HNSW <code>UNION ALL</code>、<code>pg_stats</code> 低频词 BM25，以及带超级节点阻尼的单 CTE 图扩展。</div>
+          </div>
+          <span class="read-time">约 7 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">3</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py</code> + <code class="mono">hindsight-api-slim/hindsight_api/engine/memories/pg/links.py</code>（双时间轴事实抽取与建边）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">吃透说话人视角拆分（<code>world</code> vs <code>experience</code>）、双时间字段与有界时间边构建。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">4</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">hindsight-api-slim/hindsight_api/engine/consolidation/triage.py</code> + <code class="mono">hindsight-api-slim/hindsight_api/engine/decision_model.py</code>（0.8B 决策分流与巩固）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看懂 167 ms 类型化决策如何省下 ~40% 巩固大模型调用，以及失败降级保护。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">5</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">hindsight-api-slim/hindsight_api/engine/reflect/agent.py</code> + <code class="mono">hindsight-system-evals/README.md</code>（分层 Reflect 与真模型评测）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">走完 Pages → Observations → Facts 推理阶梯、引用校验与冻结陷阱/AMB 评测框架。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+      </div>
+
+      <div class="quickrun-box">
+        <div style="font-size:14px;font-weight:800;">⚡ 30 秒本地跑起来</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">一行 Docker 启动全合一服务（API <code>:8888</code>、控制台 <code>:9999</code>、MCP 与内置 <code>pg0</code>）：</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">或者一行命令直接接入本机 Claude Code / Codex / OpenCode：</div>
+<pre class="cmd">export OPENAI_API_KEY=your_api_key_here
+docker run -it --pull always --name hindsight -p 8888:8888 -p 9999:9999 \
+  -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
+  -v hindsight-data:/home/hindsight/.pg0 \
+  images.hindsight.ai/hindsight:latest
+
+# 一键接入常用编程 Agent：
+npx @vectorize-io/hindsight-coding-agents install all</pre>
+        <div style="font-size:12px;color:var(--fg-subtle);">不想用 Docker？直接 <code>pip install hindsight-api &amp;&amp; hindsight-api</code> 同样支持内置 <code>pg0</code> 零配置启动。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    repo-speed-guide v1.0 (学习 / 演进型模板) · 全部数据与源码路径核对自 <code>hindsightai/hindsight</code> · v1.3.2 (commit <code>b671bd3c3088</code>) · 100% 离线单文件 HTML
+  </div>
+</main>
+
+<script>
+(function () {
+  const DATA = {"flows":{"core":{"id":"core","tab_label":"场景 1：Retain 写入 → 单库四边图谱 → 4 路 Recall → Reflect 反思","title":"hindsight :: retain_recall_reflect_loop","pill":"仿生四层认知栈：原始事实 → 证据观察 → 自动刷新心智页","nodes":[{"id":"ingress","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. HTTP & MCP 入口","sub":"FastAPI · 按库隔离 FastMCP","role":"对外提供 REST API 与按记忆库隔离的 FastMCP 服务（/mcp/{bank_id}/），内建准入限流、取消中间件与 Memory Defense 隐私脱敏检查。","files":["hindsight-api-slim/hindsight_api/api/http.py","hindsight-api-slim/hindsight_api/api/mcp.py"]},{"id":"engine","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. MemoryEngine 中枢","sub":"多库隔离 · 三级配置继承","role":"统一调度 retain / recall / reflect / pages；通过 StaticConfigProxy 强制按 Global → Tenant → Bank 逐级解析配置，杜绝跨库串味。","files":["hindsight-api-slim/hindsight_api/engine/memory_engine.py","hindsight-api-slim/hindsight_api/config.py"]},{"id":"retain","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 写入与事实抽取","sub":"世界/经验视角 · 双时间轴","role":"对文本与多模态输入分块，按说话人视角拆分为 world 与 experience 事实，同时标注发生时间与提及时间，并保存崩溃恢复检查点。","files":["hindsight-api-slim/hindsight_api/engine/retain/orchestrator.py","hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py"]},{"id":"graph","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 实体消歧与四边存储","sub":"单库 PG · 实体/时间/语义/因果","role":"用逆平方根共现阻尼做实体消歧，在单个 PostgreSQL 中同步落盘向量与实体、时间、语义 kNN、因果四类图谱边。","files":["hindsight-api-slim/hindsight_api/engine/memories/pg/entity_resolver.py","hindsight-api-slim/hindsight_api/engine/memories/pg/links.py"]},{"id":"recall","x":312,"y":210,"w":196,"h":80,"accent":"acc1","title":"5. 4 路并行召回与重排","sub":"RRF/交错融合 · Token 预算打包","role":"并行跑语义、BM25、图扩展、时间四路召回，经 RRF 或交错融合与重排后，按 max_tokens 预算贪心打包（而非死板 top-k）。","files":["hindsight-api-slim/hindsight_api/engine/search/retrieval.py","hindsight-api-slim/hindsight_api/engine/search/fusion.py","hindsight-api-slim/hindsight_api/engine/search/reranking.py"]},{"id":"reflect","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 分层反思与溯源校验（心智页 Pages → 观察 Observations → 原始事实）","sub":"自顶向下查库 · 自动验鲜 · 注入性格倾向与硬指令 · 强制校验每条引用 ID","role":"最多 10 轮的工具反思循环，优先读已沉淀的 Wiki 心智页，再按需下钻验鲜观察与原始事实，并校验输出的每一条 based_on 引用真实存在。","files":["hindsight-api-slim/hindsight_api/engine/reflect/agent.py","hindsight-api-slim/hindsight_api/engine/reflect/tools.py"]}],"edges":[{"id":"h1","from":"ingress","to":"engine","label":"记忆库请求","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"h2","from":"engine","to":"retain","label":"写入管线","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"h3","from":"retain","to":"graph","label":"结构化事实","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"h4","from":"graph","to":"recall","label":"4路并行读","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"h5","from":"recall","to":"reflect","label":"预算打包","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"h6","from":"reflect","to":"ingress","label":"带溯源回复","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"ingress","edge":"h1","tag":"STEP 1","file":"api/http.py & mcp.py","title":"Agent 通过 REST 或 FastMCP 发起读写请求","desc":"入口层按 bank_id 隔离会话，并过一遍并发准入与 Memory Defense PII/密钥拦截策略。"},{"node":"engine","edge":"h2","tag":"STEP 2","file":"engine/memory_engine.py","title":"解析三级配置，路由到对应执行引擎","desc":"确保每个记忆库独立的模型、性格倾向（怀疑度/共情度）和硬性指令绝不互相污染。"},{"node":"retain","edge":"h3","tag":"STEP 3","file":"retain/fact_extraction.py","title":"按说话人视角拆解事实，绑定双时间轴","desc":"区分客观世界事实（world）与 Agent 自身经历（experience），分别记下事件发生时间与提及时间。"},{"node":"graph","edge":"h4","tag":"STEP 4","file":"memories/pg/links.py","title":"实体消歧并落盘 4 类图谱边到单库 PG","desc":"在同一个 ACID PostgreSQL 事务域里维护向量、实体共现、时间邻近、语义 kNN 与因果链。"},{"node":"recall","edge":"h5","tag":"STEP 5","file":"search/retrieval.py","title":"4 路并行召回、融合重排并按 Token 打包","desc":"合并语义 HNSW、低频词 BM25、单 CTE 图扩展与分桶时间检索，按 max_tokens 精准塞满上下文。"},{"node":"reflect","edge":"h6","tag":"STEP 6","file":"reflect/agent.py","title":"自顶向下分层推理，强制核验每条引用","desc":"先查心智 Wiki 页 O(1) 拿定论，再对过期观察下钻原始事实，返回带严格 based_on 证据的答案。"}]},"consolidate":{"id":"consolidate","tab_label":"场景 2：0.8B 决策分流、自动刷新心智页与 AMB 开放评测","title":"hindsight :: consolidation_and_eval_loop","pill":"System-1 0.8B 小模型先拦下 40% 重复与废话，省下高昂 LLM 账单","nodes":[{"id":"worker","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 数据库异步调度器","sub":"SKIP LOCKED · 背压退避","role":"直接用 PostgreSQL FOR UPDATE SKIP LOCKED 抢占异步写入、巩固与页面刷新任务，无需额外部署 Redis/Celery。","files":["hindsight-api-slim/hindsight_api/worker/poller.py"]},{"id":"triage","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 0.8B 决策小模型分流","sub":"hs-decide-1-flash · 167 ms","role":"中位耗时 167 ms 直接判定“重复表述（挂证据）”与“无意义闲聊（跳过）”，零 LLM 开销；仅把新知与冲突送给大模型。","files":["hindsight-api-slim/hindsight_api/engine/decision_model.py","hindsight-api-slim/hindsight_api/engine/consolidation/triage.py"]},{"id":"consolidator","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 观察巩固与冲突调和","sub":"保留演进历史 · 相似度去重","role":"把新事实提炼为单主题观察结论，遇前后矛盾时修订并保留旧态与证据计数，自动合并余弦 >=0.97 的重复项。","files":["hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py","hindsight-api-slim/hindsight_api/engine/memories/pg/consolidation.py"]},{"id":"pages","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 活的 Wiki 心智页","sub":"水位增量编辑 · FUSE 挂载","role":"只从观察层投影生成常驻文档（绝不互引防幻觉循环），按水位做外科手术式增量改写，还能挂载成本地 Markdown 目录。","files":["hindsight-api-slim/hindsight_api/engine/memories/base.py","hindsight-docs/docs/developer/pages.mdx"]},{"id":"sqlarms","x":312,"y":210,"w":196,"h":80,"accent":"acc1","title":"5. 单 CTE 四路 SQL 引擎","sub":"分片 HNSW · IDF BM25 · 图扩展","role":"查 pg_stats 选最低频高信息量词防 BM25 卡死，复用语义种子单 CTE 算三信号图得分，时间检索按桶摊平防扎堆。","files":["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py","hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py","hindsight-api-slim/hindsight_api/engine/search/bm25_term_selection.py"]},{"id":"evals","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 三层质量防线：确定性黑盒测试 + 真模型陷阱评测 + 开放 AMB 榜单","sub":"LongMemEval-S 94.6% · LoCoMo 92.0% · BEAM 10M 64.1% · 编程 Agent 纠偏降 65%","role":"覆盖无模型确定性故事测试、带陷阱断言的真 LLM 评测，以及锁定版本的外部 AMB 基准运行器。","files":["hindsight-system-tests/README.md","hindsight-system-evals/README.md","hindsight-system-evals/hindsight_system_evals/amb.py"]}],"edges":[{"id":"c1","from":"worker","to":"triage","label":"认领批次","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"c2","from":"triage","to":"consolidator","label":"仅放行新知/冲突","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"c3","from":"consolidator","to":"pages","label":"水位增量","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"c4","from":"pages","to":"sqlarms","label":"分层索引","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"c5","from":"sqlarms","to":"evals","label":"评测打分","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"c6","from":"evals","to":"worker","label":"防性能退化","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"worker","edge":"c1","tag":"STEP 1","file":"worker/poller.py","title":"无队列依赖，直接靠 PG 行锁分发后台任务","desc":"多实例通过 FOR UPDATE SKIP LOCKED 并发抢单，遇写入冲突自动指数退避。"},{"node":"triage","edge":"c2","tag":"STEP 2","file":"consolidation/triage.py","title":"0.8B 决策小模型毫秒级挡下重复与废话","desc":"约 40% 的日常事实在 167 ms 内直接挂证或跳过，省下巨量 LLM 费用并自带故障回退。"},{"node":"consolidator","edge":"c3","tag":"STEP 3","file":"consolidation/consolidator.py","title":"修订信念而非覆盖，Python 亲自算时间先后","desc":"不指望小模型心算日期，直接在 Python 层比较提及时间并保留括号里的历史演变记录。"},{"node":"pages","edge":"c4","tag":"STEP 4","file":"engine/memories/base.py","title":"按水位做增量编辑，无变化页面零模型调用","desc":"决策模型先判新记忆会不会改变页面，20 条记忆刷新从 3 次大模型调用压到 1 次（省 ~70% 输入 Token）。"},{"node":"sqlarms","edge":"c5","tag":"STEP 5","file":"memories/pg/link_expansion.py","title":"单 CTE 算出实体+语义+因果图分，压制超级节点","desc":"实体重叠套上 tanh(count*0.5) 阻尼，防止“user”这类高频中心词淹没真正的因果记忆。"},{"node":"evals","edge":"c6","tag":"STEP 6","file":"hindsight_system_evals/amb.py","title":"用冻结陷阱集与 AMB 榜单卡死每次发版质量","desc":"实测覆盖 LongMemEval、LoCoMo、BEAM 10M 以及真实编程 Agent 基准 sdebench。"}]}},"initialFlow":"core","adaptive":{"kind":"learning","defaultTab":"leaderboards","metrics":{"leaderboards":[{"label":"LongMemEval-S — Hindsight ★（领先次名 74.0% 达 +20.6）","val":94.6,"text":"94.6%","color":"var(--acc2)"},{"label":"LoCoMo — Hindsight ★（领先 cognee 80.3% 达 +11.7）","val":92.0,"text":"92.0%","color":"var(--acc1)"},{"label":"PersonaMem — Hindsight（领先次名 84.4%）","val":86.6,"text":"86.6%","color":"var(--acc4)"},{"label":"LifeBench — Hindsight（领先次名 61.0% 达 +10.5）","val":71.5,"text":"71.5%","color":"var(--acc3)"}],"beam10m":[{"label":"Hindsight（1M Token 档 — 反超 500K 档 71.1%）","val":73.9,"text":"73.9%","color":"var(--acc1)"},{"label":"Hindsight（10M Token 档）★ SOTA","val":64.1,"text":"64.1%","color":"var(--acc2)"},{"label":"Honcho（10M 档次名）","val":40.6,"text":"40.6%","color":"var(--acc3)"},{"label":"LIGHT 基线（10M 档）","val":26.6,"text":"26.6%","color":"var(--fg-subtle)"},{"label":"普通 RAG 基线（10M 档）","val":24.9,"text":"24.9%","color":"var(--acc5)"}],"decision":[{"label":"单跑 gemini-3.8-flash（$147 / 千例）","val":89.0,"text":"89.0 · $147/1k","color":"var(--fg-subtle)"},{"label":"glm-5.3-flash + 0.8B 决策模型 ★（便宜 19 倍!）","val":87.1,"text":"87.1 · $7.72/1k","color":"var(--acc2)"},{"label":"单跑 glm-5.3-flash（巩固准确率 36 → 84）","val":73.8,"text":"73.8","color":"var(--acc3)"},{"label":"19 题召回陷阱评测：决策模型 vs MiniLM 重排","val":100.0,"text":"19/19 vs 6/19","color":"var(--acc4)"}],"sdebench":[{"label":"Codex CLI — 人类中途纠偏次数下降（1.34 → 0.47）","val":65.0,"text":"-65% 纠偏","color":"var(--acc2)"},{"label":"Claude Code — 人类中途纠偏次数下降（0.85 → 0.36）","val":58.0,"text":"-58% 纠偏","color":"var(--acc1)"},{"label":"Codex CLI — 单任务费用直降（$0.577 → $0.276）","val":52.0,"text":"-52% 费用","color":"var(--acc4)"},{"label":"opencode — 人类中途纠偏次数下降（1.20 → 0.80）","val":33.0,"text":"-33% 纠偏","color":"var(--acc3)"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const FLOWS = DATA.flows;
+  const UI = DATA.ui;
+  let currentFlowKey = DATA.initialFlow;
+  let currentStepIdx = 0;
+  let selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+  let isPlaying = true;
+  let timer = null;
+  let packetPhase = 0;
+  let lastFrame = performance.now();
+
+  const svgEl = document.getElementById("live-svg");
+  const narrEl = document.getElementById("narration-list");
+  const inspectorEl = document.getElementById("inspector-box");
+  const stepCounterEl = document.getElementById("step-counter");
+  const canvasTitleEl = document.getElementById("canvas-title");
+  const flowPillEl = document.getElementById("flow-summary-pill");
+  const btnPlay = document.getElementById("btn-play");
+  const statusIndicator = document.getElementById("status-indicator");
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function accentVar(name) { return "var(--" + name + ")"; }
+  function accentSoftVar(name) { return "var(--" + name + "-soft)"; }
+
+  function visualUnits(str) {
+    let w = 0;
+    for (const ch of String(str)) {
+      w += ch.charCodeAt(0) > 0x2e7f ? 11.2 : 6.4;
+    }
+    return w;
+  }
+
+  function renderFlowSvg() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    canvasTitleEl.textContent = flow.title;
+    flowPillEl.textContent = flow.pill;
+
+    const defs = `
+      <defs>
+        <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--wire)" />
+        </marker>
+        <marker id="arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--acc1)" />
+        </marker>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>`;
+
+    const edgesMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const stroke = isActive ? "var(--acc1)" : "var(--wire)";
+      const width = isActive ? 2.8 : 1.7;
+      const dash = e.dashed ? 'stroke-dasharray="5 5"' : "";
+      const marker = isActive ? "url(#arr-active)" : "url(#arr-idle)";
+      return `<path id="edge-${escHtml(e.id)}" d="${escHtml(e.path)}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash} marker-end="${marker}" />`;
+    }).join("");
+
+    const nodesMarkup = flow.nodes.map((n) => {
+      const isStepActive = step.node === n.id;
+      const isSelected = selectedNodeId === n.id;
+      const stroke = isStepActive ? accentVar(n.accent) : (isSelected ? "var(--acc1)" : "var(--border-strong)");
+      const strokeW = isStepActive ? 2.6 : (isSelected ? 2 : 1.2);
+      const fill = isStepActive ? accentSoftVar(n.accent) : "var(--bg-elev)";
+      const filterAttr = isStepActive ? 'filter="url(#glow)"' : "";
+      return `
+        <g class="node-group" data-node="${escHtml(n.id)}">
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" ${filterAttr} />
+          <rect x="${n.x + 1}" y="${n.y + 12}" width="4" height="${n.h - 24}" rx="2" fill="${accentVar(n.accent)}" />
+          <text x="${n.x + 16}" y="${n.y + 32}" fill="var(--fg)" font-size="14" font-weight="800">${escHtml(n.title)}</text>
+          <text x="${n.x + 16}" y="${n.y + 56}" fill="var(--fg-muted)" font-size="11.5" font-weight="500">${escHtml(n.sub)}</text>
+        </g>`;
+    }).join("");
+
+    const labelsMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const w = Math.max(58, Math.round(visualUnits(e.label) + 18));
+      const h = 21;
+      return `
+        <g>
+          <rect x="${e.lx - w / 2}" y="${e.ly - h / 2}" width="${w}" height="${h}" rx="6"
+            fill="${isActive ? "var(--acc1)" : "var(--bg-elev)"}"
+            stroke="${isActive ? "var(--acc1)" : "var(--border)"}" stroke-width="1" />
+          <text x="${e.lx}" y="${e.ly + 4}" text-anchor="middle"
+            fill="${isActive ? "#ffffff" : "var(--fg-muted)"}" font-size="10.5" font-weight="700">${escHtml(e.label)}</text>
+        </g>`;
+    }).join("");
+
+    const ambientDots = flow.edges.map((e) =>
+      `<circle class="ambient-dot" data-edge="${escHtml(e.id)}" r="3" fill="var(--wire)" opacity="0.55" />`
+    ).join("");
+
+    const packetMarkup = `
+      ${ambientDots}
+      <circle id="packet-trail" r="4.8" fill="var(--acc1)" opacity="0.32" />
+      <circle id="packet-dot" r="6.2" fill="var(--acc1)" filter="url(#glow)" />
+    `;
+
+    svgEl.innerHTML = defs + edgesMarkup + nodesMarkup + labelsMarkup + packetMarkup;
+
+    svgEl.querySelectorAll(".node-group").forEach((g) => {
+      g.addEventListener("click", () => {
+        selectedNodeId = g.getAttribute("data-node");
+        const stepIdx = flow.steps.findIndex((s) => s.node === selectedNodeId);
+        if (stepIdx >= 0) currentStepIdx = stepIdx;
+        renderAllPanel();
+      });
+    });
+
+    updatePacketPosition();
+  }
+
+  function updatePacketPosition() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    const pathEl = svgEl.querySelector('#edge-' + CSS.escape(step.edge));
+    const dot = svgEl.querySelector("#packet-dot");
+    const trail = svgEl.querySelector("#packet-trail");
+    if (pathEl && dot && trail) {
+      const len = pathEl.getTotalLength();
+      const p1 = pathEl.getPointAtLength(len * packetPhase);
+      const p0 = pathEl.getPointAtLength(len * Math.max(0, packetPhase - 0.08));
+      dot.setAttribute("cx", p1.x.toFixed(1));
+      dot.setAttribute("cy", p1.y.toFixed(1));
+      trail.setAttribute("cx", p0.x.toFixed(1));
+      trail.setAttribute("cy", p0.y.toFixed(1));
+    }
+    svgEl.querySelectorAll(".ambient-dot").forEach((ad, idx) => {
+      const eid = ad.getAttribute("data-edge");
+      if (eid === step.edge) {
+        ad.setAttribute("opacity", "0");
+        return;
+      }
+      const ep = svgEl.querySelector('#edge-' + CSS.escape(eid));
+      if (!ep) return;
+      const len = ep.getTotalLength();
+      const ph = (packetPhase * 0.75 + idx * 0.19) % 1;
+      const pt = ep.getPointAtLength(len * ph);
+      ad.setAttribute("cx", pt.x.toFixed(1));
+      ad.setAttribute("cy", pt.y.toFixed(1));
+      ad.setAttribute("opacity", "0.55");
+    });
+  }
+
+  function renderNarration() {
+    const flow = FLOWS[currentFlowKey];
+    stepCounterEl.textContent = UI.stepFmt.replace("{i}", currentStepIdx + 1).replace("{n}", flow.steps.length);
+    narrEl.innerHTML = flow.steps.map((s, idx) => `
+      <div class="narr-item ${idx === currentStepIdx ? "active" : ""}" data-idx="${idx}">
+        <div class="narr-top">
+          <span class="narr-step-tag">${escHtml(s.tag)}</span>
+          <span class="narr-file mono">${escHtml(s.file)}</span>
+        </div>
+        <div class="narr-title">${escHtml(s.title)}</div>
+        <div class="narr-desc">${escHtml(s.desc)}</div>
+      </div>`).join("");
+
+    narrEl.querySelectorAll(".narr-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        currentStepIdx = Number(el.getAttribute("data-idx"));
+        selectedNodeId = flow.steps[currentStepIdx].node;
+        packetPhase = 0;
+        renderAllPanel();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const flow = FLOWS[currentFlowKey];
+    const node = flow.nodes.find((n) => n.id === selectedNodeId) || flow.nodes[0];
+    inspectorEl.innerHTML = `
+      <div class="inspector-k">
+        <span>${escHtml(UI.inspectorLabel)}</span>
+        <span>${escHtml(node.sub)}</span>
+      </div>
+      <div class="inspector-title">${escHtml(node.title)}</div>
+      <div class="inspector-body">${escHtml(node.role)}</div>
+      <div class="file-chips">
+        ${node.files.map((f) => `<span class="file-chip mono">${escHtml(f)}</span>`).join("")}
+      </div>`;
+  }
+
+  function renderAllPanel() {
+    renderFlowSvg();
+    renderNarration();
+    renderInspector();
+  }
+
+  function startLoop() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (!isPlaying) return;
+      const flow = FLOWS[currentFlowKey];
+      currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+      selectedNodeId = flow.steps[currentStepIdx].node;
+      packetPhase = 0;
+      renderAllPanel();
+    }, 3400);
+  }
+
+  function tickPacket(now) {
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    if (isPlaying) {
+      packetPhase = (packetPhase + dt * 0.55) % 1;
+      updatePacketPosition();
+    }
+    requestAnimationFrame(tickPacket);
+  }
+
+  document.querySelectorAll(".seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFlowKey = btn.getAttribute("data-flow");
+      currentStepIdx = 0;
+      selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+      packetPhase = 0;
+      renderAllPanel();
+    });
+  });
+
+  btnPlay.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? UI.pause : UI.play;
+    statusIndicator.innerHTML = isPlaying
+      ? '<span class="pulse"></span> ' + escHtml(UI.liveRunning)
+      : '● ' + escHtml(UI.livePaused);
+  });
+
+  document.getElementById("btn-prev-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx - 1 + flow.steps.length) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  document.getElementById("btn-next-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  if (DATA.adaptive.kind === "learning") {
+    const renderMetrics = (key) => {
+      const rows = DATA.adaptive.metrics[key] || [];
+      const barsEl = document.getElementById("metric-bars");
+      if (!barsEl) return;
+      barsEl.innerHTML = rows.map((r) => `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escHtml(r.label)}</span>
+            <span class="mono" style="color:${escHtml(r.color)};">${escHtml(r.text)}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.min(100, Math.max(0, Number(r.val) || 0))}%;background:${escHtml(r.color)};"></div>
+          </div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".metric-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metric-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMetrics(btn.getAttribute("data-metric"));
+      });
+    });
+    renderMetrics(DATA.adaptive.defaultTab);
+  } else {
+    document.querySelectorAll(".journey-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        document.querySelectorAll(".journey-row").forEach((r) => r.classList.remove("active"));
+        row.classList.add("active");
+      });
+    });
+    const renderBoundaries = (key) => {
+      const items = DATA.adaptive.boundaries[key] || [];
+      const listEl = document.getElementById("bound-list");
+      if (!listEl) return;
+      listEl.innerHTML = items.map((it) => `
+        <div class="bound-item">
+          <div class="bound-item-head">
+            <span class="bound-item-title">${escHtml(it.title)}</span>
+            <span class="pill ${escHtml(it.badgeClass)}" style="margin:0;padding:2px 8px;font-size:11px;">${escHtml(it.badge)}</span>
+          </div>
+          <div class="bound-item-desc">${escHtml(it.desc)}</div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".bound-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bound-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBoundaries(btn.getAttribute("data-bound"));
+      });
+    });
+    renderBoundaries(DATA.adaptive.defaultTab);
+  }
+
+  const btnGems = document.getElementById("btn-toggle-gems");
+  btnGems.addEventListener("click", () => {
+    const cards = Array.from(document.querySelectorAll("details.gem-card"));
+    const allOpen = cards.every((c) => c.open);
+    cards.forEach((c) => { c.open = !allOpen; });
+    btnGems.textContent = allOpen ? UI.expandAll : UI.collapseAll;
+  });
+
+  const btnTheme = document.getElementById("btn-theme");
+  btnTheme.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    btnTheme.textContent = next === "light" ? UI.themeToDark : UI.themeToLight;
+  });
+
+  renderAllPanel();
+  startLoop();
+  requestAnimationFrame(tickPacket);
+})();
+</script>
+</body>
+</html>

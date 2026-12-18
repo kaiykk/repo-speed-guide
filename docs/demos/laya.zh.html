@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laya — 3 分钟非自回归 System-1 决策引擎速成解读</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #eef1f8;
+    --bg-panel: #f9fafd;
+    --border: #dfe4ee;
+    --border-strong: #c8d1e2;
+    --fg: #151c2c;
+    --fg-muted: #52607a;
+    --fg-subtle: #7a879e;
+    --acc1: #2563eb;
+    --acc1-soft: #eaf1ff;
+    --acc2: #0f9d7a;
+    --acc2-soft: #e6f7f2;
+    --acc3: #d97706;
+    --acc3-soft: #fef4e6;
+    --acc4: #7c3aed;
+    --acc4-soft: #f2ebff;
+    --acc5: #dc2626;
+    --acc5-soft: #feeceb;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --canvas-bg: #fcfdff;
+    --canvas-grid: rgba(37, 99, 235, 0.06);
+    --wire: #b9c5dc;
+    --code-bg: #eef2f9;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b101b;
+    --bg-elev: #111827;
+    --bg-soft: #172133;
+    --bg-panel: #0f1624;
+    --border: #233149;
+    --border-strong: #324464;
+    --fg: #eef3fb;
+    --fg-muted: #9eb0cc;
+    --fg-subtle: #6f82a3;
+    --acc1: #60a5fa;
+    --acc1-soft: rgba(96, 165, 250, 0.14);
+    --acc2: #34d399;
+    --acc2-soft: rgba(52, 211, 153, 0.14);
+    --acc3: #fbbf24;
+    --acc3-soft: rgba(251, 191, 36, 0.14);
+    --acc4: #a78bfa;
+    --acc4-soft: rgba(167, 139, 250, 0.15);
+    --acc5: #f87171;
+    --acc5-soft: rgba(248, 113, 113, 0.15);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+    --canvas-bg: #0a0f1a;
+    --canvas-grid: rgba(96, 165, 250, 0.07);
+    --wire: #304463;
+    --code-bg: #172236;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  a { color: var(--acc1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--acc1), var(--acc4));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-links a { color: var(--fg-muted); font-size: 13px; padding: 5px 10px; border-radius: 7px; font-weight: 500; }
+  .nav-links a:hover { background: var(--bg-soft); color: var(--fg); text-decoration: none; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
+  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
+  .section { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow-sm); }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .section-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--acc1); text-transform: uppercase; margin-bottom: 4px; }
+  .section-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .section-sub { margin: 4px 0 0; color: var(--fg-muted); font-size: 13.5px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
+  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .pill-red { background: var(--acc5-soft); color: var(--acc5); }
+  .pill-neutral { background: var(--bg-soft); color: var(--fg-muted); border-color: var(--border); }
+
+  .hero {
+    background:
+      radial-gradient(900px 260px at 90% -10%, var(--acc1-soft), transparent 60%),
+      radial-gradient(650px 240px at 8% 110%, var(--acc2-soft), transparent 60%),
+      var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.28; font-weight: 800; letter-spacing: -0.025em; }
+  .hero-lead { font-size: 16px; color: var(--fg-muted); max-width: 940px; margin: 0 0 22px; }
+  .hero-lead strong { color: var(--fg); }
+
+  .example-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
+  .example-label { font-size: 12px; font-weight: 700; color: var(--acc2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .example-flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1.15fr; gap: 12px; align-items: center; }
+  .ex-step { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
+  .ex-step-title { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); margin-bottom: 4px; }
+  .ex-arrow { color: var(--acc1); font-weight: 800; font-size: 18px; text-align: center; }
+
+  .fact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .fact-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .fact-k { font-size: 12px; color: var(--fg-subtle); font-weight: 600; margin-bottom: 4px; }
+  .fact-v { font-size: 14px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+  .fact-d { font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; }
+
+  .panel-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg-tabs { display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; flex-wrap: wrap; }
+  .seg-tab { border: none; background: transparent; color: var(--fg-muted); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .seg-tab.active { background: var(--bg-elev); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .panel-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.98fr); gap: 16px; align-items: start; }
+  .canvas-frame {
+    background: radial-gradient(circle at 1px 1px, var(--canvas-grid) 1px, transparent 0) 0 0 / 20px 20px, var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-muted); }
+  .canvas-dots { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-r { background: #f87171; }
+  .dot-y { background: #fbbf24; }
+  .dot-g { background: #34d399; }
+  .status-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--acc2); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); animation: pulse-ring 1.6s infinite; }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc2) 55%, transparent); }
+    70% { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .svg-wrap { padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
+  svg#live-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .node-group { cursor: pointer; }
+  .node-box { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
+  .node-group:hover .node-box { stroke: var(--acc1); stroke-width: 2.2; }
+  .canvas-hint { padding: 8px 14px; border-top: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-subtle); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  .side-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .side-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .step-counter { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--acc1-soft); color: var(--acc1); }
+  .narration-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .narr-item { border: 1px solid var(--border); background: var(--bg-elev); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: all 0.2s ease; opacity: 0.72; }
+  .narr-item:hover { opacity: 0.96; border-color: var(--border-strong); }
+  .narr-item.active { opacity: 1; border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 55%, var(--bg-elev)); box-shadow: 0 3px 12px color-mix(in srgb, var(--acc1) 14%, transparent); padding: 10px 12px; }
+  .narr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .narr-step-tag { font-size: 11px; font-weight: 800; color: var(--acc1); }
+  .narr-file { font-size: 10.5px; color: var(--fg-subtle); background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+  .narr-title { font-size: 12.8px; font-weight: 700; }
+  .narr-desc { display: none; margin-top: 4px; font-size: 12.2px; color: var(--fg-muted); line-height: 1.5; }
+  .narr-item.active .narr-desc { display: block; }
+
+  .inspector-box { border-top: 1px solid var(--border); background: var(--bg-elev); padding: 13px 15px; }
+  .inspector-k { font-size: 11.5px; font-weight: 700; color: var(--acc4); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .inspector-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+  .inspector-body { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 8px; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--fg); }
+
+  .gem-list { display: flex; flex-direction: column; gap: 12px; }
+  details.gem-card { border: 1px solid var(--border); background: var(--bg-panel); border-radius: 14px; overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  details.gem-card[open] { border-color: var(--acc1); background: var(--bg-elev); box-shadow: var(--shadow-sm); }
+  details.gem-card summary { list-style: none; cursor: pointer; padding: 16px 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
+  details.gem-card summary::-webkit-details-marker { display: none; }
+  .gem-num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .gem-num-1 { background: var(--acc1-soft); color: var(--acc1); }
+  .gem-num-2 { background: var(--acc2-soft); color: var(--acc2); }
+  .gem-num-3 { background: var(--acc4-soft); color: var(--acc4); }
+  .gem-title { font-size: 15.5px; font-weight: 800; margin: 0 0 4px; }
+  .gem-oneliner { font-size: 13.5px; color: var(--fg-muted); margin: 0; }
+  .gem-toggle { font-size: 12px; font-weight: 700; color: var(--acc1); background: var(--acc1-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+  details.gem-card[open] .gem-toggle::after { content: " 收起"; }
+  details.gem-card:not([open]) .gem-toggle::after { content: " 展开深挖"; }
+  .gem-detail { padding: 14px 20px 18px 68px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gem-subcard { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .gem-subcard h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--fg); }
+  .gem-subcard p { margin: 0; color: var(--fg-muted); font-size: 13px; }
+  .gem-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-muted); }
+
+  .evo-results-grid, .product-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
+  .timeline, .journey-list { display: flex; flex-direction: column; gap: 9px; }
+  .stage-row, .journey-row { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: start; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+  .stage-row.deferred { opacity: 0.65; border-style: dashed; }
+  .journey-row { cursor: pointer; transition: all 0.15s ease; }
+  .journey-row:hover { border-color: var(--border-strong); }
+  .journey-row.active { border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 45%, var(--bg-elev)); }
+  .stage-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; text-align: center; }
+  .st-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .st-green { background: var(--acc2-soft); color: var(--acc2); }
+  .st-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .st-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .st-red { background: var(--acc5-soft); color: var(--acc5); }
+  .st-neutral { background: var(--bg-soft); color: var(--fg-subtle); }
+  .stage-name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .stage-desc { font-size: 12.5px; color: var(--fg-muted); }
+  .journey-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--fg-subtle); }
+  .journey-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
+
+  .chart-card, .boundary-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .metric-tabs, .bound-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .metric-tab, .bound-tab { border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg-muted); padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .metric-tab.active, .bound-tab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .bars, .bound-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 8px; }
+  .bar-track { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .insight-list { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .insight-item { font-size: 12.5px; color: var(--fg-muted); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+  .insight-item strong { color: var(--fg); }
+  .bound-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .bound-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .bound-item-title { font-size: 13px; font-weight: 700; }
+  .bound-item-desc { font-size: 12.3px; color: var(--fg-muted); }
+
+  .map-layers { display: grid; grid-template-columns: 1.38fr 0.84fr 0.78fr; gap: 14px; }
+  .layer-col { border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px; }
+  .layer-col.core { border-top: 3px solid var(--acc1); }
+  .layer-col.ext { border-top: 3px solid var(--acc3); }
+  .layer-col.skip { border-top: 3px solid var(--fg-subtle); opacity: 0.86; }
+  .layer-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .layer-title .pill { white-space: nowrap; flex-shrink: 0; }
+  .mod-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mod-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .mod-role { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 6px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table.comp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 740px; }
+  .comp-table th, .comp-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .comp-table th { background: var(--bg-soft); font-weight: 700; font-size: 12.5px; color: var(--fg); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr.highlight-row td { background: color-mix(in srgb, var(--acc1-soft) 52%, var(--bg-elev)); }
+  .comp-name { font-weight: 800; font-size: 13.5px; margin-bottom: 2px; }
+  .comp-tag { font-size: 11.5px; color: var(--fg-subtle); }
+
+  .roadmap-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 18px; }
+  .read-list { display: flex; flex-direction: column; gap: 10px; }
+  .read-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; }
+  .read-idx { width: 28px; height: 28px; border-radius: 50%; background: var(--acc1); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .read-time { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); background: var(--bg-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .quickrun-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+  pre.cmd { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); border: 1px solid var(--border); font-size: 11.8px; overflow-x: auto; line-height: 1.55; color: var(--fg); }
+  .footer-note { text-align: center; font-size: 12px; color: var(--fg-subtle); padding-top: 8px; }
+
+  @media (max-width: 960px) {
+    .example-flow { grid-template-columns: 1fr; }
+    .ex-arrow { transform: rotate(90deg); }
+    .fact-grid { grid-template-columns: repeat(2, 1fr); }
+    .live-grid, .evo-results-grid, .product-grid, .map-layers, .roadmap-grid { grid-template-columns: 1fr; }
+    .gem-detail { grid-template-columns: 1fr; padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <span class="brand-badge">L</span>
+      <span>Laya (Jev) 速成解读</span>
+    </div>
+    <div class="nav-links">
+      <a href="#overview">30秒速览</a>
+      <a href="#live-panel">活架构面板</a>
+      <a href="#highlights">3大亮点</a>
+      <a href="#adaptive">演进与跑分</a>
+      <a href="#repomap">仓库地图</a>
+      <a href="#compare">同类对比</a>
+      <a href="#roadmap">30分钟读码</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="btn-theme" type="button">切换暗色面板</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section class="hero" id="overview">
+    <div class="pills">
+      <span class="pill pill-blue">Jev 主题 #1 · 非自回归 System-1 引擎</span>
+      <span class="pill pill-green">单次前向 0 生成 Token · TileLang 2.8 ms</span>
+      <span class="pill pill-purple">36.4k ★ · Apache 2.0 · 兼容 Jev /v1/systemone</span>
+      <span class="pill pill-neutral">NandhaKishorM/laya · v0.6.0</span>
+    </div>
+    <h1>Laya：Jev 生态开源第一的“非自回归 System-1 决策引擎”——单次前向 2.8 ms 出带校准概率的类型化决策</h1>
+    <p class="hero-lead">一句话看懂：<strong>Laya</strong> 是 GitHub <code>jev</code> 主题星标第一（36.4k ★，Apache 2.0）的开源非自回归决策引擎，专门解决“<strong>路由、风控、评测、打分这些结构化判断，根本不该花几秒钟让大模型一个 Token 一个 Token 慢吞吞生成 JSON</strong>”的痛点。它把 <code>choice</code>（多选）、<code>score</code>（分档打分）与 <code>noul</code>（是/否概率）全部压进<strong>单次前向推理（<code>output_tokens: 0</code>）</strong>，从经典双向编码器一路演进到 <strong>Vega 零梯度秒级拟合 + 共形路由引擎</strong>，实测在 Banking77 拿下 <strong>87.5%（ECE 0.028）反超闭源 TypeSafe Jev</strong>。</p>
+
+    <div class="example-box">
+      <div class="example-label">● 举个最直观的真实场景：客服工单进来，一次前向同时判部门 + 紧急度 + 流失风险</div>
+      <div class="example-flow">
+        <div class="ex-step">
+          <div class="ex-step-title">① 丢入原文 + 3 个类型化问题</div>
+          原文：“三月被重复扣款两次，今天不退就注销”；同时问 <code>department</code>（choice）、<code>urgency</code>（score）、<code>churn_risk</code>（noul）。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">② &lt;0.5 ms 预路由 → `[MASK]` 槽位单次前向</div>
+          纯 Python 路由器在 0.5 ms 内判语种/模态/长度选车道；3 个问题拼成 1 个 Batch、用 <code>[MASK]</code> 槽位单次双向编码打分并套分桶温度校准，<strong>生成 0 个 Token</strong>。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">③ 毫秒级返回校准概率 + 自动/人工分流</div>
+          返回 <code>billing (0.91)</code>、紧急度分档期望、流失概率，Vega 模式额外附带共形 <code>prediction_set</code>、<code>abstain</code> 与 <code>route: &quot;auto&quot; / &quot;review&quot;</code>。
+        </div>
+      </div>
+    </div>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-k">它真正解决什么痛点</div>
+        <div class="fact-v">告别拿昂贵慢速 LLM 做分类与路由</div>
+        <div class="fact-d">单次前向输出严格类型与校准概率，无 JSON 解析报错、无幻觉，GPU 最快 2.8 ms（比 Jev API 快 6–7×）。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">最适合谁来学/用</div>
+        <div class="fact-v">Agent 路由、护栏、评测与小模型派</div>
+        <div class="fact-d">既有 421M 极速编码器 + TileLang 融合算子，又有论文级 5 阶段演进、RLCD 训练与坦诚翻车剖析。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">生态与兼容门槛</div>
+        <div class="fact-v">零门槛自托管 + 无缝平替 Jev API</div>
+        <div class="fact-d">内置 <code>/v1/systemone</code> 服务、10 工具 MCP、LangGraph 集成及 TS/Rust/Java/.NET/Go ONNX 端口。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">为什么极其值得细看</div>
+        <div class="fact-v">把校准与失败边界讲得最透彻</div>
+        <div class="fact-d">如实揭露零样本短板、置信度陷阱与长文中间丢失，给出预路由 + 适当评分规则 + 共形路由三重解法。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="live-panel">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
+        <h2 class="section-title">活的系统运转面板：看清 0 生成 Token 的单次前向与双引擎演进链路</h2>
+        <p class="section-sub">不用翻 2,491 个多语言端口文件——切换毫秒级推理链路与 RLCD/Vega 适配+Jev 服务链路，点击方框查真源码。</p>
+      </div>
+      <div class="panel-controls">
+        <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
+        <button class="btn btn-primary" id="btn-play" type="button">⏸ 暂停动画</button>
+        <button class="btn" id="btn-next-step" type="button">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="panel-toolbar">
+      <div class="seg-tabs" role="tablist">
+        <button class="seg-tab active" data-flow="infer" type="button">场景 1：&lt;0.5 ms 预路由 → `[MASK]` 并行槽位单次前向 → 校准概率输出</button>
+        <button class="seg-tab" data-flow="adapt" type="button">场景 2：RLCD 严格适当评分训练 + 秒级零梯度 Vega TTT + Jev 兼容服务</button>
+      </div>
+      <span class="pill pill-neutral" id="flow-summary-pill">零自回归生成：语种/模态预分流 → [MASK] 并行打分 → 温度校准与拒答门禁</span>
+    </div>
+
+    <div class="live-grid">
+      <div class="canvas-frame">
+        <div class="canvas-bar">
+          <div class="canvas-dots">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span class="mono" id="canvas-title" style="margin-left:6px;">laya :: non_autoregressive_single_pass</span>
+          </div>
+          <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="live-svg" viewBox="0 0 820 465" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 点击画布中任意模块方框，可在右侧底部查看对应职责与仓库真实路径</span>
+          <span class="mono">6 模块全景 · 零代码墙</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="side-head">
+          <span>实时运行旁白（白话同步）</span>
+          <span class="step-counter" id="step-counter">第 1 / 6 步</span>
+        </div>
+        <div class="narration-list" id="narration-list"></div>
+        <div class="inspector-box" id="inspector-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="highlights">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
+        <h2 class="section-title">最值得抄作业的 3 个设计亮点</h2>
+        <p class="section-sub">默认只露 1~2 句人话精华；点开卡片看它为什么能在毫秒级打赢 LLM 结构化输出甚至反超闭源 Jev。</p>
+      </div>
+      <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
+    </div>
+
+    <div class="gem-list">
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-1">01</span>
+          <div>
+            <h3 class="gem-title">`[MASK]` 并行槽位 + Parallel Option Layout：0 生成 Token 且彻底消灭选项顺序偏置</h3>
+            <p class="gem-oneliner">不让模型逐字吐 JSON，而是把所有选项前面各插一个 <code>[MASK]</code> 槽位一次双向编码打分；再用共享起始 <code>position_id</code> + 屏蔽选项互看，把 5 选项位置偏置压到 0，实现 100% 排列不变性。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 实测抓出的隐蔽偏置</h4>
+            <p>给 5 个一模一样的选项测普通顺序排版时，logit 竟从 <code>+1.68</code> 一路掉到 <code>-1.91</code>（跨度达 3.59）！改用 <code>option_layout=&quot;parallel&quot;</code>（借鉴 Parallel Context Windows 且滑窗按 <code>position_ids</code> 算）后，在 2,000 道 <code>typed-decisions</code> 题上排列不变性直接拉到 <strong>100%</strong>（顺序版仅 91.7%）。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的路由/评测模型里？</h4>
+            <p>做任何多选打分器时，务必先拿“相同选项复制 5 份”做一次位置偏置探针；能用非自回归编码器 <code>[MASK]</code> 并行打分解决的封闭判断，就别花钱让自回归 LLM 生成 JSON。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>laya/common.py</code> · <code>laya/agent.py</code> · <code>laya/train.py</code></span>
+            <span>关联文档：<code>README.md</code> · <code>BENCHMARKS.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-2">02</span>
+          <div>
+            <h3 class="gem-title">别盲信 Softmax 置信度：预推理分流 + 严格适当评分（RLCD） + 无阈值共形 `route`</h3>
+            <p class="gem-oneliner">作者实测自己的英文模型在柬埔寨语上 0% 准确率却报出 95.2% 置信度——因此彻底放弃单靠置信度门禁，改用 &lt;0.5 ms 预推理路由、RLCD 概率训练与共形预测集三重防线。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 为什么这套组合拳如此老道？</h4>
+            <p>① <code>laya/lang.py</code> 在推理前 0.5 ms 凭脚本表先分流，把可用语种从 23/51 拉到 <strong>48/51</strong>；② RLCD 用对数+球面+序数 RPS 奖励配合 12 桶 L-BFGS 温度缩放，把 ECE 从 0.466 压到 <strong>0.081</strong>；③ Vega 用共形 <code>prediction_set</code> + Wilson 95% 置信带自动给 <code>route: auto/review</code>（且实测发现 <code>unbound</code> 误报率高达 71% 后果断把它踢出自动路由）。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的护栏/风控系统里？</h4>
+            <p><strong>OOD 检测永远要做在模型前向之前</strong>（语种/格式/长度先分流）；需要“不确定就转人工”的业务，用共形预测集或按分桶校准后的阈值，千万别拿原始 <code>max(softmax)</code> 一刀切。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>laya/lang.py</code> · <code>laya/router.py</code> · <code>laya/calibrate.py</code> · <code>laya/vega.py</code></span>
+            <span>关联文档：<code>BENCHMARKS.md</code> · <code>docs/vegaml.md</code> · <code>docs/routing.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-3">03</span>
+          <div>
+            <h3 class="gem-title">双引擎极速互补：2.8 ms TileLang 编码快车道 + 秒级零梯度 Vega TTT 专用头</h3>
+            <p class="gem-oneliner">不指望单一模型通吃所有场景：常规文本走 421M 编码器 + TileLang 融合内核最快 2.8 ms；复杂工作流、73k 长文与音视频自动路由给 Vega，几秒拟合凸 TTT 头即可涨 13–35 分且不遗忘旧技能。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 为什么双车道比“唯大参数论”更强？</h4>
+            <p>在 513 道英文新题上，421M 编码器零样本（68.4%）反超 0.8B Vega（55.8%）且 CPU 快 5–10×；加 <code>laya[fast]</code> TileLang + CUDA Graph 更砍掉 ~200 次算子启动压到 <strong>2.8–4.6 ms</strong>（提速 3.8–5.1×）。而在工具调用（46%→81%）、模型路由（67%→92%）等高难工作流，内置 19 个共仅 <strong>1.4 MB</strong> 的预拟合 Vega 头会被 <code>Router</code> 自动唤醒接管。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的推理架构里？</h4>
+            <p>用极轻规则路由器在毫秒级做<strong>快慢车道分流</strong>：80% 简单流量吃小模型融合内核的极限低延迟，20% 难/长/多模态流量交冻结特征 + 轻量任务头，不碰主干权重即可快速定制。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>laya/fast.py</code> · <code>laya/tl_kernels.py</code> · <code>laya/vega.py</code> · <code>laya/fitted/__init__.py</code> · <code>laya/fitted/data/index.json</code></span>
+            <span>关联文档：<code>docs/compile-and-fast-path.md</code> · <code>docs/vegaml.md</code> · <code>docs/routing.md</code></span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="adaptive">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">5-STAGE EVOLUTION &amp; EMPIRICAL BENCHMARKS</div>
+        <h2 class="section-title">从 Laya 到 Vega 的 5 阶段演进：实测对标闭源 TypeSafe Jev 到底谁赢了？</h2>
+        <p class="section-sub">左边看 5 个清晰工程里程碑，右边看全部核对自 <code>BENCHMARKS.md</code> 与 <code>README.md</code> 的硬核跑分和坦诚踩坑。</p>
+      </div>
+    </div>
+
+    <div class="evo-results-grid">
+      <div class="timeline">
+        <div class="stage-row">
+          <span class="stage-badge st-blue">Stage 1</span>
+          <div>
+            <div class="stage-name">英文编码器基线（<code>laya</code> ModernBERT-large 421M）</div>
+            <div class="stage-desc">单次前向 <code>[MASK]</code> 打分；英文 AG News 95.0%、垃圾邮件 99.3%、T4 仅 39.5 ms，但非英文仅 23/51 语种可用。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-blue">Stage 2</span>
+          <div>
+            <div class="stage-name">多语编码器 + &lt;0.5 ms 纯 Python <code>Router</code>（mmBERT 322M）</div>
+            <div class="stage-desc">预推理分流把可用语种从 23/51 提到 <strong>48/51</strong>，T4 单题压到 <strong>32.8 ms</strong>（10 题批处理仅 7.2 ms/题）。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-purple">Stage 3</span>
+          <div>
+            <div class="stage-name">RLCD 适当评分微调 + 12 桶校准 + Parallel 布局</div>
+            <div class="stage-desc"><code>typed-decisions</code> 从 0.362 飙到 <strong>0.766</strong>（超 Jev 1.13），ECE 从 0.466 降到 <strong>0.081</strong>，顺序不变性 <strong>100%</strong>。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-amber">Stage 4</span>
+          <div>
+            <div class="stage-name">TileLang 融合快车道 + 高基数淘汰赛封装</div>
+            <div class="stage-desc">4070 Ti SUPER 提速 5.1× 达 <strong>2.8 ms</strong>；16 路淘汰赛把 77 分类 Banking77 从 0.430 拉到 <strong>0.610</strong>。</div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <span class="stage-badge st-green">Stage 5</span>
+          <div>
+            <div class="stage-name">Vega 物理/共形引擎 + 秒级零梯度 TTT 头（73k + 多模态）</div>
+            <div class="stage-desc">4B 流式学习在 Banking77 拿下 <strong>87.5%（ECE 0.028）</strong>，支持音视频、共形 <code>prediction_set</code> 与自动 <code>route</code>。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div>
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">Laya 实测成绩对标 TypeSafe Jev（核对自 `BENCHMARKS.md`）</div>
+          <div style="font-size:12px;color:var(--fg-muted);">数据全部核对自 <code>README.md</code> 与 <code>BENCHMARKS.md</code>（ECE 越低越好；速度越快越好）</div>
+        </div>
+
+        <div class="metric-tabs" id="metric-tabs">
+          <button class="metric-tab active" data-metric="acc" type="button">核心准确率对标 Jev</button>
+          <button class="metric-tab" data-metric="speed" type="button">GPU 延迟与提速对比</button>
+          <button class="metric-tab" data-metric="vega_ttt" type="button">1.4MB 预拟合头跃升</button>
+          <button class="metric-tab" data-metric="cal" type="button">校准与多语种覆盖</button>
+        </div>
+
+        <div class="bars" id="metric-bars"></div>
+
+        <div class="insight-list">
+          <div class="insight-item"><strong>硬核发现 1：</strong>经典编码器在 77 分类 Banking77 上卡在 0.425 <strong>不是模型笨，而是选项共享 <code>head_max_len</code> 预算</strong>——77 个选项摊下来每个只剩 3–4 个 Token；改走 16 路淘汰赛立刻跳到 0.610，Vega TTT 头直接打到 <strong>0.875</strong>。</div>
+          <div class="insight-item"><strong>硬核发现 2：</strong>长文证据位置敏感度呈<strong>非单调翻转</strong>：经典编码器在 4k 长度时文末位置最好（0.95），到了 7k 长度文末反而跌成最差（0.40）；Vega 则在文末保持稳定（0.75）。</div>
+          <div class="insight-item"><strong>坦诚自曝短板：</strong>作者直说 <code>toxic-chat</code> 零样本审核仅 0.530、序数 <code>score</code> 最弱（SST-5 0.372）、<code>act_probability</code> 的 AUROC 仅 0.30 不能当阈值用，且未微调提示注入拦截目前仍是闭源 Jev 更强（79.1% vs 73.0%）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="repomap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">DENOISED REPO MAP</div>
+        <h2 class="section-title">去噪版「仓库地图」：从 2,491 个文件里一眼拎出 Python 核心</h2>
+        <p class="section-sub">两千多个文件里绝大部分是 6 种语言的 ONNX 移植端口与研究评测产物，真正引擎都在 <code>laya/</code> 下十几个文件里。</p>
+      </div>
+    </div>
+
+    <div class="map-layers">
+      <div class="layer-col core">
+        <div class="layer-title">
+          <span>🔥 核心决策引擎（必看）</span>
+          <span class="pill pill-blue" style="margin:0;">laya/ 核心</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">1. <code>[MASK]</code> 决策模型、并行布局与 RLCD 奖励</div>
+          <div class="mod-role"><code>DecisionModel</code>、并行选项掩码、严格适当评分规则与分桶温度夹紧。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/common.py</span><span class="file-chip mono">laya/agent.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">2. &lt;0.5 ms 预推理路由器与语种识别</div>
+          <div class="mod-role">纯 Python Unicode 脚本表、长度/模态/拟合头分流与 LRU 权重管理。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/router.py</span><span class="file-chip mono">laya/lang.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">3. Vega 共形引擎、秒级 TTT 头与内置 19 头</div>
+          <div class="mod-role">73k/多模态决策封装、凸 TTT 拟合、无阈值 <code>route</code> 与 1.4 MB 预拟合头库。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/vega.py</span><span class="file-chip mono">laya/fitted/__init__.py</span><span class="file-chip mono">laya/fitted/data/index.json</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">4. RLCD 训练、L-BFGS 校准与拒答门禁</div>
+          <div class="mod-role">策略梯度训练器、按精确宽度分组的温度拟合与低置信拦截。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/train.py</span><span class="file-chip mono">laya/calibrate.py</span><span class="file-chip mono">laya/confidence.py</span></div>
+        </div>
+      </div>
+      <div class="layer-col ext">
+        <div class="layer-title">
+          <span>🧩 加速核与生产服务面</span>
+          <span class="pill pill-amber" style="margin:0;">按需看</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">Jev 兼容 HTTP 服务、MCP 与 LangGraph 集成</div>
+          <div class="mod-role">平替 <code>/v1/systemone</code>、10 工具 MCP 服务器、批处理限流与 Agent 节点封装。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/serve.py</span><span class="file-chip mono">laya/mcp/server.py</span><span class="file-chip mono">laya/integrations/langchain.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">TileLang 2.8 ms 融合算子与 ONNX 后端</div>
+          <div class="mod-role">融合 GEMM/GEGLU/RoPE/滑窗 FlashAttention + CUDA Graph 与 ONNX 推理。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/fast.py</span><span class="file-chip mono">laya/tl_kernels.py</span><span class="file-chip mono">laya/onnx_agent.py</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">高基数淘汰赛、Ed25519 策略签名与 CI 评测</div>
+          <div class="mod-role">超 20 选项短名单/淘汰赛、策略防篡改验签与数据集哈希回归门禁。</div>
+          <div class="file-chips"><span class="file-chip mono">laya/shortlist.py</span><span class="file-chip mono">laya/policy.py</span><span class="file-chip mono">laya/evals.py</span></div>
+        </div>
+      </div>
+      <div class="layer-col skip">
+        <div class="layer-title">
+          <span>🧹 直接跳过</span>
+          <span class="pill pill-neutral" style="margin:0;">多端移植与夹具</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>laya-{ts,rust,java,dotnet,go,cpp}/</code> 与 <code>sdk/</code></div>
+          <div class="mod-role">占了仓库大头的多语言 ONNX 移植版与零 Torch HTTP 薄客户端。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>research/</code>、<code>benchmarks/</code>、<code>verify/</code>、<code>notebooks/</code></div>
+          <div class="mod-role">离线论文评测脚本与原始跑分 JSON 归档（直接看 <code>BENCHMARKS.md</code> 更高效）。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>tests/</code>、<code>examples/</code> 与 <code>docs/</code> 镜像</div>
+          <div class="mod-role">单测、42 份示例脚本与 MkDocs 静态文档镜像。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
+        <h2 class="section-title">同类决策方案对比：Laya vs TypeSafe Jev vs LLM 结构化输出 vs 传统 BERT 分类器</h2>
+        <p class="section-sub">把非自回归 System-1 引擎放进生产坐标里，一眼看清什么时候该用 Laya、什么时候仍该用大模型。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:20%;">方案</th>
+            <th style="width:24%;">延迟与吞吐</th>
+            <th style="width:21%;">零样本灵活性与校准</th>
+            <th style="width:18%;">运维与成本</th>
+            <th style="width:17%;">什么情况选它</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td>
+              <div class="comp-name">Laya（本仓库）</div>
+              <div class="comp-tag">开源非自回归 System-1 + Vega 引擎</div>
+            </td>
+            <td><strong>2.8–39.5 ms</strong>（GPU 经典） / ~72 ms（Vega 0.8B），<code>0</code> 生成 Token</td>
+            <td>运行期任意换 <code>choice</code>/<code>score</code>/<code>noul</code>；支持秒级 TTT 头、73k 多模态与共形 <code>route</code>（ECE 0.01–0.08）</td>
+            <td><strong>Apache 2.0 零 API 费自托管</strong>，原生平替 Jev <code>/v1/systemone</code></td>
+            <td>高频 Agent 路由、护栏、评测、工单分诊且要可控隐私、低延迟与真概率</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">TypeSafe Jev (1.13/1.14)</div>
+              <div class="comp-tag">闭源托管 System-1 决策 API</div>
+            </td>
+            <td>236–276 ms p50（含公网往返与托管推理）</td>
+            <td>零样本极强、原生支持多达 255 选项，未微调提示注入检测仍领先</td>
+            <td>闭源按量付费（$0.042 / 1M Token），零显卡运维</td>
+            <td>不想自托管 GPU，或需要开箱即用 100+ 选项与托管提示注入防护</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">LLM 结构化输出 (JSON)</div>
+              <div class="comp-tag">自回归大模型约束解码</div>
+            </td>
+            <td>300–2,000+ ms，随生成 Token 数线性变慢</td>
+            <td>开放推理与自由字段抽取最强，但 Token 概率校准差、无原生共形拒答</td>
+            <td>高昂 Token 账单或重型显存占用</td>
+            <td>需要复杂多步开放推理或生成自由文本/复杂嵌套 JSON</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">传统微调 BERT/DeBERTa</div>
+              <div class="comp-tag">固定标签头单任务分类器</div>
+            </td>
+            <td><strong>5–25 ms</strong> 单任务极快</td>
+            <td>零样本能力为 0，每加一个新类别或换个业务就得重新标数据全量微调</td>
+            <td>开源便宜，但模型数量随业务线爆炸难以维护</td>
+            <td>标签体系几年不变、追求极致单任务吞吐的固定分类场景</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
+        <h2 class="section-title">30 分钟速成读码路线：顺着这 5 处看透非自回归决策引擎</h2>
+        <p class="section-sub">绕过 6 套多语言 ONNX 移植目录，只读 <code>laya/</code> 下这 5 组文件就能吃透论文级全部巧思。</p>
+      </div>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="read-list">
+        <div class="read-step">
+          <span class="read-idx">1</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">laya/common.py</code>（`[MASK]` 评分、并行布局与适当评分规则）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">直读 <code>build_sequence</code>、<code>parallel_layout</code>、<code>DecisionModel</code> 与 <code>proper_reward</code>，6 分钟看透非自回归核心。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">2</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">laya/agent.py</code> + <code class="mono">laya/confidence.py</code>（合批推理、分桶校准与置信门禁）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看 <code>Agent._infer</code> / <code>_decode_answers</code> 如何单次编码原文、套分桶温度并做低置信拒答。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">3</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">laya/router.py</code> + <code class="mono">laya/lang.py</code>（&lt;0.5 ms 纯 Python 预路由）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">学如何在不碰 PyTorch 的情况下靠 Unicode 脚本与长度提前分流，避免 OOD 盲目自信。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">4</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">laya/vega.py</code> + <code class="mono">laya/fitted/__init__.py</code>（Vega 引擎、零梯度 TTT 与内置 19 头）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看 <code>VegaAgent._route</code> 与 <code>fit()</code> 如何在几秒内拟合任务头并用共形集合做无阈值分流。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">5</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">laya/train.py</code> + <code class="mono">laya/fast.py</code> + <code class="mono">laya/serve.py</code>（RLCD 训练、TileLang 极速核与 Jev 服务）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">扫一遍 <code>rlcd_loss</code>、CUDA Graph 融合前向，以及兼容 <code>/v1/systemone</code> 的生产网关。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+      </div>
+
+      <div class="quickrun-box">
+        <div style="font-size:14px;font-weight:800;">⚡ 30 秒本地体验 System-1 决策</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">纯 Python 安装（含 Vega 引擎），也支持一行拉起平替 TypeSafe Jev 的自托管服务：</div>
+<pre class="cmd">pip install -U laya
+
+# 命令行直接测试类型化分诊：
+laya &quot;We were billed twice for March, refund today or we cancel&quot; --preset triage
+
+# 一行启动 Jev 兼容自托管 HTTP 服务 (/v1/systemone) 或 MCP：
+pip install &quot;laya[serve,mcp]&quot;
+LAYA_PRELOAD=1 laya-serve</pre>
+        <div style="font-size:12px;color:var(--fg-subtle);">显卡上想跑出 2.8–4.6 ms 极限速度，加装 <code>pip install &quot;laya[fast]&quot;</code> 启用 TileLang + CUDA Graph。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    repo-speed-guide v1.0 (学习 / 演进型模板) · 全部数据与源码路径核对自 <code>NandhaKishorM/laya</code> · v0.6.0 (commit <code>8b752e8c84b4</code>) · 100% 离线单文件 HTML
+  </div>
+</main>
+
+<script>
+(function () {
+  const DATA = {"flows":{"infer":{"id":"infer","tab_label":"场景 1：<0.5 ms 预路由 → `[MASK]` 并行槽位单次前向 → 校准概率输出","title":"laya :: non_autoregressive_single_pass","pill":"零自回归生成：语种/模态预分流 → [MASK] 并行打分 → 温度校准与拒答门禁","nodes":[{"id":"router","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. <0.5 ms 预推理路由器","sub":"纯 Python · 语种/模态/长度","role":"不加载任何 PyTorch 权重，在 <0.5 ms 内凭 Unicode 脚本区间、停用词、媒体类型、8k 长度及已拟合头指纹将请求分到 english / multilingual / vega 车道。","files":["laya/router.py","laya/lang.py","laya/fitted/__init__.py"]},{"id":"pack","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 类型化 `[MASK]` 槽打包","sub":"Parallel Layout · 100% 顺序不变","role":"将 choice/score/noul 编排为 `[CLS] 指令 [SEP] [MASK] 选项... [SEP] 原文 [SEP]`；开启 parallel_layout 后所有选项共享起始位置 ID 并屏蔽互看，彻底消灭顺序偏置。","files":["laya/structured.py","laya/common.py"]},{"id":"hooks","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 钩子与按长排序合批","sub":"脱敏/缓存跳过 · 一次 Batch","role":"执行 on_predict_start（脱敏或缓存 ctx.skip()），把同一输入下的多问题按长度排序拼成一个对齐 Batch 张量一次吃掉。","files":["laya/hooks.py","laya/agent.py"]},{"id":"backbone","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 单次前向主干与决策头","sub":"ModernBERT/mmBERT · TileLang","role":"单次双向编码（支持 Eager、ONNX 或 TileLang 融合算子+CUDA Graph 达 2.8 ms），叠加 type_emb 过 2 层 Transformer 头，仅抽取 `[MASK]` 位打分。","files":["laya/common.py","laya/fast.py","laya/tl_kernels.py"]},{"id":"decode","x":312,"y":210,"w":196,"h":80,"accent":"acc5","title":"5. 分桶温度校准与拒答","sub":"T∈[0.5,5.0] · 置信度门禁","role":"按 12 个 <类型:选项数> 分桶温度缩放 logits，还原乱序排列，输出校准概率、answer_confidence 与 passed/abstained 状态。","files":["laya/agent.py","laya/confidence.py"]},{"id":"scale","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 超多选项与超长文扩展封装（淘汰赛 `predict_tournament` + 73k Vega 引擎）","sub":"超 20 选项自动 16 路分组淘汰或向量初筛 · 超长文走 50% 重叠滑窗或 Vega 73,728 Token 整读","role":"绕开编码器选项槽位 Token 天花板（Banking77 0.430→0.610），并在需要多模态或 73k 长上下文时无缝切至 Vega 物理能量谷与共形路由引擎。","files":["laya/shortlist.py","laya/vega.py"]}],"edges":[{"id":"l1","from":"router","to":"pack","label":"选最速车道","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"l2","from":"pack","to":"hooks","label":"[MASK] 槽位","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"l3","from":"hooks","to":"backbone","label":"对齐合批","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"l4","from":"backbone","to":"decode","label":"0 Token 得分","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"l5","from":"decode","to":"scale","label":"超长/超多选项","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"l6","from":"scale","to":"router","label":"返回校准决策","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"router","edge":"l1","tag":"STEP 1","file":"laya/router.py & lang.py","title":"推理前 <0.5 ms 预判语种、模态与已拟合头","desc":"先做脚本与语种分流而非事后看置信度（解决英文模型在陌生语种 0 准确率却报 95% 置信的崩溃）。"},{"node":"pack","edge":"l2","tag":"STEP 2","file":"laya/common.py","title":"用 `[MASK]` 槽与并行位置编码消除顺序偏置","desc":"所有选项共享起始 position_id 且彼此不可见，在 2,000 道题上做到 100% 选项排列不变性。"},{"node":"hooks","edge":"l3","tag":"STEP 3","file":"laya/hooks.py & agent.py","title":"执行缓存/脱敏钩子并合批为单张量","desc":"原文只 tokenize 一次，多道决策题在 GPU 上一次前向并行算出，10 题均摊仅 7.2 ms/题。"},{"node":"backbone","edge":"l4","tag":"STEP 4","file":"laya/fast.py & tl_kernels.py","title":"单次双向编码 + TileLang CUDA Graph 极速打分","desc":"干掉 ~200 次 Python 算子发射，在 4070 Ti SUPER 上压到 2.8–4.6 ms，不吐任何一个生成 Token。"},{"node":"decode","edge":"l5","tag":"STEP 5","file":"laya/confidence.py","title":"套分桶温度校准概率，低置信自动触发拒答","desc":"L-BFGS 校准把 ECE 从 0.466 压到 0.081，并严格区分通过、拒答与未评估状态。"},{"node":"scale","edge":"l6","tag":"STEP 6","file":"laya/shortlist.py & vega.py","title":"超 20 选项自动淘汰赛，73k/多模态交由 Vega","desc":"多选项走 16 路淘汰或短名单初筛；Vega 输出共形 prediction_set 与无阈值 auto/review 路由。"}]},"adapt":{"id":"adapt","tab_label":"场景 2：RLCD 严格适当评分训练 + 秒级零梯度 Vega TTT + Jev 兼容服务","title":"laya :: rlcd_vega_ttt_and_serving","pill":"4 小时 RLCD 微调或秒级零梯度 TTT 拟合 → L-BFGS 校准 → 无缝平替 Jev HTTP/MCP","nodes":[{"id":"data","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 训练数据与防泄露切分","sub":"推理同构渲染 · 先切校准集","role":"读取 JSONL/CSV 决策样本，复用完全一致的推理打包函数，并在训练前确定性切出独立 held-out 校准集。","files":["laya/train.py","laya/train_cli.py"]},{"id":"rlcd","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. RLCD 适当评分规则训练","sub":"Log + Spherical + 序数 RPS","role":"用类 GRPO 策略梯度奖励严格适当评分规则（对数分 + 球面分 + 序数 RPS），迫使模型吐出真概率而非盲目自信。","files":["laya/train.py","laya/common.py"]},{"id":"cal","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. L-BFGS 分桶温度校准","sub":"按精确选项宽度分组拟合","role":"在独立校准集上按精确选项数分组跑 CPU L-BFGS，避免 padding 列歪曲温度，输出 12 桶温度与拒答阈值。","files":["laya/calibrate.py"]},{"id":"ttt","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 秒级零梯度 Vega TTT 头","sub":"冻结特征 + 凸拟合 · Ed25519 签名","role":"在冻结读取器特征上几秒内拟合凸逻辑回归 TTT 头（5 折 CV 胜过零样本才启用），拟合共形 qhat 与 Wilson 路由带并支持签名策略。","files":["laya/vega.py","laya/fitted/__init__.py","laya/policy.py"]},{"id":"eval","x":312,"y":210,"w":196,"h":80,"accent":"acc5","title":"5. 纯 Python CI 回归门禁","sub":"ECE · Brier · 数据集 SHA-256","role":"计算分片准确率、MAE、ECE 与 Brier 分数，用数据集与问题哈希钉死基线，任何校准或精度退化直接挂掉 CI。","files":["laya/evals.py","research/README.md"]},{"id":"serve","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 生产部署：Jev 兼容 HTTP (`/v1/systemone`) + 10 工具 MCP + 5 语言 ONNX","sub":"无缝平替 TypeSafe Jev · Token 预算自动分批 · 并发准入限流 · TS/Rust/Java/.NET/Go 端口","role":"一行 `laya-serve` 即可直接承接现有 Jev 客户端流量（含严格校验模式），或以 stdio MCP / LangGraph 节点接入任意 Agent。","files":["laya/serve.py","laya/mcp/server.py","laya/integrations/langchain.py","laya/onnx_agent.py"]}],"edges":[{"id":"a1","from":"data","to":"rlcd","label":"留出校准集","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"a2","from":"rlcd","to":"cal","label":"适当评分训练","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"a3","from":"cal","to":"ttt","label":"分桶温度","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"a4","from":"ttt","to":"eval","label":"秒级 TTT/共形","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"a5","from":"eval","to":"serve","label":"过门禁发版","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"a6","from":"serve","to":"data","label":"线上流式沉淀","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"data","edge":"a1","tag":"STEP 1","file":"laya/train.py","title":"训练前先切出独立校准集，复用推理打包","desc":"确保训练格式与线上推理逐 Token 同构，并防止校准温度过拟合训练集。"},{"node":"rlcd","edge":"a2","tag":"STEP 2","file":"laya/train.py","title":"用 RLCD 严格适当评分规则训出真概率","desc":"4 小时 2×T4 微调即可把 `typed-decisions` 从 0.362 拉到 0.766，反超闭源 Jev 1.13。"},{"node":"cal","edge":"a3","tag":"STEP 3","file":"laya/calibrate.py","title":"按精确选项宽度拟合 12 桶温度缩放","desc":"防止 padding 占位列拉偏缩放，把经典检查点 ECE 从 0.466 骤降到 0.081。"},{"node":"ttt","edge":"a4","tag":"STEP 4","file":"laya/vega.py & fitted/__init__.py","title":"几秒拟合零梯度 Vega TTT 头，不遗忘旧任务","desc":"内置 19 个已校准头总共仅 1.4 MB，在工具调用/模型路由等难场景暴涨 13–35 分。"},{"node":"eval","edge":"a5","tag":"STEP 5","file":"laya/evals.py","title":"绑定数据与题单 SHA-256 跑 CI 回归门禁","desc":"同时卡死准确率、MAE、ECE 与 Brier，防止只刷准确率却搞崩概率校准。"},{"node":"serve","edge":"a6","tag":"STEP 6","file":"laya/serve.py & mcp/server.py","title":"暴露 `/v1/systemone`、MCP 与多语言 ONNX","desc":"现成 Jev 业务代码改一个 URL 就能零费用自托管，支持并发限流与 131k Token 自动分批。"}]}},"initialFlow":"infer","adaptive":{"kind":"learning","defaultTab":"acc","metrics":{"acc":[{"label":"AG News — Laya Classic ★ (vs Jev 1.13: 91.0%)","val":95.3,"text":"95.3% vs 91.0%","color":"var(--acc2)"},{"label":"Banking77 (77类) — Laya Vega 4B Stream ★ (vs Jev 1.14: 85.7%)","val":87.5,"text":"87.5% (ECE 0.028)","color":"var(--acc1)"},{"label":"typed-decisions (2k题) — Laya FT ★ (vs Jev 1.13: 72.7%)","val":76.6,"text":"76.6% vs 72.7%","color":"var(--acc4)"},{"label":"DAIR Emotion (6类) — Laya Classic ★ (vs Jev 1.13: 48.0%)","val":60.0,"text":"60.0% vs 48.0%","color":"var(--acc3)"}],"speed":[{"label":"Laya Multilingual + TileLang (4070 Ti SUPER) ★ 5.1×","val":5.0,"text":"2.8 ms / 题","color":"var(--acc2)"},{"label":"Laya English + TileLang (4070 Ti SUPER) ★ 3.8×","val":8.0,"text":"4.6 ms / 题","color":"var(--acc1)"},{"label":"Laya Multilingual Classic (Tesla T4 · 单题)","val":18.0,"text":"32.8 ms (批 7.2ms)","color":"var(--acc4)"},{"label":"TypeSafe Jev Hosted API (公开实测 p50)","val":95.0,"text":"236–276 ms","color":"var(--acc5)"}],"vega_ttt":[{"label":"模型路由 (Model Routing) — 编码器 67% → Vega+TTT ★","val":92.0,"text":"67% → 92% (+25)","color":"var(--acc2)"},{"label":"工具调用 (Tool Calling) — 编码器 46% → Vega+TTT ★","val":81.0,"text":"46% → 81% (+35)","color":"var(--acc1)"},{"label":"AI-Ops 分诊 — 编码器 68% → Vega+TTT ★","val":81.0,"text":"68% → 81% (+13)","color":"var(--acc4)"},{"label":"50,676 留出记录缩放：0.8B → 4B → 27B (ECE 0.010)","val":81.1,"text":"76.5 → 79.1 → 81.1%","color":"var(--acc3)"}],"cal":[{"label":"Parallel Option Layout 顺序不变性 (2,000 题) ★","val":100.0,"text":"100% (原 91.7%)","color":"var(--acc2)"},{"label":"51 语种可用率 (>3× 随机) — 加预路由后 ★","val":94.1,"text":"48 / 51 (原 23/51)","color":"var(--acc1)"},{"label":"校准后准确率保真度 — 经典 Laya ECE 大幅收敛","val":91.9,"text":"ECE 0.466 → 0.081","color":"var(--acc4)"},{"label":"Vega 4B 校准精度 (1 - ECE)","val":97.2,"text":"ECE 0.010–0.028","color":"var(--acc3)"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const FLOWS = DATA.flows;
+  const UI = DATA.ui;
+  let currentFlowKey = DATA.initialFlow;
+  let currentStepIdx = 0;
+  let selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+  let isPlaying = true;
+  let timer = null;
+  let packetPhase = 0;
+  let lastFrame = performance.now();
+
+  const svgEl = document.getElementById("live-svg");
+  const narrEl = document.getElementById("narration-list");
+  const inspectorEl = document.getElementById("inspector-box");
+  const stepCounterEl = document.getElementById("step-counter");
+  const canvasTitleEl = document.getElementById("canvas-title");
+  const flowPillEl = document.getElementById("flow-summary-pill");
+  const btnPlay = document.getElementById("btn-play");
+  const statusIndicator = document.getElementById("status-indicator");
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function accentVar(name) { return "var(--" + name + ")"; }
+  function accentSoftVar(name) { return "var(--" + name + "-soft)"; }
+
+  function visualUnits(str) {
+    let w = 0;
+    for (const ch of String(str)) {
+      w += ch.charCodeAt(0) > 0x2e7f ? 11.2 : 6.4;
+    }
+    return w;
+  }
+
+  function renderFlowSvg() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    canvasTitleEl.textContent = flow.title;
+    flowPillEl.textContent = flow.pill;
+
+    const defs = `
+      <defs>
+        <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--wire)" />
+        </marker>
+        <marker id="arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--acc1)" />
+        </marker>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>`;
+
+    const edgesMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const stroke = isActive ? "var(--acc1)" : "var(--wire)";
+      const width = isActive ? 2.8 : 1.7;
+      const dash = e.dashed ? 'stroke-dasharray="5 5"' : "";
+      const marker = isActive ? "url(#arr-active)" : "url(#arr-idle)";
+      return `<path id="edge-${escHtml(e.id)}" d="${escHtml(e.path)}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash} marker-end="${marker}" />`;
+    }).join("");
+
+    const nodesMarkup = flow.nodes.map((n) => {
+      const isStepActive = step.node === n.id;
+      const isSelected = selectedNodeId === n.id;
+      const stroke = isStepActive ? accentVar(n.accent) : (isSelected ? "var(--acc1)" : "var(--border-strong)");
+      const strokeW = isStepActive ? 2.6 : (isSelected ? 2 : 1.2);
+      const fill = isStepActive ? accentSoftVar(n.accent) : "var(--bg-elev)";
+      const filterAttr = isStepActive ? 'filter="url(#glow)"' : "";
+      return `
+        <g class="node-group" data-node="${escHtml(n.id)}">
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" ${filterAttr} />
+          <rect x="${n.x + 1}" y="${n.y + 12}" width="4" height="${n.h - 24}" rx="2" fill="${accentVar(n.accent)}" />
+          <text x="${n.x + 16}" y="${n.y + 32}" fill="var(--fg)" font-size="14" font-weight="800">${escHtml(n.title)}</text>
+          <text x="${n.x + 16}" y="${n.y + 56}" fill="var(--fg-muted)" font-size="11.5" font-weight="500">${escHtml(n.sub)}</text>
+        </g>`;
+    }).join("");
+
+    const labelsMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const w = Math.max(58, Math.round(visualUnits(e.label) + 18));
+      const h = 21;
+      return `
+        <g>
+          <rect x="${e.lx - w / 2}" y="${e.ly - h / 2}" width="${w}" height="${h}" rx="6"
+            fill="${isActive ? "var(--acc1)" : "var(--bg-elev)"}"
+            stroke="${isActive ? "var(--acc1)" : "var(--border)"}" stroke-width="1" />
+          <text x="${e.lx}" y="${e.ly + 4}" text-anchor="middle"
+            fill="${isActive ? "#ffffff" : "var(--fg-muted)"}" font-size="10.5" font-weight="700">${escHtml(e.label)}</text>
+        </g>`;
+    }).join("");
+
+    const ambientDots = flow.edges.map((e) =>
+      `<circle class="ambient-dot" data-edge="${escHtml(e.id)}" r="3" fill="var(--wire)" opacity="0.55" />`
+    ).join("");
+
+    const packetMarkup = `
+      ${ambientDots}
+      <circle id="packet-trail" r="4.8" fill="var(--acc1)" opacity="0.32" />
+      <circle id="packet-dot" r="6.2" fill="var(--acc1)" filter="url(#glow)" />
+    `;
+
+    svgEl.innerHTML = defs + edgesMarkup + nodesMarkup + labelsMarkup + packetMarkup;
+
+    svgEl.querySelectorAll(".node-group").forEach((g) => {
+      g.addEventListener("click", () => {
+        selectedNodeId = g.getAttribute("data-node");
+        const stepIdx = flow.steps.findIndex((s) => s.node === selectedNodeId);
+        if (stepIdx >= 0) currentStepIdx = stepIdx;
+        renderAllPanel();
+      });
+    });
+
+    updatePacketPosition();
+  }
+
+  function updatePacketPosition() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    const pathEl = svgEl.querySelector('#edge-' + CSS.escape(step.edge));
+    const dot = svgEl.querySelector("#packet-dot");
+    const trail = svgEl.querySelector("#packet-trail");
+    if (pathEl && dot && trail) {
+      const len = pathEl.getTotalLength();
+      const p1 = pathEl.getPointAtLength(len * packetPhase);
+      const p0 = pathEl.getPointAtLength(len * Math.max(0, packetPhase - 0.08));
+      dot.setAttribute("cx", p1.x.toFixed(1));
+      dot.setAttribute("cy", p1.y.toFixed(1));
+      trail.setAttribute("cx", p0.x.toFixed(1));
+      trail.setAttribute("cy", p0.y.toFixed(1));
+    }
+    svgEl.querySelectorAll(".ambient-dot").forEach((ad, idx) => {
+      const eid = ad.getAttribute("data-edge");
+      if (eid === step.edge) {
+        ad.setAttribute("opacity", "0");
+        return;
+      }
+      const ep = svgEl.querySelector('#edge-' + CSS.escape(eid));
+      if (!ep) return;
+      const len = ep.getTotalLength();
+      const ph = (packetPhase * 0.75 + idx * 0.19) % 1;
+      const pt = ep.getPointAtLength(len * ph);
+      ad.setAttribute("cx", pt.x.toFixed(1));
+      ad.setAttribute("cy", pt.y.toFixed(1));
+      ad.setAttribute("opacity", "0.55");
+    });
+  }
+
+  function renderNarration() {
+    const flow = FLOWS[currentFlowKey];
+    stepCounterEl.textContent = UI.stepFmt.replace("{i}", currentStepIdx + 1).replace("{n}", flow.steps.length);
+    narrEl.innerHTML = flow.steps.map((s, idx) => `
+      <div class="narr-item ${idx === currentStepIdx ? "active" : ""}" data-idx="${idx}">
+        <div class="narr-top">
+          <span class="narr-step-tag">${escHtml(s.tag)}</span>
+          <span class="narr-file mono">${escHtml(s.file)}</span>
+        </div>
+        <div class="narr-title">${escHtml(s.title)}</div>
+        <div class="narr-desc">${escHtml(s.desc)}</div>
+      </div>`).join("");
+
+    narrEl.querySelectorAll(".narr-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        currentStepIdx = Number(el.getAttribute("data-idx"));
+        selectedNodeId = flow.steps[currentStepIdx].node;
+        packetPhase = 0;
+        renderAllPanel();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const flow = FLOWS[currentFlowKey];
+    const node = flow.nodes.find((n) => n.id === selectedNodeId) || flow.nodes[0];
+    inspectorEl.innerHTML = `
+      <div class="inspector-k">
+        <span>${escHtml(UI.inspectorLabel)}</span>
+        <span>${escHtml(node.sub)}</span>
+      </div>
+      <div class="inspector-title">${escHtml(node.title)}</div>
+      <div class="inspector-body">${escHtml(node.role)}</div>
+      <div class="file-chips">
+        ${node.files.map((f) => `<span class="file-chip mono">${escHtml(f)}</span>`).join("")}
+      </div>`;
+  }
+
+  function renderAllPanel() {
+    renderFlowSvg();
+    renderNarration();
+    renderInspector();
+  }
+
+  function startLoop() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (!isPlaying) return;
+      const flow = FLOWS[currentFlowKey];
+      currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+      selectedNodeId = flow.steps[currentStepIdx].node;
+      packetPhase = 0;
+      renderAllPanel();
+    }, 3400);
+  }
+
+  function tickPacket(now) {
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    if (isPlaying) {
+      packetPhase = (packetPhase + dt * 0.55) % 1;
+      updatePacketPosition();
+    }
+    requestAnimationFrame(tickPacket);
+  }
+
+  document.querySelectorAll(".seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFlowKey = btn.getAttribute("data-flow");
+      currentStepIdx = 0;
+      selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+      packetPhase = 0;
+      renderAllPanel();
+    });
+  });
+
+  btnPlay.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? UI.pause : UI.play;
+    statusIndicator.innerHTML = isPlaying
+      ? '<span class="pulse"></span> ' + escHtml(UI.liveRunning)
+      : '● ' + escHtml(UI.livePaused);
+  });
+
+  document.getElementById("btn-prev-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx - 1 + flow.steps.length) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  document.getElementById("btn-next-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  if (DATA.adaptive.kind === "learning") {
+    const renderMetrics = (key) => {
+      const rows = DATA.adaptive.metrics[key] || [];
+      const barsEl = document.getElementById("metric-bars");
+      if (!barsEl) return;
+      barsEl.innerHTML = rows.map((r) => `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escHtml(r.label)}</span>
+            <span class="mono" style="color:${escHtml(r.color)};">${escHtml(r.text)}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.min(100, Math.max(0, Number(r.val) || 0))}%;background:${escHtml(r.color)};"></div>
+          </div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".metric-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metric-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMetrics(btn.getAttribute("data-metric"));
+      });
+    });
+    renderMetrics(DATA.adaptive.defaultTab);
+  } else {
+    document.querySelectorAll(".journey-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        document.querySelectorAll(".journey-row").forEach((r) => r.classList.remove("active"));
+        row.classList.add("active");
+      });
+    });
+    const renderBoundaries = (key) => {
+      const items = DATA.adaptive.boundaries[key] || [];
+      const listEl = document.getElementById("bound-list");
+      if (!listEl) return;
+      listEl.innerHTML = items.map((it) => `
+        <div class="bound-item">
+          <div class="bound-item-head">
+            <span class="bound-item-title">${escHtml(it.title)}</span>
+            <span class="pill ${escHtml(it.badgeClass)}" style="margin:0;padding:2px 8px;font-size:11px;">${escHtml(it.badge)}</span>
+          </div>
+          <div class="bound-item-desc">${escHtml(it.desc)}</div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".bound-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bound-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBoundaries(btn.getAttribute("data-bound"));
+      });
+    });
+    renderBoundaries(DATA.adaptive.defaultTab);
+  }
+
+  const btnGems = document.getElementById("btn-toggle-gems");
+  btnGems.addEventListener("click", () => {
+    const cards = Array.from(document.querySelectorAll("details.gem-card"));
+    const allOpen = cards.every((c) => c.open);
+    cards.forEach((c) => { c.open = !allOpen; });
+    btnGems.textContent = allOpen ? UI.expandAll : UI.collapseAll;
+  });
+
+  const btnTheme = document.getElementById("btn-theme");
+  btnTheme.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    btnTheme.textContent = next === "light" ? UI.themeToDark : UI.themeToLight;
+  });
+
+  renderAllPanel();
+  startLoop();
+  requestAnimationFrame(tickPacket);
+})();
+</script>
+</body>
+</html>

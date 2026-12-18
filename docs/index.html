@@ -3,19 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>repo-speed-guide — Live Interactive Demos</title>
+<title>repo-speed-guide — 2026 Flagship Demo Gallery</title>
 <style>
   :root, [data-theme="light"] {
     --bg: #f6f7fb; --bg-elev: #ffffff; --bg-soft: #eef1f8; --border: #dfe4ee;
     --fg: #151c2c; --fg-muted: #52607a; --fg-subtle: #7a879e;
     --acc1: #2563eb; --acc1-soft: #eaf1ff; --acc2: #0f9d7a; --acc2-soft: #e6f7f2;
-    --acc4: #7c3aed; --acc4-soft: #f2ebff; --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --acc3: #d97706; --acc3-soft: #fef4e6; --acc4: #7c3aed; --acc4-soft: #f2ebff;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
   }
   [data-theme="dark"] {
     --bg: #0b101b; --bg-elev: #111827; --bg-soft: #172133; --border: #233149;
     --fg: #eef3fb; --fg-muted: #9eb0cc; --fg-subtle: #6f82a3;
     --acc1: #60a5fa; --acc1-soft: rgba(96,165,250,0.14); --acc2: #34d399; --acc2-soft: rgba(52,211,153,0.14);
-    --acc4: #a78bfa; --acc4-soft: rgba(167,139,250,0.15); --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --acc3: #fbbf24; --acc3-soft: rgba(251,191,36,0.14); --acc4: #a78bfa; --acc4-soft: rgba(167,139,250,0.15);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   }
   * { box-sizing: border-box; }
   body {
@@ -23,8 +25,8 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
     line-height: 1.65;
   }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 48px 24px 80px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 40px 24px 80px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
   .badge {
     width: 30px; height: 30px; border-radius: 9px;
@@ -33,43 +35,57 @@
   }
   .btn {
     border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg);
-    padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    padding: 7px 13px; border-radius: 9px; font-size: 12.8px; font-weight: 600;
     text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   }
   .btn:hover { border-color: var(--acc1); color: var(--acc1); }
   .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
   .btn-primary:hover { filter: brightness(1.06); color: #fff; }
   .hero {
-    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px;
-    padding: 32px; box-shadow: var(--shadow); margin-bottom: 28px;
+    background:
+      radial-gradient(700px 220px at 90% -10%, var(--acc1-soft), transparent 60%),
+      radial-gradient(500px 200px at 10% 110%, var(--acc2-soft), transparent 60%),
+      var(--bg-elev);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 30px 32px; box-shadow: var(--shadow); margin-bottom: 28px;
   }
-  .hero h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
-  .hero p { margin: 0 0 18px; color: var(--fg-muted); font-size: 15.5px; max-width: 780px; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .hero h1 { margin: 0 0 10px; font-size: 29px; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero p { margin: 0 0 16px; color: var(--fg-muted); font-size: 15px; max-width: 860px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ftab {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--fg-muted);
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .ftab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .sec-title { font-size: 15px; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: center; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .card {
     background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px;
-    padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .card:hover { transform: translateY(-2px); border-color: var(--acc1); }
-  .pill {
-    display: inline-flex; width: fit-content; padding: 3px 10px; border-radius: 999px;
-    font-size: 12px; font-weight: 700;
-  }
+  .card.hidden { display: none; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
   .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
   .pill-green { background: var(--acc2-soft); color: var(--acc2); }
-  .card h2 { margin: 0; font-size: 19px; }
-  .card p { margin: 0; color: var(--fg-muted); font-size: 13.8px; flex: 1; }
-  .card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
-  .card-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-  .foot { margin-top: 32px; text-align: center; font-size: 12.5px; color: var(--fg-subtle); }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .stars { font-size: 12px; font-weight: 700; color: var(--fg-subtle); }
+  .card h2 { margin: 0; font-size: 17.5px; }
+  .card p { margin: 0; color: var(--fg-muted); font-size: 13px; flex: 1; }
+  .card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); }
+  .meta-line { font-size: 11.5px; color: var(--fg-subtle); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .foot { margin-top: 40px; text-align: center; font-size: 12.5px; color: var(--fg-subtle); }
+  @media (max-width: 920px) { .grid-3 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><span class="badge">G</span><span>repo-speed-guide · Live Demos</span></div>
+    <div class="brand"><span class="badge">G</span><span>repo-speed-guide · Showcase Gallery</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn" id="theme-btn" type="button">Dark Mode</button>
       <a class="btn" href="https://github.com/kaiykk/repo-speed-guide">GitHub Repo →</a>
@@ -77,45 +93,114 @@
   </div>
 
   <div class="hero">
-    <h1>Understand any unfamiliar GitHub repo in 3 minutes.</h1>
+    <h1>2026 Flagship Codebase Speed-Guides · Demo Gallery</h1>
     <p>
-      Open either 100% offline, single-file interactive guide below — generated directly by <code>scripts/build_guide.py</code> from a single JSON spec, with zero external CDN dependencies.
-      <br />下方两个示例均为 <code>repo-speed-guide</code> 确定性生成的 100% 离线单文件交互导览页，点击即可直接在线体验（含动态架构面板、亮/暗主题切换与折叠 3 大设计亮点）。
+      Every interactive HTML guide below is <strong>100% offline, single-file, zero-CDN</strong>, and deterministically built by <code>scripts/build_guide.py</code> after verifying every cited file path directly against the real repository checkout (~129,000+ total files across 6 repositories, 1,000,000+ combined GitHub stars).
+      <br />下方 6 个 2026 年现象级高复杂度仓库（覆盖学习评测、插件工具、个人/企业产品与 Jev 生态）均经过源码实查与 100% 路径核验，点击即可在线交互体验。
     </p>
+    <div class="filters" id="filters">
+      <button class="ftab active" data-cat="all" type="button">All 6 Repos · 全部</button>
+      <button class="ftab" data-cat="learning" type="button">Learning &amp; Research · 学习评测</button>
+      <button class="ftab" data-cat="tool" type="button">Tool &amp; Harness · 工具引擎</button>
+      <button class="ftab" data-cat="product" type="button">Product &amp; App · 完整产品</button>
+    </div>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <span class="pill pill-blue">Learning / Research Mode · 学习演进型</span>
-      <h2>shakewingo/Tadpole</h2>
-      <img src="assets/preview-light.png" alt="Tadpole light infographic preview" />
-      <p>
-        From-scratch 3,500-LOC Python agent + $140 post-training experiments (SFT / Expert Iteration / GRPO).
-        Features an 11-stage evolution timeline, interactive benchmark bars, and counter-intuitive findings.
-      </p>
-      <div class="card-actions">
-        <a class="btn btn-primary" href="demos/tadpole.html">Open Live Demo →</a>
-        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/tadpole.guide.json">View JSON</a>
+  <div class="sec-title">★ Featured Flagships (Bilingual EN + 中文 · Animated Live Previews)</div>
+  <div class="grid-3">
+    <div class="card" data-cat="learning">
+      <div class="card-top">
+        <span class="pill pill-blue">Learning · Memory Engine</span>
+        <span class="stars">★ 74.6k · 5,932 files</span>
+      </div>
+      <h2>hindsightai/hindsight</h2>
+      <img src="assets/hindsight-live.webp" alt="Hindsight animated live architecture panel" />
+      <p>PostgreSQL-native biomimetic agent memory engine with 4-arm SQL recall and an open 0.8B System-1 decision model (94.6% LongMemEval-S, 64.1% BEAM 10M).</p>
+      <div class="meta-line">74/74 repo paths verified · learning mode</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="demos/hindsight.html">English Demo →</a>
+        <a class="btn" href="demos/hindsight.zh.html">中文版</a>
       </div>
     </div>
 
-    <div class="card">
-      <span class="pill pill-green">Product / Tool Mode · 产品工具型</span>
-      <h2>849879772/recruitops-agent</h2>
-      <img src="assets/preview-dark.png" alt="RecruitOps dark panel preview" />
-      <p>
-        Local desktop campus-recruiting agent workbench (Electron + FastAPI + Codex/MCP + PostgreSQL + 64 crawlers).
-        Features a 6-step user journey and a 3-tab Dependencies / Safety / Hard Limits explorer.
-      </p>
-      <div class="card-actions">
-        <a class="btn btn-primary" href="demos/recruitops.html">Open Live Demo →</a>
-        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/recruitops.guide.json">View JSON</a>
+    <div class="card" data-cat="tool">
+      <div class="card-top">
+        <span class="pill pill-purple">Tool · Plugin Harness</span>
+        <span class="stars">★ 297k · 26,065 files</span>
+      </div>
+      <h2>deepseek-ai/deepseek-harness</h2>
+      <img src="assets/deepseek-harness-live.webp" alt="DeepSeek Harness animated live architecture panel" />
+      <p>Everything-is-a-plugin Cordis IoC agent runtime composed from layered YAML patches, monotonic tool security guards, and immutable Zstd JSONL sessions.</p>
+      <div class="meta-line">93/93 repo paths verified · product mode</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="demos/deepseek-harness.html">English Demo →</a>
+        <a class="btn" href="demos/deepseek-harness.zh.html">中文版</a>
+      </div>
+    </div>
+
+    <div class="card" data-cat="product">
+      <div class="card-top">
+        <span class="pill pill-green">Product · Agent Control Plane</span>
+        <span class="stars">★ 123k · 19,437 files</span>
+      </div>
+      <h2>paperclipai/paperclip</h2>
+      <img src="assets/paperclip-live.webp" alt="Paperclip animated live architecture panel" />
+      <p>Self-hosted control plane to run an entire AI-agent company: org charts, coalesced heartbeats, atomic issue locks, 16 runtime adapters, and hard cost ceilings.</p>
+      <div class="meta-line">101/101 repo paths verified · product mode</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="demos/paperclip.html">English Demo →</a>
+        <a class="btn" href="demos/paperclip.zh.html">中文版</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">🏛️ Curated Collection Cabinet · 收藏品展示柜台（中文深度解读）</div>
+  <div class="grid-3">
+    <div class="card" data-cat="product">
+      <div class="card-top">
+        <span class="pill pill-green">Product · 个人 AI 网关</span>
+        <span class="stars">★ 396k · 69,807 files</span>
+      </div>
+      <h2>openclaw/openclaw</h2>
+      <p>2026 现象级本地常驻个人 AI 助手（小龙虾 🦞）：单一 Gateway 统一收拢 20+ 聊天软件与伴生设备、双层显式配对防社工、可移动 Docker 沙盒与原生 Codex Harness 插件。</p>
+      <div class="meta-line">99/99 源码路径核验 · product mode</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="demos/openclaw.zh.html">打开中文导览 →</a>
+        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/openclaw.zh.guide.json">JSON</a>
+      </div>
+    </div>
+
+    <div class="card" data-cat="tool">
+      <div class="card-top">
+        <span class="pill pill-amber">SuperAgent · 长程研究/编程</span>
+        <span class="stars">★ 86.6k · 4,986 files</span>
+      </div>
+      <h2>bytedance/deer-flow</h2>
+      <p>字节从零重写的 v2 长程 SuperAgent Harness：虚路径抽象 7 种多云沙盒、带确定性产物验收的并行子 Agent、围绕 Prefix Cache 设计的 20 层中间件栈与 DeerMem 记忆。</p>
+      <div class="meta-line">80/80 源码路径核验 · product mode</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="demos/deer-flow.zh.html">打开中文导览 →</a>
+        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/deer-flow.zh.guide.json">JSON</a>
+      </div>
+    </div>
+
+    <div class="card" data-cat="learning">
+      <div class="card-top">
+        <span class="pill pill-blue">Jev #1 · System-1 决策引擎</span>
+        <span class="stars">★ 36.4k · 2,491 files</span>
+      </div>
+      <h2>NandhaKishorM/laya</h2>
+      <p>GitHub <code>jev</code> 主题第一的开源非自回归决策引擎：<code>[MASK]</code> 槽位 0 生成 Token、TileLang 2.8 ms 极速推理、100% 顺序不变性，以及 Vega 秒级零梯度 TTT 拟合（Banking77 87.5% 反超闭源 Jev）。</p>
+      <div class="meta-line">77/77 源码路径核验 · learning mode</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="demos/laya.zh.html">打开中文导览 →</a>
+        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/laya.zh.guide.json">JSON</a>
       </div>
     </div>
   </div>
 
   <div class="foot">
-    MIT Licensed · Built with zero-dependency Python 3 standard library · <a href="https://github.com/kaiykk/repo-speed-guide">kaiykk/repo-speed-guide</a>
+    MIT Licensed · Zero-dependency Python 3 standard library · <a href="https://github.com/kaiykk/repo-speed-guide">kaiykk/repo-speed-guide</a>
   </div>
 </div>
 <script>
@@ -124,6 +209,16 @@ document.getElementById("theme-btn").addEventListener("click", function () {
   const next = cur === "light" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", next);
   this.textContent = next === "light" ? "Dark Mode" : "Light Mode";
+});
+document.querySelectorAll(".ftab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".ftab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const cat = btn.getAttribute("data-cat");
+    document.querySelectorAll(".card").forEach((c) => {
+      c.classList.toggle("hidden", cat !== "all" && c.getAttribute("data-cat") !== cat);
+    });
+  });
 });
 </script>
 </body>

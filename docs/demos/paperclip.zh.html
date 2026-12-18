@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Tadpole — 3 分钟仓库速成可视化解读</title>
+<title>Paperclip — 3 分钟仓库速成可视化解读</title>
 <style>
   :root, [data-theme="light"] {
     --bg: #f6f7fb;
@@ -98,7 +98,7 @@
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: linear-gradient(135deg, var(--acc1), var(--acc4));
+    background: linear-gradient(135deg, var(--acc2), var(--acc1));
     color: #fff;
     display: grid;
     place-items: center;
@@ -145,8 +145,8 @@
 
   .hero {
     background:
-      radial-gradient(900px 260px at 90% -10%, var(--acc1-soft), transparent 60%),
-      radial-gradient(650px 240px at 8% 110%, var(--acc2-soft), transparent 60%),
+      radial-gradient(900px 260px at 90% -10%, var(--acc2-soft), transparent 60%),
+      radial-gradient(650px 240px at 8% 110%, var(--acc1-soft), transparent 60%),
       var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: 20px;
@@ -324,20 +324,20 @@
 <nav class="topnav">
   <div class="topnav-inner">
     <div class="brand">
-      <span class="brand-badge">T</span>
-      <span>Tadpole 仓库速成解读</span>
+      <span class="brand-badge">P</span>
+      <span>Paperclip 仓库速成解读</span>
     </div>
     <div class="nav-links">
       <a href="#overview">30秒速览</a>
       <a href="#live-panel">活架构面板</a>
       <a href="#highlights">3大亮点</a>
-      <a href="#adaptive">演进与成绩</a>
+      <a href="#adaptive">旅程与边界</a>
       <a href="#repomap">仓库地图</a>
       <a href="#compare">同类对比</a>
       <a href="#roadmap">30分钟读码</a>
     </div>
     <div class="nav-actions">
-      <button class="btn" id="btn-theme" type="button">切换暗色面板</button>
+      <button class="btn" id="btn-theme" type="button">切换浅色信息图</button>
     </div>
   </div>
 </nav>
@@ -346,54 +346,54 @@
 
   <section class="hero" id="overview">
     <div class="pills">
-      <span class="pill pill-blue">学习演进 + 后训练实验型</span>
-      <span class="pill pill-green">纯 Python · 无任何 Agent 框架</span>
-      <span class="pill pill-purple">核心仅 ~3,500 行 · 601 个单测</span>
-      <span class="pill pill-neutral">shakewingo/Tadpole · 25f2e029</span>
+      <span class="pill pill-green">多 Agent 公司控制面 · 全栈应用</span>
+      <span class="pill pill-blue">TypeScript · Express 5 · React 19 · PG 18</span>
+      <span class="pill pill-purple">123k ★ · 19,437 文件 · 16 种运行时适配器</span>
+      <span class="pill pill-neutral">paperclipai/paperclip · v0.3.1</span>
     </div>
-    <h1>Tadpole：不靠框架手搓一个 24/7 Agent，并花 $140 实证给 4B 小模型“换脑子”</h1>
-    <p class="hero-lead">一句话看懂：它既是<strong>一套能直接在终端或 Telegram 里干活的极简 Python Agent</strong>，也是一份<strong>从 0 到 11 阶段完整记录“怎么造 Agent、怎么防泄露评测、以及怎么用 SFT / 专家迭代 / GRPO 给小模型做后训练”的公开实验笔记</strong>。代码和 Prompt 一字不改，仅靠后训练，就把 4B 本地小模型在未见任务类型上的 pass@1 从 <strong>41.9%</strong> 拉到了 <strong>77.4%</strong>。</p>
+    <h1>Paperclip：用来管理整家“AI 员工公司”的开源控制面——组织架构、心跳调度与硬预算熔断</h1>
+    <p class="hero-lead">一句话看懂：<strong>如果 OpenClaw 或 Claude Code 是一名“AI 员工”，Paperclip 就是这家“公司”。</strong> 不用再盯 20 个各自为战的终端窗口，你可以在单个自托管 TypeScript + PostgreSQL 应用里画<strong>公司目标树、组织汇报线、月度预算硬上限和人工审批闸门</strong>，通过<strong>去重合并心跳与原子任务锁</strong>统一调度 Claude Code、Codex、Cursor、OpenClaw、Hermes 或任意自定义进程/HTTP 机器人。</p>
 
     <div class="example-box">
-      <div class="example-label">● 举个最直观的真实场景：它跑起来长啥样？</div>
+      <div class="example-label">● 举个最直观的真实场景：怎么用 Paperclip 管住一支 24 小时干活的 AI 团队不翻车？</div>
       <div class="example-flow">
         <div class="ex-step">
-          <div class="ex-step-title">① 你在 Telegram / 终端发一句话</div>
-          “查一下北京今天天气，顺便总结一下这个仓库最近一次提交改了什么。”
+          <div class="ex-step-title">① 设目标、搭架构并定死 $100 硬预算</div>
+          在看板里建公司目标、画好 CEO → 工程师汇报关系、给每个 Agent 设 <code>$100/月</code> 硬上限，并把工单 <code>PAP-42</code> 指派给 <code>claude_local</code> 或 <code>openclaw_gateway</code>。
         </div>
         <div class="ex-arrow">→</div>
         <div class="ex-step">
-          <div class="ex-step-title">② Agent 背后自动完成一轮闭环</div>
-          检查上下文预算（超 60% 自动精简、超 85% 摘要压缩）→ 让模型决定调 <code>web_search</code> + <code>shell</code> → 校验参数并执行 → 若报错把错误喂回模型重试。
+          <div class="ex-step-title">② 合并心跳唤醒 + 原子锁单 + 预占预算</div>
+          指派动作写入去重唤醒队列；<code>budgetService</code> 先检预占额度；<code>heartbeat.ts</code> 签发短时单次 JWT、隔离 git worktree/沙盒，并对 <code>PAP-42</code> 上原子执行锁。
         </div>
         <div class="ex-arrow">→</div>
         <div class="ex-step">
-          <div class="ex-step-title">③ 拿到结果 + 可复盘 / 可训练的轨迹</div>
-          给你总结回复并持久化会话；同样一套运行轨迹还能直接送进独立校验器，筛出高质量样本拿去微调自己的 4B 本地模型。
+          <div class="ex-step-title">③ 实时看板交付 + 超预算自动熔断</div>
+          执行日志与 Diff 通过 WebSocket 推到 React 看板；一旦花超硬上限，<code>budget-enforcement-worker</code> 自动暂停范围、取消在途任务并拉起人工审批单。
         </div>
       </div>
     </div>
 
     <div class="fact-grid">
       <div class="fact-card">
-        <div class="fact-k">它真正解决什么问题</div>
-        <div class="fact-v">把黑盒 Agent 拆成透明零件</div>
-        <div class="fact-d">让你看清框架背后到底在干嘛，并回答“小模型靠后训练到底能变强多少”。</div>
+        <div class="fact-k">它真正解决什么痛点</div>
+        <div class="fact-v">终结 20 个终端乱跑、撞车和烧穿账单</div>
+        <div class="fact-d">给异构 AI Agent 补齐组织目标、原子防撞单、硬预算熔断和完整审计账本。</div>
       </div>
       <div class="fact-card">
-        <div class="fact-k">最适合谁来学</div>
-        <div class="fact-v">想吃透 Agent 与后训练的人</div>
-        <div class="fact-d">适合想自己造 Agent、研究上下文压缩、或想低成本上手 SFT/EI/GRPO 的开发者。</div>
+        <div class="fact-k">最适合谁来深读</div>
+        <div class="fact-v">多 Agent 产品与协同平台开发者</div>
+        <div class="fact-d">堪称学习“控制面与执行解耦、数据库并发不变量、财务级预算熔断”的典范项目。</div>
       </div>
       <div class="fact-card">
-        <div class="fact-k">上手与复现门槛</div>
-        <div class="fact-v">跑 Agent 零门槛 · 训模型需 24G 卡</div>
-        <div class="fact-d">日常用接 DeepSeek/OpenAI API 即可；本地跑 4B GGUF 约需 8.5GB 内存；复现训练约 $140。</div>
+        <div class="fact-k">上手与部署门槛</div>
+        <div class="fact-v">一行命令即起（内置 PG 18）</div>
+        <div class="fact-d"><code>npx paperclipai onboard --yes</code> 零配置拉起内嵌数据库与看板，生产可切外置 Postgres/Supabase。</div>
       </div>
       <div class="fact-card">
-        <div class="fact-k">值不值得深看</div>
-        <div class="fact-v">含金量极高，尤其看它踩的坑</div>
-        <div class="fact-d">少见地把失败实验（GRPO 输给 EI、公开数据集带偏习惯）和统计学检验都坦诚公开了。</div>
+        <div class="fact-k">最聪明的架构定位</div>
+        <div class="fact-v">只做控制面，绝不重造 Agent 循环</div>
+        <div class="fact-d">通过 16 个极窄适配器直接“雇佣”市面上最好的 CLI 和网关，坐享全生态模型红利。</div>
       </div>
     </div>
   </section>
@@ -402,8 +402,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
-        <h2 class="section-title">活的系统运转面板：15 秒看懂它怎么跑起来的</h2>
-        <p class="section-sub">不需要一上来啃代码——看发光数据包怎么流，读右侧同步白话旁白；想查哪个模块，直接点方框。</p>
+        <h2 class="section-title">活的系统运转面板：看清心跳调度与硬预算审批两大闭环</h2>
+        <p class="section-sub">不用陷进 19,437 个文件——切换任务派发闭环与成本熔断治理闭环，点任意模块查真源码路径。</p>
       </div>
       <div class="panel-controls">
         <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
@@ -414,10 +414,10 @@
 
     <div class="panel-toolbar">
       <div class="seg-tabs" role="tablist">
-        <button class="seg-tab active" data-flow="runtime" type="button">场景 1：日常对话与工具调用闭环（Agent 本体）</button>
-        <button class="seg-tab" data-flow="training" type="button">场景 2：从评测到 LoRA 后训练闭环（如何给小模型提分）</button>
+        <button class="seg-tab active" data-flow="heartbeat" type="button">场景 1：目标与组织架构 → 合并心跳唤醒 → 16 种外部运行时执行</button>
+        <button class="seg-tab" data-flow="governance" type="button">场景 2：原子锁单、硬预算自动熔断、人工审批与审计溯源</button>
       </div>
-      <span class="pill pill-neutral" id="flow-summary-pill">核心闭环：预算把关 → 模型决策 → 工具执行 → 失败自救</span>
+      <span class="pill pill-neutral" id="flow-summary-pill">指派工单 → 合并去重唤醒 → 签发单次 JWT → 调度任意外部 Agent</span>
     </div>
 
     <div class="live-grid">
@@ -427,7 +427,7 @@
             <span class="dot dot-r"></span>
             <span class="dot dot-y"></span>
             <span class="dot dot-g"></span>
-            <span class="mono" id="canvas-title" style="margin-left:6px;">tadpole :: agent_runtime_loop</span>
+            <span class="mono" id="canvas-title" style="margin-left:6px;">paperclip :: heartbeat_and_adapter_dispatch</span>
           </div>
           <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
         </div>
@@ -456,7 +456,7 @@
       <div>
         <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
         <h2 class="section-title">最值得抄作业的 3 个设计亮点</h2>
-        <p class="section-sub">默认只留 1~2 句人话精华，想看具体怎么抄作业、背后避了什么坑，点开对应卡片展开。</p>
+        <p class="section-sub">默认只露 1~2 句人话精华；点开卡片看底层不变量与对应真实源码。</p>
       </div>
       <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
     </div>
@@ -466,23 +466,23 @@
         <summary>
           <span class="gem-num gem-num-1">01</span>
           <div>
-            <h3 class="gem-title">先冻住 Agent 壳子，再靠“验证过的轨迹”给 4B 小模型换脑子</h3>
-            <p class="gem-oneliner">市面上多数教程只教改 Prompt；Tadpole 在代码和 Prompt 一字不改的前提下，把“自动出题 → 跑轨迹 → 校验筛选 → LoRA 后训练”打通在同一套系统里，花 $140 就把 4B 小模型未见任务通过率从 41.9% 提到 77.4%。</p>
+            <h3 class="gem-title">“自带员工”架构：极窄无 DB 适配器契约 + 独立进程插件 Worker</h3>
+            <p class="gem-oneliner">Paperclip 坚决不重造 Agent 循环，而是把控制面与执行彻底切开：用 16 个极窄适配器直接雇佣 Claude Code、Codex、Cursor、OpenClaw 等外部运行时，把厂商特化逻辑赶进跨进程 JSON-RPC 插件里。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
           <div class="gem-subcard">
-            <h4>🎯 它到底牛在哪里？</h4>
-            <p><strong>推理与训练共用同一份聊天模板</strong>（<code>prompts/qwen_chat.jinja</code>），导出训练样本时逐 token 严格回环校验，保证“训进去的格式”和“线上吐出来的格式”100% 一致，消除了 DIY 微调最常见的格式错位掉点。</p>
+            <h4>🎯 这条边界为什么极其高明？</h4>
+            <p><code>packages/adapter-utils/src/types.ts</code> 定义了一个完全不依赖 Drizzle/DB 的极简契约（上下文 → 执行结果 + 会话编解码）。因此一家 AI 公司里可以同时雇 Claude Code 写后端、Codex 做审查、OpenClaw 跑运维，全走同一套工单、预算和审计账本；同时通过 <code>rules/prefer-plugins-over-core.mdc</code> 严防核心代码膨胀。</p>
           </div>
           <div class="gem-subcard">
-            <h4>💡 给你的实战抄作业结论</h4>
-            <p>如果你要训专用小模型：<strong>先用强模型（如 DeepSeek）在真实工具环境里跑通并由校验器过筛，拿干净轨迹做 SFT 性价比最高</strong>（单这一步就贡献了几乎全部暴涨，且把“嘴硬假完成”从 31 次压到 1 次）；小算力下别盲目上 GRPO。</p>
+            <h4>💡 怎么抄到你的多 Agent 产品里？</h4>
+            <p>做多 Agent 平台时，<strong>牢牢握住“状态、锁、预算、审批”，把“怎么调大模型循环”外包给适配器</strong>——只约定输入上下文、输出回执与跨次会话句柄，新模型和新 CLI 一出就能零成本接入。</p>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>agent_from_scratch/evals/sft/export.py</code> · <code>agent_from_scratch/evals/sft/train.py</code> · <code>agent_from_scratch/evals/sft/grpo.py</code></span>
-            <span>关联文档：<code>agent_from_scratch/docs/results.md</code></span>
+            <span>关键源码入口：<code>packages/adapter-utils/src/types.ts</code> · <code>server/src/adapters/registry.ts</code> · <code>server/src/adapters/builtin-adapter-types.ts</code> · <code>server/src/services/plugin-worker-manager.ts</code></span>
+            <span>关联文档：<code>doc/GOAL.md</code> · <code>doc/plugins/PLUGIN_SPEC.md</code> · <code>rules/prefer-plugins-over-core.mdc</code></span>
           </div>
         </div>
       </details>
@@ -490,23 +490,23 @@
         <summary>
           <span class="gem-num gem-num-2">02</span>
           <div>
-            <h3 class="gem-title">反框架极简哲学：3,500 行纯 Python 封死生产级 Agent 的 4 个高频翻车点</h3>
-            <p class="gem-oneliner">不引入 LangChain/CrewAI 等任何框架，但对真实跑 24/7 Agent 最容易炸的四个坑——上下文爆仓、坏工具调用死循环、中途报错丢现场、重启失忆——全都用清晰可控的代码做了硬保护。</p>
+            <h3 class="gem-title">把并发防撞钉死在数据库里：合并唤醒队列 + 原子检出锁 + 单次短时 JWT</h3>
+            <p class="gem-oneliner">多 Agent 一并发最容易互相覆盖同一张工单或陷入无限互相唤醒。Paperclip 直接在 PostgreSQL 里做唤醒合并、租约代数锁（<code>claimEpoch</code>）和绑定单次运行的短时 JWT。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
           <div class="gem-subcard">
-            <h4>🎯 它的核心治理思路</h4>
-            <p><strong>绝不静默截断，而是两级显式减压</strong>：每次请求前用真实 tokenizer 算账；用到窗口 60% 先把旧的大工具输出换成短占位符（零模型开销），用到 85% 才触发摘要压缩并存盘为可重启恢复的检查点；压缩失败直接显式停止并保留原始证据。</p>
+            <h4>🎯 怎么根治多 Agent 竞态灾难？</h4>
+            <p><code>agent_wakeup_requests</code> 用局部唯一幂等键和 <code>coalescedCount</code> 把短时高频事件折叠为单次唤醒；<code>issues</code> 强制单负责人 + <code>checkoutRunId</code> / <code>claimEpoch</code> / <code>statusVersion</code> 乐观并发检查；每次启动外部适配器只发一枚绑定当前 <code>runId</code> 的短时 HS256 JWT，杜绝静态管理员 Key 乱飞。</p>
           </div>
           <div class="gem-subcard">
-            <h4>💡 怎么抄到你自己的 Agent 里？</h4>
-            <p>把“工具批处理先全量校验、遇错即停、连续 3 次同样报错直接熔断（<code>no_progress</code>）”设为默认底线；再把交互层（终端 REPL / Telegram Bot）和执行内核（<code>Agent.run_turn</code>）彻底解耦，一套内核随便挂多端入口。</p>
+            <h4>💡 怎么抄到你的系统里？</h4>
+            <p>别拿内存事件总线协调异步 Agent！把<strong>去重唤醒队列</strong>和<strong>带代数版本号的任务租约锁</strong>直接放进数据库表，并且为每次执行签发最小权限的一次性短令牌。</p>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>agent_from_scratch/agent.py</code> · <code>agent_from_scratch/context.py</code> · <code>agent_from_scratch/compact.py</code> · <code>agent_from_scratch/bots/telegram_bot.py</code></span>
-            <span>关联文档：<code>agent_from_scratch/docs/STAGE.md</code></span>
+            <span>关键源码入口：<code>packages/db/src/schema/issues.ts</code> · <code>packages/db/src/schema/agent_wakeup_requests.ts</code> · <code>server/src/services/heartbeat/queue.ts</code> · <code>server/src/agent-auth-jwt.ts</code></span>
+            <span>关联文档：<code>AGENTS.md</code> · <code>doc/PRODUCT.md</code></span>
           </div>
         </div>
       </details>
@@ -514,23 +514,23 @@
         <summary>
           <span class="gem-num gem-num-3">03</span>
           <div>
-            <h3 class="gem-title">把“环境变成数据集”：按任务类型严防泄露的科研级评测体系</h3>
-            <p class="gem-oneliner">不用“跑几个 Demo 看着挺像”来糊弄自己，而是用代码批量生成带故障注入的任务环境，提前按“任务类型”硬切分训练与测试，并靠外部状态校验器揪出“没干活却嘴硬说完成了”的假完成。</p>
+            <h3 class="gem-title">把“月度硬预算上限”做成控制面铁律，而不只是事后看一眼的统计图表</h3>
+            <p class="gem-oneliner">失控循环一晚就能烧掉几百美元。Paperclip 把预算管控做成强约束：运行前预占额度、高精度 <code>numeric(24,7)</code> 记账、触顶自动暂停并取消在途任务，且直接联动人工审批豁免。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
           <div class="gem-subcard">
-            <h4>🎯 它解决了什么行业痛点？</h4>
-            <p>很多 Agent 微调看似分数暴涨，其实只是背下了题型或评测泄露。Tadpole <strong>在生成具体题目之前就按任务类型切分 Train / Val / Test</strong>，且只查最终文件状态、必读证据与禁改文件，不绑死固定调用路径；所有调参只看 Val，最终 Test 只跑一次。</p>
+            <h4>🎯 财务级熔断器怎么闭环？</h4>
+            <p>拉起运行前 <code>budgets.ts</code> 先核对 <code>reservationCents</code>，防止多个并发运行合谋打穿额度；一旦触及 <code>hardStopEnabled</code>，<code>budget-enforcement-worker.ts</code> 原子把范围置为 <code>paused</code>、递增 <code>enforcementVersion</code> 取消排队/运行中任务，并自动生成 <code>budget_override_required</code> 审批单交给人拍板。</p>
           </div>
           <div class="gem-subcard">
-            <h4>💡 为什么尤其值得产品/评测人学习？</h4>
-            <p>它专门设计了 <code>false_completion</code>（假完成）指标——当模型没改对文件却回复“已处理完成”时直接抓现行。这也是实际业务里用户最痛恨的 Agent 幻觉之一，极适合直接搬进自己的业务评测集。</p>
+            <h4>💡 怎么抄到你的系统里？</h4>
+            <p>把 Token 预算当成<strong>带预授权冻结的银行账户</strong>来做（预占 → 结算 → 触顶自动断路），并把超额解冻和“招新 Agent / 调敏感 MCP 工具”收进同一套人类审批队列。</p>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>agent_from_scratch/evals/bench/spec.py</code> · <code>agent_from_scratch/evals/bench/verify.py</code> · <code>agent_from_scratch/evals/bench/manifest.py</code></span>
-            <span>关联文档：<code>agent_from_scratch/evals/README.md</code></span>
+            <span>关键源码入口：<code>packages/db/src/schema/budget_policies.ts</code> · <code>packages/db/src/schema/cost_events.ts</code> · <code>server/src/services/budgets.ts</code> · <code>server/src/services/budget-enforcement-worker.ts</code></span>
+            <span>关联文档：<code>README.md</code> · <code>doc/DATABASE.md</code></span>
           </div>
         </div>
       </details>
@@ -540,85 +540,77 @@
   <section class="section" id="adaptive">
     <div class="section-head">
       <div>
-        <div class="section-kicker">EVOLUTION &amp; EMPIRICAL EVIDENCE</div>
-        <h2 class="section-title">它是怎么一步步长出来的？后训练实验到底谁赢了？</h2>
-        <p class="section-sub">学习型仓库最精华的部分：左边看 11 个阶段的生长路线，右边看 $140 真实跑出来的对比成绩与反直觉结论。</p>
+        <div class="section-kicker">END-TO-END OPERATOR JOURNEY &amp; HARD BOUNDARIES</div>
+        <h2 class="section-title">管理员怎么从 0 跑起一家 AI 公司？它有哪些硬依赖与边界？</h2>
+        <p class="section-sub">左边看 6 步端到端运营旅程，右边清清楚楚核对外部依赖、治理护栏与诚实告知的局限。</p>
       </div>
     </div>
 
-    <div class="evo-results-grid">
-      <div class="timeline">
-        <div class="stage-row">
-          <span class="stage-badge st-blue">Stage 0.5</span>
+    <div class="product-grid">
+      <div class="journey-list" id="journey-list">
+        <div class="journey-row active" data-step="0">
+          <span class="stage-badge st-purple">Step 1</span>
           <div>
-            <div class="stage-name">最小闭环：模型 → 调工具 → 看结果 → 回答</div>
-            <div class="stage-desc">打通参数校验与错误回传，坏调用不再直接崩掉程序。</div>
+            <div class="stage-name">一行命令启动本地或内网实例</div>
+            <div class="stage-desc">运行 <code>npx paperclipai@latest onboard --yes</code>，自动拉起内置 PostgreSQL 18、跑迁移并在 <code>:3100</code> 打开看板。</div>
+            <div class="journey-meta"><span class="journey-chip">CLI：<code>cli/src/commands/onboard.ts</code></span><span class="journey-chip">零外置数据库配置</span></div>
           </div>
         </div>
-        <div class="stage-row">
-          <span class="stage-badge st-blue">Stage 1</span>
+        <div class="journey-row" data-step="1">
+          <span class="stage-badge st-blue">Step 2</span>
           <div>
-            <div class="stage-name">多轮会话 + 结构化轨迹 + 显式停止原因</div>
-            <div class="stage-desc">记录每轮请求/工具耗时与用量；防死循环熔断，只回放成功完成的轮次。</div>
+            <div class="stage-name">创建公司与层级业务目标树</div>
+            <div class="stage-desc">定下公司顶层目标与子目标，或一键导入现成的可移植公司/团队模板包。</div>
+            <div class="journey-meta"><span class="journey-chip">界面：<code>ui/src/pages/Goals.tsx</code></span><span class="journey-chip">支持整家公司导入导出</span></div>
           </div>
         </div>
-        <div class="stage-row">
-          <span class="stage-badge st-blue">Stage 2</span>
+        <div class="journey-row" data-step="2">
+          <span class="stage-badge st-blue">Step 3</span>
           <div>
-            <div class="stage-name">真实工具箱落地（文件、Shell、网页抓取与搜索）</div>
-            <div class="stage-desc">全部挂在统一 <code>ToolRegistry</code> 下；加上 24/7 Telegram 机器人副线。</div>
+            <div class="stage-name">在组织架构图里“雇佣”异构 Agent</div>
+            <div class="stage-desc">配置角色、汇报线（<code>reportsTo</code>）和 16 种适配器之一；开启门禁后新雇佣需看板批准。</div>
+            <div class="journey-meta"><span class="journey-chip">组织图：<code>ui/src/pages/OrgChart.production.tsx</code></span><span class="journey-chip">混编 Claude / Codex / OpenClaw</span></div>
           </div>
         </div>
-        <div class="stage-row">
-          <span class="stage-badge st-blue">Stage 3</span>
+        <div class="journey-row" data-step="3">
+          <span class="stage-badge st-green">Step 4</span>
           <div>
-            <div class="stage-name">上下文精算 + 60% 占位精简 + 85% 摘要检查点</div>
-            <div class="stage-desc">长对话不断片，服务重启后可直接从摘要检查点接续任务。</div>
+            <div class="stage-name">派发工单与定时/Webhook 例行任务</div>
+            <div class="stage-desc">分派任务或建周期例行工作流；系统自动合并心跳唤醒并隔离 git worktree 或云沙盒。</div>
+            <div class="journey-meta"><span class="journey-chip">工单页：<code>ui/src/pages/Issues.tsx</code></span><span class="journey-chip">原子锁单防撞车</span></div>
           </div>
         </div>
-        <div class="stage-row deferred">
-          <span class="stage-badge st-neutral">Stage 4–7</span>
+        <div class="journey-row" data-step="4">
+          <span class="stage-badge st-amber">Step 5</span>
           <div>
-            <div class="stage-name">跨会话长期记忆 / MCP / 后台任务 / 子 Agent（刻意延后）</div>
-            <div class="stage-desc">作者为先冻结评测基线并完成训练实验，明确把这几块留在 Roadmap。</div>
+            <div class="stage-name">盯实时执行流、审审批单与控预算</div>
+            <div class="stage-desc">通过 WebSocket 实时看日志和产出；在 Approvals/Costs 页面批雇佣、高危 MCP 调用与超额豁免。</div>
+            <div class="journey-meta"><span class="journey-chip">实时流：<code>server/src/realtime/live-events-ws.ts</code></span><span class="journey-chip">触顶自动暂停</span></div>
           </div>
         </div>
-        <div class="stage-row">
-          <span class="stage-badge st-amber">Stage 8</span>
+        <div class="journey-row" data-step="5">
+          <span class="stage-badge st-amber">Step 6</span>
           <div>
-            <div class="stage-name">冻结 Agent 壳子 + 程序化评测集 + 独立校验器</div>
-            <div class="stage-desc">按题型切分训练/验证/测试，测出 Qwen3-4B 基线成绩（41.9%）。</div>
-          </div>
-        </div>
-        <div class="stage-row">
-          <span class="stage-badge st-green">Stage 9–11</span>
-          <div>
-            <div class="stage-name">SFT-1 / SFT-2 → 3 轮专家迭代 (EI-3) vs GRPO → 最终盲测</div>
-            <div class="stage-desc">同算力正面硬刚几种主流后训练路线，并加测外部基准（BFCL / When2Call）。</div>
+            <div class="stage-name">全量审计溯源与配置一键回滚</div>
+            <div class="stage-desc">查脱敏 <code>activity_log</code> 定位责任人与 <code>runId</code>，改坏 Agent 配置时直接回滚到历史版本。</div>
+            <div class="journey-meta"><span class="journey-chip">审计：<code>server/src/services/activity-log.ts</code></span><span class="journey-chip">配置带版本历史</span></div>
           </div>
         </div>
       </div>
 
-      <div class="chart-card">
+      <div class="boundary-card">
         <div>
-          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">Qwen3-4B 后训练真实成绩对比</div>
-          <div style="font-size:12px;color:var(--fg-muted);">数据直接取自 <code>docs/results.md</code>（全部为训练未见过的新任务类型，每题采样 3 次）</div>
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">外部依赖、治理护栏与已知硬边界</div>
+          <div style="font-size:12px;color:var(--fg-muted);">全部核对自 <code>README.md</code>、<code>doc/ISSUE-PRIVACY.md</code>、<code>doc/plugins/PLUGIN_SPEC.md</code> 与 <code>ROADMAP.md</code></div>
         </div>
 
-        <div class="metric-tabs" id="metric-tabs">
-          <button class="metric-tab active" data-metric="test" type="button">未见任务 Test pass@1</button>
-          <button class="metric-tab" data-metric="hard" type="button">高难任务 Hard pass@1</button>
-          <button class="metric-tab" data-metric="bfcl" type="button">外部基准 BFCL 多轮</button>
-          <button class="metric-tab" data-metric="grpo" type="button">同算力 EI vs GRPO (Val)</button>
+        <div class="bound-tabs" id="bound-tabs">
+          <button class="bound-tab active" data-bound="deps" type="button">🔌 外部依赖与环境</button>
+          <button class="bound-tab" data-bound="safety" type="button">🛡️ 治理与成本护栏</button>
+          <button class="bound-tab" data-bound="limits" type="button">⚠️ 已知局限与权衡</button>
         </div>
 
-        <div class="bars" id="metric-bars"></div>
-
-        <div class="insight-list">
-          <div class="insight-item"><strong>反直觉发现 1：</strong>真正拉开差距的是 <strong>SFT（用验证过的强老师轨迹微调）</strong>，单这一步让未见任务通过率 +35.5%，假完成从 31 次降到 1 次。</div>
-          <div class="insight-item"><strong>反直觉发现 2：</strong><strong>验证集夸大了专家迭代（EI）的收益</strong>——Val 上从 75.2% 涨到 85.2%，但在盲测总分上和起点几乎打平（不过 EI-3 跨基准最均衡，BFCL 显著胜出）。</div>
-          <div class="insight-item"><strong>反直觉发现 3：</strong><strong>小规模下 GRPO 全面输给 EI</strong>（73.1% vs 85.2%），而且没锚住旧技能，导致单轮/多轮基础能力倒退、假完成反而飙升。</div>
-        </div>
+        <div class="bound-list" id="bound-list"></div>
       </div>
     </div>
   </section>
@@ -627,75 +619,75 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">DENOISED REPO MAP</div>
-        <h2 class="section-title">去噪版「仓库地图」：120 个文件一眼分清主次</h2>
-        <p class="section-sub">先帮你把 60%+ 的测试与杂项折到一边，只盯住真正干活的 4 块发动机和 2 块进阶实验区。</p>
+        <h2 class="section-title">去噪版「仓库地图」：19,437 个文件一眼摸清控制面骨架</h2>
+        <p class="section-sub">绕开 Storybook 视觉基线、E2E 用例和发版脚本，核心控制面全收敛在 <code>server/src/</code> 与 <code>packages/db/</code>。</p>
       </div>
     </div>
 
     <div class="map-layers">
       <div class="layer-col core">
         <div class="layer-title">
-          <span>🔥 核心发动机（必看）</span>
-          <span class="pill pill-blue" style="margin:0;">约 18 文件</span>
+          <span>🔥 核心控制面（必看）</span>
+          <span class="pill pill-blue" style="margin:0;">server + db</span>
         </div>
         <div class="mod-item">
-          <div class="mod-name">1. 主循环与会话持久化</div>
-          <div class="mod-role">管一轮对话怎么反复调模型、判熔断、落盘会话与轨迹。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/agent.py</span><span class="file-chip mono">agent_from_scratch/session.py</span><span class="file-chip mono">agent_from_scratch/trace.py</span><span class="file-chip mono">agent_from_scratch/config.py</span></div>
+          <div class="mod-name">1. 心跳调度器与唤醒队列</div>
+          <div class="mod-role">合并唤醒、沙盒/JWT 运行准备、适配器分发与运行结算。</div>
+          <div class="file-chips"><span class="file-chip mono">server/src/services/heartbeat.ts</span><span class="file-chip mono">server/src/services/heartbeat/queue.ts</span><span class="file-chip mono">server/src/services/heartbeat/runtime-execution.ts</span><span class="file-chip mono">server/src/agent-auth-jwt.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">2. 模型接入层（本地 + API 双通道）</div>
-          <div class="mod-role">屏蔽 llama.cpp 本地 GGUF（支持挂 LoRA）与 OpenAI 兼容 API 的差异，统一响应校验与消费预算控制。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/llm.py</span><span class="file-chip mono">agent_from_scratch/budget.py</span><span class="file-chip mono">agent_from_scratch/prompts/qwen_chat.jinja</span></div>
+          <div class="mod-name">2. 工单原子检出与组织汇报链</div>
+          <div class="mod-role">层级目标、递归 CTE 汇报树、单负责人任务与租约锁。</div>
+          <div class="file-chips"><span class="file-chip mono">server/src/services/issues.ts</span><span class="file-chip mono">server/src/services/issue-execution-policy.ts</span><span class="file-chip mono">server/src/services/agents.ts</span><span class="file-chip mono">server/src/services/goals.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">3. 上下文组装与两级压缩</div>
-          <div class="mod-role">实时算 Token 预算，60% 占位精简、85% 调模型摘要并存检查点。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/context.py</span><span class="file-chip mono">agent_from_scratch/compact.py</span><span class="file-chip mono">agent_from_scratch/prompts/compact.md</span></div>
+          <div class="mod-name">3. 硬预算熔断、审批与审计日志</div>
+          <div class="mod-role">并发预占、后台围栏暂停 Worker、审批闸门与责任人归因账本。</div>
+          <div class="file-chips"><span class="file-chip mono">server/src/services/budgets.ts</span><span class="file-chip mono">server/src/services/budget-enforcement-worker.ts</span><span class="file-chip mono">server/src/services/approvals.ts</span><span class="file-chip mono">server/src/services/activity-log.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">4. 统一工具箱</div>
-          <div class="mod-role">文件读写/搜索、Shell 命令、网页抓取与搜索、规划工具，全走同一 Schema 校验。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/tools/base.py</span><span class="file-chip mono">agent_from_scratch/tools/register.py</span><span class="file-chip mono">agent_from_scratch/tools/files.py</span><span class="file-chip mono">agent_from_scratch/tools/shell.py</span><span class="file-chip mono">agent_from_scratch/tools/web.py</span></div>
+          <div class="mod-name">4. Drizzle PostgreSQL 表结构（~200+ 表）</div>
+          <div class="mod-role">多公司隔离、任务锁、预算策略、事件与审计的唯一真源。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/db/src/schema/index.ts</span><span class="file-chip mono">packages/db/src/schema/issues.ts</span><span class="file-chip mono">packages/db/src/schema/budget_policies.ts</span></div>
         </div>
       </div>
       <div class="layer-col ext">
         <div class="layer-title">
-          <span>🧪 进阶实验与部署</span>
+          <span>🧩 适配器、看板与 Rust 执行器</span>
           <span class="pill pill-amber" style="margin:0;">按需看</span>
         </div>
         <div class="mod-item">
-          <div class="mod-name">程序化基准 &amp; 状态校验器</div>
-          <div class="mod-role">自动生成多题型任务、注入故障、冻结协议并校验是否“假完成”。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/evals/bench/spec.py</span><span class="file-chip mono">agent_from_scratch/evals/bench/verify.py</span><span class="file-chip mono">agent_from_scratch/evals/bench/manifest.py</span></div>
+          <div class="mod-name">16 种适配器与跨进程插件宿主</div>
+          <div class="mod-role">无 DB 适配器契约、本地/远端网关适配器与 JSON-RPC 插件 Worker。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/adapter-utils/src/types.ts</span><span class="file-chip mono">server/src/adapters/registry.ts</span><span class="file-chip mono">server/src/services/plugin-worker-manager.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">轨迹导出 &amp; 后训练流水线</div>
-          <div class="mod-role">把过检轨迹转成训练样本，支持 SFT、专家迭代与 GRPO 对比。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/evals/sft/export.py</span><span class="file-chip mono">agent_from_scratch/evals/sft/train.py</span><span class="file-chip mono">agent_from_scratch/evals/sft/grpo.py</span></div>
+          <div class="mod-name">React 19 运营看板与 CLI 向导</div>
+          <div class="mod-role">Dashboard、组织图、工单、审批、花费页以及 <code>paperclipai</code> CLI。</div>
+          <div class="file-chips"><span class="file-chip mono">ui/src/App.tsx</span><span class="file-chip mono">ui/src/pages/Dashboard.tsx</span><span class="file-chip mono">cli/src/index.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">Telegram 24/7 机器人外壳</div>
-          <div class="mod-role">长轮询桥接同一个 <code>Agent.run_turn</code>，附 macOS/Linux 守护进程配置。</div>
-          <div class="file-chips"><span class="file-chip mono">agent_from_scratch/bots/telegram_bot.py</span><span class="file-chip mono">agent_from_scratch/deploy/</span></div>
+          <div class="mod-name">可选原生 Rust 执行守护进程</div>
+          <div class="mod-role">高性能本地运行器 <code>paperclip-runnerd</code> 与协议包。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/paperclip-runner/runner/Cargo.toml</span></div>
         </div>
       </div>
       <div class="layer-col skip">
         <div class="layer-title">
           <span>🧹 直接跳过</span>
-          <span class="pill pill-neutral" style="margin:0;">约 60%+ 文件</span>
+          <span class="pill pill-neutral" style="margin:0;">测试与杂项</span>
         </div>
         <div class="mod-item">
-          <div class="mod-name"><code>tests/</code> 单元测试集群</div>
-          <div class="mod-role">601 个不依赖大模型的确定性单测，验证工程严谨度用的，初学完全可以先跳过。</div>
+          <div class="mod-name"><code>tests/</code> 与 <code>evals/promptfoo/</code></div>
+          <div class="mod-role">Playwright 浏览器端到端用例与 Promptfoo 冒烟评测。</div>
         </div>
         <div class="mod-item">
-          <div class="mod-name"><code>evals/external/</code> &amp; 辅助脚本</div>
-          <div class="mod-role">BFCL / When2Call 适配脚本与数据混合脚本，仅在自己复现论文表格时再查。</div>
+          <div class="mod-name"><code>scripts/</code>、<code>patches/</code> 与 <code>maps/</code></div>
+          <div class="mod-role">压测发布脚本、pnpm 补丁与能力参考地图。</div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">CI / 打包配置文件</div>
-          <div class="mod-role"><code>.github/workflows/</code>、<code>pyproject.toml</code> 等常规工程配置。</div>
+          <div class="mod-name"><code>ui/storybook/</code> 与 <code>packages/plugins/examples/</code></div>
+          <div class="mod-role">Storybook 视觉基线与示例插件夹具。</div>
         </div>
       </div>
     </div>
@@ -705,8 +697,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
-        <h2 class="section-title">同类仓库对比：为什么看 Tadpole，而不是直接看别的？</h2>
-        <p class="section-sub">把 Tadpole 放进常见的 Agent 开源坐标里，一眼看清它的不可替代点和它明确“不做”的东西。</p>
+        <h2 class="section-title">同类产品对比：Paperclip vs OpenClaw vs CrewAI / AutoGen vs Linear / Jira</h2>
+        <p class="section-sub">Paperclip 站的是“AI 公司运营控制面”生态位——它是管 Agent 的，而不是替代单个 Agent。</p>
       </div>
     </div>
 
@@ -714,53 +706,53 @@
       <table class="comp-table">
         <thead>
           <tr>
-            <th style="width:20%;">项目 / 类型</th>
-            <th style="width:24%;">最擅长的场景</th>
-            <th style="width:21%;">学习成本与透明度</th>
-            <th style="width:18%;">是否含后训练闭环</th>
+            <th style="width:20%;">产品 / 方案</th>
+            <th style="width:24%;">核心抽象定位</th>
+            <th style="width:21%;">与 Agent 的关系</th>
+            <th style="width:18%;">成本与治理能力</th>
             <th style="width:17%;">什么情况选它</th>
           </tr>
         </thead>
         <tbody>
           <tr class="highlight-row">
             <td>
-              <div class="comp-name">Tadpole（本仓库）</div>
-              <div class="comp-tag">无框架实战教材 + 后训练实验</div>
+              <div class="comp-name">Paperclip（本仓库）</div>
+              <div class="comp-tag">AI 公司运营控制面</div>
             </td>
-            <td>把「生产级最小 Agent」+「防泄露评测」+「4B 小模型 SFT/EI/GRPO 全实验」完整打通</td>
-            <td><strong>极高透明</strong>：~3,500 行纯 Python，阶段清晰，连失败与踩坑都写明</td>
-            <td><strong>✅ 完整自带</strong>（含数据、LoRA 权重与统计检验）</td>
-            <td>想彻底吃透 Agent 底层工程，或想低成本学小模型后训练</td>
+            <td><strong>组织架构 + 目标树 + 工单 + 硬预算 + 审批流</strong>一体化管理平台</td>
+            <td><strong>运行时中立</strong>：直接雇佣 Claude Code、Codex、Cursor、OpenClaw 或自定义进程</td>
+            <td><strong>月度硬上限</strong>、运行前预占、超支自动停机 + 人工豁免审批与全量审计</td>
+            <td>需要 24/7 管一支跨模型/跨工具 AI 团队，且极度看重控费和人类兜底</td>
           </tr>
           <tr>
             <td>
-              <div class="comp-name">nanobot / OpenClaw 类</div>
-              <div class="comp-tag">个人常驻 AI 助手产品</div>
+              <div class="comp-name">OpenClaw</div>
+              <div class="comp-tag">个人常驻 AI 员工 / 网关</div>
             </td>
-            <td>开箱即用、渠道/技能/插件丰富，直接装好当私人助理用（Tadpole 工具层还借鉴了 nanobot）</td>
-            <td>中等：偏向功能交付，不太会逐阶段讲每个机制为何存在</td>
-            <td>❌ 不涉及模型权重训练</td>
-            <td>不想折腾底层，只想马上装一个功能全的个人日常助手</td>
+            <td>接管 20+ 聊天软件和手机/电脑设备的本地常驻个人助手</td>
+            <td>自己就是执行助理本体（并且可以通过 <code>openclaw_gateway</code> 被 Paperclip 雇佣）</td>
+            <td>强在通道配对与执行沙盒，不主打多公司级财务预算熔断与组织工单</td>
+            <td>想在 Telegram/WhatsApp/手机上拥有一个极强的个人常驻助手</td>
           </tr>
           <tr>
             <td>
-              <div class="comp-name">LangGraph / CrewAI / Agents SDK</div>
-              <div class="comp-tag">工业级编排框架</div>
+              <div class="comp-name">CrewAI / AutoGen</div>
+              <div class="comp-tag">代码优先多 Agent SDK</div>
             </td>
-            <td>多 Agent 状态机编排、企业级生态集成与团队协作开发</td>
-            <td>较低透明：抽象层厚，新手容易只学会调 API 而没搞懂底层循环与压缩</td>
-            <td>❌ 专注推理编排，不含微调实验</td>
-            <td>公司项目要快速上线复杂业务工作流</td>
+            <td>在单个 Python 应用进程内用代码编排多角色协作图</td>
+            <td>需要在框架 SDK 里手写并自行托管所有 Agent 类</td>
+            <td>仅提供基础 Token 回调，持久唤醒队列、原子锁单和审批看板需自建</td>
+            <td>想在自己 Python 后端服务里嵌一段定制多 Agent 推理逻辑</td>
           </tr>
           <tr>
             <td>
-              <div class="comp-name">极简手搓 Demo / smolagents</div>
-              <div class="comp-tag">概念入门 / 轻量工具库</div>
+              <div class="comp-name">Linear / Jira</div>
+              <div class="comp-tag">人类团队工单系统</div>
             </td>
-            <td>50~300 行快速讲懂 ReAct 或 CodeAgent 概念，5 分钟跑出第一个例子</td>
-            <td>极低门槛，但通常止步于 Happy Path，缺少压缩、熔断与严格评测</td>
-            <td>❌ 通常无系统化后训练对比</td>
-            <td>第一天接触 Agent，只需要先明白“模型怎么调函数”</td>
+            <td>面向人类研发的迭代规划与需求缺陷流转</td>
+            <td>被动记录系统，无原生 Agent 心跳唤醒、会话续接或单次 JWT</td>
+            <td>不计量大模型 Token，也没有失控循环自动停机能力</td>
+            <td>纯人类团队管研发（Paperclip 路线图计划把 Linear/Jira 接成工单入口）</td>
           </tr>
         </tbody>
       </table>
@@ -771,8 +763,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
-        <h2 class="section-title">如果你只打算花 30 分钟读源码，按这个顺序就够了</h2>
-        <p class="section-sub">跳过 95% 的文件，顺着这 5 个入口看一遍，你就已经吃透了 Tadpole 85% 的精髓。</p>
+        <h2 class="section-title">30 分钟速成读码路线：顺着这 5 处看透整套控制面</h2>
+        <p class="section-sub">绕过 98% 的外围文件，按下面 5 步走一遍就能把 Paperclip 最核心的架构吃透。</p>
       </div>
     </div>
 
@@ -781,69 +773,70 @@
         <div class="read-step">
           <span class="read-idx">1</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">agent_from_scratch/examples/walkthrough.ipynb</code>（全景 Notebook）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">先不用跑代码，直接在 GitHub 上通读保存好的运行输出——8 分钟把 0.5 到 10 阶段全景走完。</div>
-          </div>
-          <span class="read-time">约 8 分钟</span>
-        </div>
-        <div class="read-step">
-          <span class="read-idx">2</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">agent_from_scratch/agent.py</code>（重点看 Agent.run_turn 与 _run_turn）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">看懂整个 Agent 的心脏：怎么在每轮调用前算预算、怎么解析工具、怎么防重复报错死循环。</div>
-          </div>
-          <span class="read-time">约 8 分钟</span>
-        </div>
-        <div class="read-step">
-          <span class="read-idx">3</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">agent_from_scratch/compact.py</code> + <code class="mono">agent_from_scratch/session.py</code>（两级压缩与检查点）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">学最实用的上下文治理：60% 占位精简、85% 摘要压缩、以及重启也能安全回放的检查点设计。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">doc/GOAL.md</code> + <code class="mono">AGENTS.md</code>（产品模型与 5 条硬不变量）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">先建立控制面与执行分离的总观：单负责人、原子检出、审批门禁、硬预算与审计。</div>
           </div>
           <span class="read-time">约 5 分钟</span>
         </div>
         <div class="read-step">
+          <span class="read-idx">2</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/db/src/schema/issues.ts</code> + <code class="mono">packages/db/src/schema/agent_wakeup_requests.ts</code> + <code class="mono">packages/db/src/schema/budget_policies.ts</code>（PostgreSQL 表结构即真源）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看 <code>checkoutRunId</code>、<code>claimEpoch</code>、合并唤醒键与 <code>enforcementVersion</code> 如何直接落在数据库。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">3</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/adapter-utils/src/types.ts</code> + <code class="mono">server/src/adapters/builtin-adapter-types.ts</code> + <code class="mono">server/src/services/heartbeat/runtime-execution.ts</code>（心跳与极窄适配器边界）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">学 16 种差异巨大的本地 CLI 和远端网关如何收口到一个无 DB 契约里。</div>
+          </div>
+          <span class="read-time">约 7 分钟</span>
+        </div>
+        <div class="read-step">
           <span class="read-idx">4</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">agent_from_scratch/evals/bench/verify.py</code>（独立状态校验器）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">只看 155 行就能学会“如何写独立状态校验器，精准揪出模型嘴硬假完成”。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">server/src/services/budget-enforcement-worker.ts</code> + <code class="mono">server/src/services/approvals.ts</code> + <code class="mono">server/src/services/activity-log.ts</code>（财务熔断器与统一审批）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">追踪预算超支如何自动暂停、强停在途任务、建审批单并落责任人审计账本。</div>
           </div>
-          <span class="read-time">约 4 分钟</span>
+          <span class="read-time">约 7 分钟</span>
         </div>
         <div class="read-step">
           <span class="read-idx">5</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">agent_from_scratch/docs/results.md</code> + <code class="mono">agent_from_scratch/evals/sft/export.py</code>（后训练导出与避坑实验）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">吃透“轨迹如何变成训练样本”以及 SFT vs EI vs GRPO 的真实避坑经验。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">server/src/app.ts</code> + <code class="mono">server/src/services/plugin-worker-manager.ts</code> + <code class="mono">ui/src/App.tsx</code>（路由装配、插件隔离与看板）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">串起 Express 5 API、跨进程 JSON-RPC 插件 Worker 与 React 19 运营界面。</div>
           </div>
           <span class="read-time">约 5 分钟</span>
         </div>
       </div>
 
       <div class="quickrun-box">
-        <div style="font-size:14px;font-weight:800;">⚡ 想顺手在本地跑起来？</div>
-        <div style="font-size:12.5px;color:var(--fg-muted);">接任意 OpenAI 兼容 API（如 DeepSeek），30 秒在终端里和它对话：</div>
-<pre class="cmd">git clone https://github.com/shakewingo/Tadpole.git
-cd Tadpole &amp;&amp; python3 -m venv .venv
-source .venv/bin/activate &amp;&amp; pip install -e .
+        <div style="font-size:14px;font-weight:800;">⚡ 一行命令本地启动体验</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">零配置最快启动（需 Node <code>24.11+</code>，自动内置 PG 18 并打开 <code>:3100</code>）：</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">或者 15 秒拉起一个一次性“测试公司 + CEO Agent”试驾：</div>
+<pre class="cmd">npx paperclipai@latest onboard --yes
 
-export AGENT_BASE_URL=https://api.deepseek.com
-export AGENT_MODEL=deepseek-chat
-export AGENT_API_KEY=your_api_key_here
-python -m agent_from_scratch.agent</pre>
-        <div style="font-size:12px;color:var(--fg-subtle);">注：只想看懂设计、不想折腾环境，完全可以跳过运行；开源 LoRA 权重与数据集也托管在 Hugging Face <code>Shakewin</code> 主页。</div>
+# 一次性试驾（自动建测试公司和 CEO）：
+ANTHROPIC_API_KEY=your_key npx paperclipai test-drive
+
+# 源码启动：
+git clone https://github.com/paperclipai/paperclip.git
+cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
+        <div style="font-size:12px;color:var(--fg-subtle);">默认仅本机回环 <code>local_trusted</code> 模式；多人/局域网访问可加 <code>--bind lan</code> 或 <code>--bind tailnet</code> 开启鉴权。</div>
       </div>
     </div>
   </section>
 
   <div class="footer-note">
-    repo-speed-guide v1.0 (学习 / 演进型模板) · 全部数据与源码路径核对自 <code>shakewingo/Tadpole</code> (commit <code>25f2e029c5c2</code>) · 100% 离线单文件 HTML
+    repo-speed-guide v1.0 (产品 / 工具型模板) · 全部数据与源码路径核对自 <code>paperclipai/paperclip</code> · v0.3.1 (commit <code>e0649ffc3e67</code>) · 100% 离线单文件 HTML
   </div>
 </main>
 
 <script>
 (function () {
-  const DATA = {"flows":{"runtime":{"id":"runtime","tab_label":"场景 1：日常对话与工具调用闭环（Agent 本体）","title":"tadpole :: agent_runtime_loop","pill":"核心闭环：预算把关 → 模型决策 → 工具执行 → 失败自救","nodes":[{"id":"entry","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 入口层","sub":"终端 REPL / Telegram Bot","role":"接收用户消息与 /new、/compact 等斜杠命令，加载历史会话与最新有效摘要检查点，再把一轮任务交给同一个 Agent.run_turn 内核。","files":["agent_from_scratch/agent.py","agent_from_scratch/bots/telegram_bot.py"]},{"id":"context","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 上下文与压缩","sub":"Token 精算 · 60%精简 · 85%摘要","role":"每次调模型前用真实 tokenizer 算账：超过窗口 60% 先把旧的大输出换成短占位符（不花模型调用），超过 85% 才调用摘要压缩；绝不静默截断。","files":["agent_from_scratch/context.py","agent_from_scratch/compact.py"]},{"id":"llm","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 模型推理层","sub":"本地 GGUF+LoRA / 任意 API","role":"屏蔽本地 llama.cpp（可加载后训练 LoRA 权重）和远程 OpenAI 兼容 API 的差异，并统一检查响应格式与调用数量上限。","files":["agent_from_scratch/llm.py","agent_from_scratch/budget.py"]},{"id":"registry","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 工具校验与分发","sub":"ToolRegistry · 先全检后执行","role":"把文件、Shell、网页搜索/抓取工具统一注册在 ToolRegistry 里；先全量校验 JSON Schema 参数，顺序执行，遇到第一个失败立刻停止后续批调用。","files":["agent_from_scratch/tools/base.py","agent_from_scratch/tools/register.py"]},{"id":"tools","x":312,"y":210,"w":196,"h":80,"accent":"acc3","title":"5. 真实执行与反馈","sub":"文件 / Shell / 网页 · 错误回传","role":"在本地工作区读写文件、跑命令或抓网页；任何报错都封装成结构化 ToolResult 喂回给模型自救，连续 3 次同样失败则自动熔断止损。","files":["agent_from_scratch/tools/files.py","agent_from_scratch/tools/shell.py","agent_from_scratch/tools/web.py"]},{"id":"store","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 结构化轨迹与会话落盘（TraceStore + SessionStore）","sub":"仅成功轮次进入可回放历史 · 失败/中断保留作排错证据 · 摘要检查点支持重启恢复","role":"执行和持久化彻底分离：每次模型请求、工具参数、耗时、Token 与停止原因全部落盘；服务重启时先读最新有效检查点再接续原始消息，避免重新撑爆上下文。","files":["agent_from_scratch/session.py","agent_from_scratch/trace.py"]}],"edges":[{"id":"e1","from":"entry","to":"context","label":"输入+历史","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"e2","from":"context","to":"llm","label":"预算过关","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"e3","from":"llm","to":"registry","label":"调用工具","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"e4","from":"registry","to":"tools","label":"参数校验","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"e5","from":"tools","to":"context","label":"结果/报错回传","dashed":true,"path":"M 410 210 L 410 118","lx":410,"ly":164},{"id":"e6","from":"llm","to":"store","label":"最终回复落盘","path":"M 796 78 L 810 78 L 810 330 L 616 330 L 616 364","lx":693,"ly":330},{"id":"e7","from":"store","to":"entry","label":"下轮读检查点","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"entry","edge":"e1","tag":"STEP 1","file":"agent.py","title":"用户发来请求，装载会话上下文","desc":"无论来自终端还是 Telegram，先从 SessionStore 读出已完成的历史与有效摘要检查点，拼出本轮消息。"},{"node":"context","edge":"e2","tag":"STEP 2","file":"context.py / compact.py","title":"调模型前先“精算账”，超压两级减压","desc":"用真实 tokenizer 测量总长度：超 60% 先替掉旧的大块工具输出，超 85% 才做摘要压缩，绝不偷偷丢信息。"},{"node":"llm","edge":"e3","tag":"STEP 3","file":"llm.py","title":"大模型思考并决定调用哪些工具","desc":"本地 4B GGUF（可挂 LoRA）或远程 API 返回回复，parse_response 严格校验格式与工具批次上限。"},{"node":"registry","edge":"e4","tag":"STEP 4","file":"tools/base.py","title":"统一注册表校验参数，顺序执行","desc":"检查工具名是否存在、参数类型是否符合 JSON Schema；不合法直接返回结构化错误，不让脏参数落地。"},{"node":"tools","edge":"e5","tag":"STEP 5","file":"tools/*.py","title":"真正读写文件/跑命令，结果回传闭环","desc":"把执行结果（或失败原因）塞回消息流进入下一轮；如果连续 3 次犯同样错误，自动触发熔断停止。"},{"node":"store","edge":"e6","tag":"STEP 6","file":"session.py / trace.py","title":"给出最终回答，原子化保存会话与检查点","desc":"完整请求轨迹写入 runs/，只有正常结束的轮次才会写入会话历史，同时保存摘要检查点供重启恢复。"}]},"training":{"id":"training","tab_label":"场景 2：从评测到 LoRA 后训练闭环（如何给小模型提分）","title":"tadpole :: post_training_pipeline","pill":"后训练闭环：冻住外壳 → 造环境出题 → 验真筛轨迹 → 训 LoRA → 盲测对比","nodes":[{"id":"gen","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 程序化任务生成器","sub":"按题型硬切分 Train / Val / Test","role":"用代码按随机种子批量生成文件系统与故障注入环境，在造题之前就按“任务类型”把训练、验证、测试彻底隔离，杜绝泄露。","files":["agent_from_scratch/evals/bench/spec.py","agent_from_scratch/evals/bench/dataset.py"]},{"id":"rollout","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 同壳跑轨迹采样","sub":"强老师 DeepSeek / 4B 自采","role":"完全冻结 Agent 代码、Prompt 和工具，让强老师模型或当前 4B 模型在真实工具环境里多轮运行，生成原始行为轨迹。","files":["agent_from_scratch/evals/bench/run.py","agent_from_scratch/evals/sft/teacher.py"]},{"id":"verify","x":600,"y":38,"w":196,"h":80,"accent":"acc5","title":"3. 独立状态校验器","sub":"查文件/证据 · 抓“假完成”","role":"不规定必须怎么调工具，只看真实世界结果：目标文件改对了没、禁改文件动了没、证据读过没，并专门标记“嘴硬假完成”。","files":["agent_from_scratch/evals/bench/verify.py"]},{"id":"export","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 轨迹筛选与导出","sub":"同模板回环校验 · 混入公开数据","role":"剔除模型自己犯错或格式松散的轨迹，用和推理一模一样的 Qwen Jinja 模板导出 (prompt, completion)，并混入 When2Call/Toucan。","files":["agent_from_scratch/evals/sft/export.py","agent_from_scratch/evals/sft/public.py"]},{"id":"train","x":312,"y":210,"w":196,"h":80,"accent":"acc2","title":"5. LoRA 后训练引擎","sub":"SFT → 专家迭代(EI) / GRPO","role":"在单张 24GB GPU 上对 Qwen3-4B 训 rank=16 LoRA（只在助手回复 token 上算 loss），同算力对比 SFT、3 轮 EI 与在线 GRPO。","files":["agent_from_scratch/evals/sft/train.py","agent_from_scratch/evals/sft/grpo.py"]},{"id":"eval","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 冻结协议一次盲测（Test 140 题 + Hard Test 80 题 + BFCL / When2Call）","sub":"所有挑模型决策只在 Val 做 · 最终盲测只跑一次 · Test pass@1 从 41.9% → 77.4%","role":"manifest.py 锁死源码与采样参数，任何漂移拒绝运行；输出配对 McNemar 统计检验，坦诚报告哪些路线涨了、哪些路线（如 GRPO）没奏效。","files":["agent_from_scratch/evals/bench/manifest.py","agent_from_scratch/evals/report.py","agent_from_scratch/docs/results.md"]}],"edges":[{"id":"t1","from":"gen","to":"rollout","label":"隔离造题","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"t2","from":"rollout","to":"verify","label":"交付轨迹","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"t3","from":"verify","to":"export","label":"放行真样本","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"t4","from":"export","to":"train","label":"导出微调集","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"t5","from":"train","to":"rollout","label":"EI 迭代重采","dashed":true,"path":"M 410 210 L 410 118","lx":410,"ly":164},{"id":"t6","from":"train","to":"eval","label":"最终 LoRA 盲测","path":"M 410 290 L 410 364","lx":410,"ly":327}],"steps":[{"node":"gen","edge":"t1","tag":"STEP 1","file":"evals/bench/dataset.py","title":"按题型隔离造题，先防测试集泄露","desc":"先确定哪些任务类型进 Train、哪些留给 Val 和 Test，再按种子批量生成带干扰项与故障注入的沙盒环境。"},{"node":"rollout","edge":"t2","tag":"STEP 2","file":"evals/sft/teacher.py","title":"冻住 Agent 外壳，让强老师或小模型真跑任务","desc":"代码和 Prompt 一字不改：先让 DeepSeek 老师跑通训练集，后续轮次让 4B 自己每题采样 8 次找成功路径。"},{"node":"verify","edge":"t3","tag":"STEP 3","file":"evals/bench/verify.py","title":"独立状态校验器逐条验真，踢掉假完成","desc":"检查最终文件、必读证据与受保护路径；凡是没改对却嘴硬说“搞定了”的轨迹一律拦下。"},{"node":"export","edge":"t4","tag":"STEP 4","file":"evals/sft/export.py","title":"用同款推理模板导出干净训练样本","desc":"筛掉包含模型自身失误的轮次，用推理同款 Jinja 模板逐 token 渲染并回环验算，再按比例混入公开工具数据。"},{"node":"train","edge":"t5","tag":"STEP 5","file":"evals/sft/train.py / grpo.py","title":"单张 24G 显卡训 LoRA，对比 SFT / EI / GRPO","desc":"只对助手回复 token 计算 loss；在专家迭代中把新 LoRA 装回 Agent 重新采样，形成多轮迭代。"},{"node":"eval","edge":"t6","tag":"STEP 6","file":"evals/report.py","title":"冻结协议最终盲测，用统计数据说话","desc":"在未见过的 140 道测试题、80 道难题及 BFCL 外部基准上只跑一次：SFT-1 拿到 77.4%，EI-3 综合最稳。"}]}},"initialFlow":"runtime","adaptive":{"kind":"learning","defaultTab":"test","metrics":{"test":[{"label":"Base（未微调 Qwen3-4B）","val":41.9,"text":"41.9%","color":"var(--fg-subtle)"},{"label":"SFT-1（验证轨迹 + 公开数据）★ 最高","val":77.4,"text":"77.4% (+35.5%)","color":"var(--acc2)"},{"label":"SFT-2（加入多轮示范）","val":73.8,"text":"73.8%","color":"var(--acc1)"},{"label":"EI-3（3 轮专家迭代）","val":74.5,"text":"74.5%","color":"var(--acc4)"}],"hard":[{"label":"Base（未微调 Qwen3-4B）","val":27.5,"text":"27.5%","color":"var(--fg-subtle)"},{"label":"SFT-1","val":42.9,"text":"42.9%","color":"var(--acc1)"},{"label":"SFT-2 ★ 最高 pass@1","val":49.2,"text":"49.2% (+21.7%)","color":"var(--acc2)"},{"label":"EI-3（pass^3 稳定性最高 33.8%）","val":47.1,"text":"47.1%","color":"var(--acc4)"}],"bfcl":[{"label":"Base（未微调 Qwen3-4B）","val":36.0,"text":"36.0%","color":"var(--fg-subtle)"},{"label":"SFT-1（受公开数据过度追问拖累）","val":28.5,"text":"28.5% (-7.5%)","color":"var(--acc5)"},{"label":"SFT-2（多轮数据拉回）","val":32.5,"text":"32.5%","color":"var(--acc3)"},{"label":"EI-3 ★ 唯一反超基线 (p=0.034)","val":39.5,"text":"39.5% (+3.5%)","color":"var(--acc2)"}],"grpo":[{"label":"SFT-2（起点 · 0 rollouts）","val":75.2,"text":"75.2% (假完成 33)","color":"var(--fg-subtle)"},{"label":"EI-1（640 rollouts）","val":78.5,"text":"78.5% (假完成 48)","color":"var(--acc1)"},{"label":"EI-3（1,920 rollouts）★ 胜出","val":85.2,"text":"85.2% (假完成仅 3!)","color":"var(--acc2)"},{"label":"GRPO-3（同 1,920 rollouts）","val":73.1,"text":"73.1% (假完成 52)","color":"var(--acc5)"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const DATA = {"flows":{"heartbeat":{"id":"heartbeat","tab_label":"场景 1：目标与组织架构 → 合并心跳唤醒 → 16 种外部运行时执行","title":"paperclip :: heartbeat_and_adapter_dispatch","pill":"指派工单 → 合并去重唤醒 → 签发单次 JWT → 调度任意外部 Agent","nodes":[{"id":"org","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 目标树与组织架构","sub":"公司目标链 · reportsTo CTE","role":"用 goals.parentId 建公司任务树，用 agents.reportsTo 递归 CTE 查汇报链，让每个被唤醒的 Agent 都知道自己为什么干这活。","files":["packages/db/src/schema/goals.ts","packages/db/src/schema/agents.ts","server/src/services/agents.ts"]},{"id":"issues","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 单责任工单与例行任务","sub":"严格单负责人 · Cron/Webhook","role":"创建按公司隔离的层级工单（严格单 assigneeAgentId）或定时/Webhook 例行任务，从根源避免多头认领。","files":["packages/db/src/schema/issues.ts","server/src/services/issues.ts","server/src/services/routines.ts"]},{"id":"wakeup","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 去重合并唤醒队列","sub":"幂等索引 · 防唤醒风暴","role":"通过 agent_wakeup_requests 局部唯一幂等键与 coalescedCount，把短时间内的多次评论/改派合并成一次干净唤醒。","files":["server/src/services/issue-assignment-wakeup.ts","packages/db/src/schema/agent_wakeup_requests.ts","server/src/services/heartbeat/queue.ts"]},{"id":"prep","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 运行准备与单次 JWT","sub":"Worktree/沙盒 · 短时令牌","role":"核验预算预占、分配独立 git worktree 或云沙盒、注入 Skill 与 MCP 网关，并签发绑定单个 runId 的短时 HS256 JWT。","files":["server/src/services/heartbeat.ts","server/src/services/heartbeat/run-preparation.ts","server/src/agent-auth-jwt.ts"]},{"id":"adapter","x":312,"y":210,"w":196,"h":80,"accent":"acc1","title":"5. 16 种运行时适配器","sub":"Claude · Codex · OpenClaw · HTTP","role":"经极窄的无 DB 契约把任务发给本地 CLI、远程 OpenClaw/Hermes 网关、原生 Rust runnerd 或任意进程/HTTP 钩子。","files":["server/src/adapters/registry.ts","packages/adapter-utils/src/types.ts","packages/adapters/claude-local/src/server/execute.ts"]},{"id":"settle","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 运行结算、跨唤醒会话延续与实时看板 WebSocket","sub":"持久化 sessionParams · 记账高精度花费回执 · 实时推送 Diff 与状态到 React 看板","role":"完结 heartbeat_runs、保存下次唤醒续接上下文、写入幂等 numeric(24,7) 费用账本，并向 Dashboard/Issues 页面广播实时事件。","files":["server/src/services/heartbeat/run-completion.ts","server/src/realtime/live-events-ws.ts","ui/src/pages/Dashboard.tsx"]}],"edges":[{"id":"p1","from":"org","to":"issues","label":"目标上下文","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"p2","from":"issues","to":"wakeup","label":"指派 / 定时","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"p3","from":"wakeup","to":"prep","label":"合并唤醒","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"p4","from":"prep","to":"adapter","label":"JWT + 沙盒","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"p5","from":"adapter","to":"settle","label":"产出 + 费用","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"p6","from":"settle","to":"org","label":"实时看板","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"org","edge":"p1","tag":"STEP 1","file":"server/src/services/agents.ts","title":"构建公司目标树与递归汇报链","desc":"通过递归 CTE 查出上级目标与汇报线，确保每次唤醒的 Agent 都理解当前任务在公司里的位置。"},{"node":"issues","edge":"p2","tag":"STEP 2","file":"server/src/services/issues.ts","title":"派发单负责人任务或触发例行工作流","desc":"强制单人承接（单 assigneeAgentId），兼顾人工指派与 Cron/Webhook 自动触发。"},{"node":"wakeup","edge":"p3","tag":"STEP 3","file":"heartbeat/queue.ts","title":"入队并合并高频唤醒，杜绝唤醒风暴","desc":"同一工单短时间内多条评论或变更自动折叠成一次唤醒，不反复拉起重复会话。"},{"node":"prep","edge":"p4","tag":"STEP 4","file":"heartbeat/run-preparation.ts","title":"预占预算、隔离工作区并签发单次 JWT","desc":"为本次运行分配独立 git worktree 或云沙盒，并用单次短时 JWT 替代全局静态密钥。"},{"node":"adapter","edge":"p5","tag":"STEP 5","file":"server/src/adapters/registry.ts","title":"通过 16 种适配器调度任意外部 Agent","desc":"Claude Code、Codex、Cursor、OpenClaw 网关或自定义 HTTP 进程都在同一契约下透明运行。"},{"node":"settle","edge":"p6","tag":"STEP 6","file":"heartbeat/run-completion.ts","title":"落盘会话续接句柄、记账并直播到看板","desc":"保存 sessionParams 供下次唤醒续聊，写入幂等花费回执，并经 WebSocket 推送到前端。"}]},"governance":{"id":"governance","tab_label":"场景 2：原子锁单、硬预算自动熔断、人工审批与审计溯源","title":"paperclip :: budgets_approvals_and_audit","pill":"运行前预占额度 → 触顶自动暂停 → 人工审批放行 → 全链路审计","nodes":[{"id":"lock","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 原子检出与租约锁","sub":"checkoutRunId · claimEpoch","role":"通过执行锁、租约代数 claimEpoch、statusVersion 乐观锁和 X-Paperclip-Run-Id 请求头，彻底杜绝两个 Agent 同时改同一张工单。","files":["packages/db/src/schema/issues.ts","server/src/services/issue-execution-policy.ts"]},{"id":"ledger","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 预算预占与高精度账本","sub":"numeric(24,7) · 预占防超支","role":"按公司/Agent/项目/模型精确计量费用并做回执哈希去重，运行前检查 reservationCents 防止多路并发一起打穿上限。","files":["packages/db/src/schema/cost_events.ts","packages/db/src/schema/budget_policies.ts","server/src/services/budgets.ts"]},{"id":"breaker","x":600,"y":38,"w":196,"h":80,"accent":"acc5","title":"3. 硬上限自动熔断器","sub":"后台围栏 Worker · 强停队列","role":"一旦月度/总计花费触顶，budget-enforcement-worker 原子暂停对应范围、递增 enforcementVersion 并立刻取消在途与排队任务。","files":["server/src/services/budget-enforcement-worker.ts","packages/db/src/schema/budget_incidents.ts","server/src/services/agent-lifecycle.ts"]},{"id":"approvals","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 统一人工审批闸门","sub":"超额豁免 · 雇佣 · MCP 审批","role":"预算熔断自动建 budget_override_required 审批单，与新雇 Agent、方案评审及 Ask-first MCP 高危工具走同一状态机。","files":["packages/db/src/schema/approvals.ts","server/src/services/approvals.ts","server/src/services/tool-gateway.ts"]},{"id":"resolve","x":312,"y":210,"w":196,"h":80,"accent":"acc2","title":"5. 看板审阅与一键解冻","sub":"批准/打回 · 自动再唤醒","role":"管理员在 React Approvals/Costs 页面看明细并拍板；点批准后自动触发雇佣钩子或 resumeScopeFromBudget 恢复暂停任务。","files":["server/src/routes/approvals.ts","ui/src/pages/Approvals.tsx","ui/src/pages/Costs.tsx"]},{"id":"audit","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 脱敏活动审计日志、责任人归属与隔离进程插件总线","sub":"actorType + agentId + runId + responsibleUserId · 跨进程 JSON-RPC 插件 Worker","role":"每次写操作与状态变更都写一条脱敏 activity_log 并追溯到具体责任人，同时把领域事件发给独立进程运行的插件 Worker。","files":["packages/db/src/schema/activity_log.ts","server/src/services/activity-log.ts","server/src/services/plugin-worker-manager.ts"]}],"edges":[{"id":"g1","from":"lock","to":"ledger","label":"预占额度","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"g2","from":"ledger","to":"breaker","label":"触顶告警","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"g3","from":"breaker","to":"approvals","label":"暂停并建单","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"g4","from":"approvals","to":"resolve","label":"人工审阅","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"g5","from":"resolve","to":"audit","label":"解冻并审计","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"g6","from":"audit","to":"lock","label":"恢复队列","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"lock","edge":"g1","tag":"STEP 1","file":"issue-execution-policy.ts","title":"用 checkoutRunId 与 claimEpoch 原子锁单","desc":"哪怕并发心跳同时到来，数据库租约也保证同一工单永远只有一个合法执行者。"},{"node":"ledger","edge":"g2","tag":"STEP 2","file":"server/src/services/budgets.ts","title":"高精度记账并扣减并发预占额度","desc":"未定价模型可配置直接拦截，并发启动前先扣 reservationCents 防止合计超支。"},{"node":"breaker","edge":"g3","tag":"STEP 3","file":"budget-enforcement-worker.ts","title":"触达硬上限立刻触发财务熔断","desc":"原子暂停对应公司/Agent/项目，更新 enforcementVersion 强停排队和在途运行。"},{"node":"approvals","edge":"g4","tag":"STEP 4","file":"server/src/services/approvals.ts","title":"预算豁免、雇佣与高危 MCP 进统一审批列","desc":"把花钱、招人和调用敏感外部工具全部收拢到一套可打回修订的人类审批流里。"},{"node":"resolve","edge":"g5","tag":"STEP 5","file":"ui/src/pages/Approvals.tsx","title":"管理员在看板拍板批准或要求返工","desc":"审批通过后自动解冻预算范围并唤醒此前被挂起的 Agent 继续推进工单。"},{"node":"audit","edge":"g6","tag":"STEP 6","file":"server/src/services/activity-log.ts","title":"记录脱敏审计账本并广播给独立插件进程","desc":"每笔变更精确归因到执行 runId 与责任人，并推送给隔离的 JSON-RPC 插件扩展。"}]}},"initialFlow":"heartbeat","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"Node.js 24.11+ 与内置/外置 PostgreSQL","badge":"基础环境","badgeClass":"pill-blue","desc":"本地默认零配置内嵌 PostgreSQL 18，生产可接外置 Postgres/Supabase 与 S3；仅从源码编译 Rust runnerd 时需 Rust 工具链。"},{"title":"自带外部 Agent CLI 或远端网关订阅","badge":"执行层","badgeClass":"pill-purple","desc":"需要自备模型 API Key 或本地订阅登录（claude、codex、cursor、opencode）或远端 OpenClaw/Hermes 网关。"},{"title":"可选云端沙盒提供商插件","badge":"隔离扩展","badgeClass":"pill-green","desc":"本地开箱支持 git worktree 隔离，云端可选接 E2B、Cloudflare、Daytona、Modal、Novita、boxd、exe.dev 或 K8s。"}],"safety":[{"title":"多范围硬预算上限与运行前预占","badge":"防烧钱","badgeClass":"pill-green","desc":"按公司/Agent/项目三级控费，含 reservationCents 预占、未定价模型阻断与触顶自动停机。"},{"title":"统一人工审批与 MCP 工具门禁","badge":"人类把关","badgeClass":"pill-blue","desc":"雇佣 Agent、超预算豁免、方案审阅以及 MCP 工具（Allowed / Ask first / Off）全部走状态化审批流。"},{"title":"多租户鉴权、私有工单与单次 JWT","badge":"权限隔离","badgeClass":"pill-purple","desc":"默认仅本机回环 local_trusted，多用户切 Better Auth + RBAC + Origin CSRF，全表按 companyId 隔离，私有破窗读取强制审计。"}],"limits":[{"title":"在途单轮调用可能带来短暂预算超冲","badge":"计量延迟","badgeClass":"pill-amber","desc":"熔断基于已回传的消耗记录，正在飞的 LLM 单轮调用或延迟用量回调在停机落地前可能轻微超额。"},{"title":"私有任务 ACL 是信任 Agent 模型（非 OS DLP）","badge":"隐私边界","badgeClass":"pill-red","desc":"私有工单权限控制的是控制面 API 可见性；合法执行该工单的 Agent 被信任不会把内容主动写进共享目录或发往外部工具。"},{"title":"插件前端同源执行 + 单节点动态安装","badge":"插件边界","badgeClass":"pill-neutral","desc":"插件 UI 与主应用同源运行（属于受信任代码而非沙盒 iframe），动态 npm 安装面向单节点自托管而非多节点水平集群。"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
   const FLOWS = DATA.flows;
   const UI = DATA.ui;
   let currentFlowKey = DATA.initialFlow;

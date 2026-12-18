@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RecruitOps 秋招工作台 — 3 分钟产品与架构速成解读</title>
+<title>OpenClaw — 3 分钟仓库速成可视化解读</title>
 <style>
   :root, [data-theme="light"] {
     --bg: #f6f7fb;
@@ -324,8 +324,8 @@
 <nav class="topnav">
   <div class="topnav-inner">
     <div class="brand">
-      <span class="brand-badge">R</span>
-      <span>RecruitOps 仓库速成解读</span>
+      <span class="brand-badge">O</span>
+      <span>OpenClaw 仓库速成解读</span>
     </div>
     <div class="nav-links">
       <a href="#overview">30秒速览</a>
@@ -346,30 +346,30 @@
 
   <section class="hero" id="overview">
     <div class="pills">
-      <span class="pill pill-green">产品应用 + 本地桌面 Agent 工作台</span>
-      <span class="pill pill-blue">Electron + FastAPI + Codex/MCP + PostgreSQL 16</span>
-      <span class="pill pill-purple">60+ 官网爬虫 · 51 个类型化 MCP 工具 · 1,012 文件</span>
-      <span class="pill pill-neutral">849879772/recruitops-agent · v0.1.7</span>
+      <span class="pill pill-green">本地常驻个人 AI 助手 · 现象级产品</span>
+      <span class="pill pill-blue">TypeScript · Solid 2 · Swift 6 · Kotlin</span>
+      <span class="pill pill-purple">396k ★ · 69,807 文件 · 20+ 聊天通道</span>
+      <span class="pill pill-neutral">openclaw/openclaw · v2026.12.14</span>
     </div>
-    <h1>RecruitOps：把「找校招岗、简历打分、网申闪填、查进度、收邮件」合成一台本地 AI 秋招工作台</h1>
-    <p class="hero-lead">一句话看懂：它不是一个陪你聊天的求职问答机器人，而是<strong>一款解压就能跑的 Windows 桌面软件</strong>。底层用 <strong>PostgreSQL 管全量数据、Python 跑 60+ 家招聘官网爬虫、Electron 内置浏览器保登录并做简历闪填、IMAP 同步招聘邮箱</strong>，上面架着一个<strong>受 51 个强类型 MCP 工具和人工审批门禁严格约束的 Codex 求职助理</strong>，帮你把秋招里最耗神的杂活收拢进同一块看板。</p>
+    <h1>OpenClaw：跑在自己机器上的单网关 AI 助手——把 20+ 聊天软件与手机/电脑设备收进同一安全边界</h1>
+    <p class="hero-lead">一句话看懂：<strong>OpenClaw（小龙虾 🦞）</strong> 是一个本地优先、由非营利基金会维护的开源个人/团队 AI 助手。它以单一常驻 <strong>Gateway 守护进程</strong> 为控制面，把你日常用的 <strong>WhatsApp、Telegram、Slack、Discord、iMessage 与 macOS/iOS/Android 伴生设备</strong> 全接进来；同时将模型厂商、原生编程 Harness（Codex / Claude Code / Copilot）、聊天通道和记忆引擎全部做成可热换插件，所有对话历史、记忆与凭据始终留在你自己的硬件上。</p>
 
     <div class="example-box">
-      <div class="example-label">● 举个最直观的真实场景：秋招一天用它怎么省时间？</div>
+      <div class="example-label">● 举个最直观的真实场景：手机在 Telegram 发一句，怎么安全驱动家里 Mac 干活？</div>
       <div class="example-flow">
         <div class="ex-step">
-          <div class="ex-step-title">① 你上传简历 + 对助理发一句话</div>
-          上传文字版 PDF 简历定好岗位关键词，在「求职助理」发一句：<em>“完成一次全量岗位抓取并评分”</em>。
+          <div class="ex-step-title">① 手机在 Telegram/WhatsApp 发指令</div>
+          发一句：“用 <code>$github</code> 查仓库未合并 PR，在我 Mac 上跑完单测，挂了就通知我。”
         </div>
         <div class="ex-arrow">→</div>
         <div class="ex-step">
-          <div class="ex-step-title">② 后台确定性流水线 + 内置浏览器协同</div>
-          先从 OfferBiu 同步公司入口 → 只扫标题初筛（排除实习/社招）→ 补全候选 JD → 调 DeepSeek 按简历打分；你看中后在内置浏览器点<strong>简历闪填</strong>、手动过验证码提交。
+          <div class="ex-step-title">② Gateway 验配对 → 调度 Harness → 远程 Node 执行</div>
+          通道插件入队并校验 DM 配对码与 <code>TurnGrant</code>；本地 Gateway（<code>:18789</code>）串行拉起会话、注入 <code>github</code> 技能，经沙盒或已配对的 Mac 节点执行测试。
         </div>
         <div class="ex-arrow">→</div>
         <div class="ex-step">
-          <div class="ex-step-title">③ 进度自动追踪，但关键写入由你拍板</div>
-          只读 IMAP 同步笔面试邮件 + 内置浏览器复核官网进度（只升不降防误降级）；有明确时间的自动进日程，模糊关联的邮件留给你点确认。
+          <div class="ex-step-title">③ 原聊天框回传结果 + 本地 SQLite 留痕</div>
+          流式进度同步到 Control UI，最终整理结果回到 Telegram 原对话，所有会话记录与审计元数据落盘到本地 <code>~/.openclaw/state/openclaw.sqlite</code>。
         </div>
       </div>
     </div>
@@ -377,23 +377,23 @@
     <div class="fact-grid">
       <div class="fact-card">
         <div class="fact-k">它真正解决什么痛点</div>
-        <div class="fact-v">秋招信息碎片化 + 重复体力活</div>
-        <div class="fact-d">告别几十个官网标签页、手动建 Excel 追进度、一遍遍填网申表、翻邮箱漏笔试的崩溃体验。</div>
+        <div class="fact-v">告别云端黑盒与 10 个割裂网页</div>
+        <div class="fact-d">在自己最顺手的聊天软件里随时调动本地文件、终端、手机相机与定时任务，数据绝不锁死在单一厂商。</div>
       </div>
       <div class="fact-card">
-        <div class="fact-k">最适合谁来看</div>
-        <div class="fact-v">做垂直业务 Agent 的产品/工程师</div>
-        <div class="fact-d">想看“如何把大模型、爬虫、桌面浏览器、数据库、审批流揉成一个靠谱本地产品”的极佳范本。</div>
+        <div class="fact-k">最适合谁来深读</div>
+        <div class="fact-v">个人 Agent 产品与安全边界架构师</div>
+        <div class="fact-d">堪称学习“可信控制面 vs 可移动沙盒执行”、“双层显式配对防社工”与跨端协议生成的顶级标本。</div>
       </div>
       <div class="fact-card">
-        <div class="fact-k">上手与运行门槛</div>
-        <div class="fact-v">Windows 解压即用 · 绑定 DeepSeek</div>
-        <div class="fact-d">普通用户下 704 MB 便携包免装环境；需自备 DeepSeek 官方 API Key 与邮箱 IMAP 授权码。</div>
+        <div class="fact-k">运行门槛与默认姿态</div>
+        <div class="fact-v">Node 24.16+ · 默认仅本机回环</div>
+        <div class="fact-d">默认绑定 <code>127.0.0.1:18789</code> + 陌生私信默认拒绝配对；<code>npx openclaw@latest</code> 即可体验。</div>
       </div>
       <div class="fact-card">
-        <div class="fact-k">值不值得深挖</div>
-        <div class="fact-v">工程克制感极强，反幻觉做得很细</div>
-        <div class="fact-d">亮点不在炫酷 Demo，而在“防 AI 乱改进度、防爬虫假成功、防中断丢进度”的扎实边界设计。</div>
+        <div class="fact-k">为什么能做到 396k ★</div>
+        <div class="fact-v">不绑死模型，连 Codex 都能当插件</div>
+        <div class="fact-d">把厂商训练好的原生 Harness（Codex/Copilot/Claude）直接嵌作插件，不降级成弱智问答 API。</div>
       </div>
     </div>
   </section>
@@ -402,8 +402,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
-        <h2 class="section-title">活的系统运转面板：看清它两大核心闭环怎么协作</h2>
-        <p class="section-sub">先别扎进 1,012 个文件里——在下面切换两条核心业务流，跟着发光数据包和右侧白话旁白，点击任意模块查对应源码。</p>
+        <h2 class="section-title">活的系统运转面板：看透 69,807 个文件背后的单一 Gateway 核心</h2>
+        <p class="section-sub">别被近 7 万个文件吓住——90% 在多端 App、通道插件与文档里，真正运转骨架就是下面这两条清晰闭环。</p>
       </div>
       <div class="panel-controls">
         <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
@@ -414,10 +414,10 @@
 
     <div class="panel-toolbar">
       <div class="seg-tabs" role="tablist">
-        <button class="seg-tab active" data-flow="crawl" type="button">场景 1：自然语言触发「抓岗 → 筛标题 → 补 JD → 评分」流水线</button>
-        <button class="seg-tab" data-flow="track" type="button">场景 2：内置浏览器闪填 + 官网进度复核 + 邮箱同步审批流</button>
+        <button class="seg-tab active" data-flow="message" type="button">场景 1：多通道消息接入 → 配对准入 → Gateway → Agent/技能 → 回复落盘</button>
+        <button class="seg-tab" data-flow="security" type="button">场景 2：伴生设备节点、双时钟自动化、可移动沙盒与安全审计</button>
       </div>
-      <span class="pill pill-neutral" id="flow-summary-pill">大脑只发令，脏活累活全走确定性 Python 子进程 + 检查点</span>
+      <span class="pill pill-neutral" id="flow-summary-pill">所有聊天软件与设备都汇入单一本地 Gateway，先验身份再进模型</span>
     </div>
 
     <div class="live-grid">
@@ -427,7 +427,7 @@
             <span class="dot dot-r"></span>
             <span class="dot dot-y"></span>
             <span class="dot dot-g"></span>
-            <span class="mono" id="canvas-title" style="margin-left:6px;">recruitops :: daily_crawl_and_score</span>
+            <span class="mono" id="canvas-title" style="margin-left:6px;">openclaw :: multi_channel_gateway_loop</span>
           </div>
           <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
         </div>
@@ -455,8 +455,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
-        <h2 class="section-title">最值得抄作业的 3 个产品 &amp; Agent 设计亮点</h2>
-        <p class="section-sub">先看 1~2 句人话精华；对哪条最感兴趣，点开卡片看它具体怎么落地、以及你能直接抄走什么模式。</p>
+        <h2 class="section-title">最值得抄作业的 3 个设计亮点</h2>
+        <p class="section-sub">默认只露 1~2 句人话精华；点击展开看它怎么把一个接管 20+ 聊天软件的助手做得既强大又可控。</p>
       </div>
       <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
     </div>
@@ -466,23 +466,23 @@
         <summary>
           <span class="gem-num gem-num-1">01</span>
           <div>
-            <h3 class="gem-title">把 AI 关进“高阶 MCP 工具 + 确定性长任务”的笼子，绝不让大模型即兴编排几百次抓取</h3>
-            <p class="gem-oneliner">没有手搓脆弱的聊天 Agent 循环，而是直接拿 Codex App Server 当唯一对话内核，把 51 个能力封装成类型化 MCP 工具（日常暴露精简 43 个），并把全量抓岗/评分合并成 1 个异步高阶命令——AI 只负责发令和查进度，脏活全由可断点续跑的 Python 流水线扛。</p>
+            <h3 class="gem-title">“可信 Gateway 控制面 vs 可移动不可信执行”：用代码策略而非提示词兜底安全</h3>
+            <p class="gem-oneliner">把通道令牌、SQLite 状态与常驻凭据锁死在宿主机 Gateway 里，把不可信代码执行外迁到无网只读容器/远程节点，受保护密钥仅在出口瞬间解封，模型上下文永不接触明文。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
           <div class="gem-subcard">
-            <h4>🎯 它解决了什么行业痛点？</h4>
-            <p>很多业务 Agent 爱让大模型自己循环调几十次工具，结果又慢又贵还容易中途失忆。RecruitOps 划死了职责红线：<strong>精确查询走 PostgreSQL、批量采集走可杀子进程（支持 6 小时分段续跑与检查点恢复）、大模型只做路由/简历解析/打分/邮件理解</strong>，并把高危 Shell 与任意文件写彻底封禁。</p>
+            <h4>🎯 为什么比单进程助手安全一个维度？</h4>
+            <p>单进程个人助手一旦遭提示词注入，攻击者就能直接读走同进程里的全部 API Key 和聊天机器人令牌。OpenClaw 用 <code>TurnGrant</code> 在准入时锁死权限上限（撤权立刻 <code>stopWorkStartedBy</code> 强停在途运行）、用 <code>SecretRef</code> 出口哨兵屏蔽明文，甚至让沙盒会话借 Gateway 代理推 GitHub 分支而不把 GitHub Token 放进容器。</p>
           </div>
           <div class="gem-subcard">
             <h4>💡 怎么抄到你的 Agent 产品里？</h4>
-            <p>面对重型批处理，采用<strong>「1 次工具调用启动 → 立即返回 run_id → 后端分批持久化检查点 → 模型按需轮询进度」</strong>模式；同时区分 <code>agent</code>（精简业务面）与 <code>full</code>（诊断运维面）两套 MCP 工具视图，避免内部管理接口干扰模型选工具。</p>
+            <p>把<strong>凭据保管/通道连接</strong>和<strong>模型执行沙盒</strong>拆进两个信任域：沙盒里只放占位哨兵句柄，真正发外部请求时再由宿主代理替换真实密钥。</p>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>packages/mcp/server.py</code> · <code>packages/codex_runtime/supervisor.py</code> · <code>packages/pipeline/daily.py</code></span>
-            <span>关联文档：<code>docs/ARCHITECTURE.md</code> · <code>docs/CODEX_RUNTIME.md</code></span>
+            <span>关键源码入口：<code>src/gateway/server-kernel.ts</code> · <code>src/gateway/operator-admission.ts</code> · <code>src/agents/sandbox/docker.ts</code> · <code>src/agents/harness/selection.ts</code></span>
+            <span>关联文档：<code>docs/start/why-openclaw.md</code> · <code>docs/gateway/sandboxing.md</code> · <code>docs/gateway/security/trust-model.md</code></span>
           </div>
         </div>
       </details>
@@ -490,23 +490,23 @@
         <summary>
           <span class="gem-num gem-num-2">02</span>
           <div>
-            <h3 class="gem-title">“只升不降 + 审批权物理隔离 + 隐私遮罩复核”的反幻觉业务状态机</h3>
-            <p class="gem-oneliner">秋招最怕 AI 把已进面试的岗位误改回“已投递”，或乱配对一封同名公司的拒信。RecruitOps 用单调递增状态机、fail-closed 证据门禁和“模型只能提案、人类才能批准”的硬隔离，把 AI 幻觉关在业务数据写入门外。</p>
+            <h3 class="gem-title">拒绝“每轮核心税”：连 Codex / Claude Code 等厂商 Harness 都作为一等插件嵌入</h3>
+            <p class="gem-oneliner">核心每多塞一个工具或提示词，都会对全网用户的每一次模型调用收税。OpenClaw 彻底拆开厂商、模型、运行时 Harness 与通道四层，并用 CI 硬拦截插件越界导入内部 <code>src/</code>。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
           <div class="gem-subcard">
-            <h4>🎯 它具体是怎么兜底的？</h4>
-            <p>① <strong>状态只升不降</strong>：已被邮件/人工/可靠官网确认的笔面试阶段，不会被低优先级或模糊页面降级；② <strong>无审批工具给模型</strong>：邮件归属不清时，模型只能调 <code>recruitment_mail_binding_propose</code> 提提案，必须由用户在 UI 点确认，执行时再复核邮件摘要与版本号；③ <strong>截图先脱敏</strong>：官网视觉复核前，隔离世界脚本自动给输入框和联系信息打可逆遮罩，遇登录/验证码立刻停手。</p>
+            <h4>🎯 为什么既不臃肿又不降级能力？</h4>
+            <p><code>extensions/*</code> 全部通过静态 <code>openclaw.plugin.json</code> 清单懒发现，启动期零重型导入；CI 规则 <code>lint:extensions:no-src-outside-plugin-sdk</code> 强迫插件只走窄版本 <code>openclaw/plugin-sdk/*</code>。面对 Codex 等原厂深度调优的 Agent 循环，OpenClaw 直接原生驱动其 App Server 保留线程续接与中途转向，而自己牢牢掌握多通道与安全策略。</p>
           </div>
           <div class="gem-subcard">
-            <h4>💡 怎么抄到你的产品里？</h4>
-            <p>凡是碰用户核心账本（求职进度、订单、日程、财务）的 AI 应用，直接复用<strong>「读/提案交给模型，批准/写入只走独立 UI 通道 + 摘要校验 + 证据不足宁可不动」</strong>这套原则，用户体验比“全自动但偶尔搞砸一次”高出几个档次。</p>
+            <h4>💡 怎么抄到你的系统里？</h4>
+            <p>做生态型平台时，<strong>给核心加一条 CI 导入红线 + 静态 Manifest 懒加载</strong>；遇到上游已做得很强的专用 Agent，用原生 Harness 插件集成它，而不是把它降级成普通 Chat Completions。</p>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>packages/approval/executor.py</code> · <code>packages/recruitment_mail/binding.py</code> · <code>apps/desktop/src/review-vision.ts</code></span>
-            <span>关联文档：<code>.agents/skills/application-status/SKILL.md</code></span>
+            <span>关键源码入口：<code>src/plugins/loader.ts</code> · <code>src/agents/embedded-agent-runner/run-entry.ts</code> · <code>extensions/codex/openclaw.plugin.json</code> · <code>extensions/memory-core/openclaw.plugin.json</code></span>
+            <span>关联文档：<code>VISION.md</code> · <code>docs/concepts/agent-runtimes.md</code> · <code>docs/plugins/architecture.md</code></span>
           </div>
         </div>
       </details>
@@ -514,23 +514,23 @@
         <summary>
           <span class="gem-num gem-num-3">03</span>
           <div>
-            <h3 class="gem-title">面向非技术用户的工程甜点：“标题先行省成本 + 站点隔离只闪填不代交 + 便携全家桶”</h3>
-            <p class="gem-oneliner">在采集端先扫标题再用简历关键词过滤，只对命中岗位抓完整 JD 和调模型打分；在投递端内置站点隔离浏览器做简历闪填但绝不代点最终提交；在分发端把 Python/Node/PG 16/Chromium 全打进一个便携 ZIP，解压双击 EXE 即用。</p>
+            <h3 class="gem-title">身份先行双层配对 + 单真源跨语言协议生成（TS &amp; Swift）</h3>
+            <p class="gem-oneliner">把能跑 Shell 的 AI 挂进 20+ 聊天软件极易遭社工攻击。OpenClaw 用 8 位 DM 配对码在推理前拦截陌生人、用 v3 挑战签名绑定伴生设备，并从同一份 TypeBox Schema 自动生成 TS 与 Swift 协议代码。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
           <div class="gem-subcard">
-            <h4>🎯 为什么这个产品取舍非常老道？</h4>
-            <p>① <strong>Title-First 两级漏斗 + 24h 凭证缓存</strong>：60+ 家官网岗位动辄上万，先用规则砍掉社招/实习和无关方向，只给高相关岗位抓详情并用 DeepSeek 官方 <code>json_schema</code> 严格校验打分（拒绝截断/空输出），成本和耗时大幅下降；② <strong>不碰红线</strong>：闪填引擎在隔离帧里做写后读回校验，密码、滑块和最终提交永远交给人。</p>
+            <h4>🎯 为什么多端多通道不会失控？</h4>
+            <p>陌生私信触发 <code>dmPolicy: &quot;pairing&quot;</code> 时，连大模型都不会调，直接回复 1 小时过期的 8 位无歧义码（剔除 <code>0O1I</code>）；非本机设备连接必须对 <code>connect.challenge</code> v3 签名并经主人显式审批；同时 <code>packages/gateway-protocol/src/schema.ts</code> 作为唯一真源，借 SPM 插件自动产出 macOS/iOS/watchOS 的 Swift 模型。</p>
           </div>
           <div class="gem-subcard">
-            <h4>💡 怎么抄到你的工具产品里？</h4>
-            <p>面向大众的本地 AI 工具别让用户配 Docker/Python，优先做<strong>单目录便携包 + <code>.data/</code> 状态集中存放</strong>；同时用“低成本确定性规则初筛 → 高成本 LLM 精算”的漏斗结构控制账单。</p>
+            <h4>💡 怎么抄到你的系统里？</h4>
+            <p>凡是把 Agent 接入外部 IM 的产品，默认必须开启<strong>陌生人推理前硬拦截配对</strong>；多客户端（Web + Mobile + Desktop）坚决采用单真源 Schema 生成双端代码。</p>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>packages/matching/title_policy.py</code> · <code>packages/desktop_filler/</code> · <code>apps/desktop/src/filler-service.ts</code></span>
-            <span>关联文档：<code>docs/crawling_process.md</code> · <code>docs/DEEPSEEK_ONLY_SCHEMA_20260925.md</code></span>
+            <span>关键源码入口：<code>src/pairing/pairing-store.ts</code> · <code>packages/gateway-protocol/src/schema.ts</code> · <code>apps/shared/OpenClawKit/Package.swift</code> · <code>src/gateway/node-command-policy.ts</code></span>
+            <span>关联文档：<code>docs/concepts/architecture.md</code> · <code>docs/channels/pairing.md</code> · <code>docs/nodes/index.md</code></span>
           </div>
         </div>
       </details>
@@ -540,9 +540,9 @@
   <section class="section" id="adaptive">
     <div class="section-head">
       <div>
-        <div class="section-kicker">END-TO-END JOURNEY &amp; HARD BOUNDARIES</div>
-        <h2 class="section-title">真实用户怎么从 0 用到尾？它有哪些硬依赖和“明确不做”？</h2>
-        <p class="section-sub">看懂一个产品型仓库最快的方法：左边走一遍真实用户 6 步旅程，右边一眼扫清它绑定的外部服务、隐私底线与踩坑边界。</p>
+        <div class="section-kicker">END-TO-END USER JOURNEY &amp; HARD BOUNDARIES</div>
+        <h2 class="section-title">普通人怎么把 OpenClaw 跑成 24/7 私人助手？它的安全底线与明确局限是什么？</h2>
+        <p class="section-sub">左边走完从一行安装到多端配对的 6 步旅程，右边核对真实依赖、隐私底线与必须注意的默认开关。</p>
       </div>
     </div>
 
@@ -551,63 +551,63 @@
         <div class="journey-row active" data-step="0">
           <span class="stage-badge st-purple">Step 1</span>
           <div>
-            <div class="stage-name">解压启动 + 首次 4 项配置（约 5 分钟）</div>
-            <div class="stage-desc">解压到短路径如 <code>D:\RecruitOps</code>，双击唯一入口 EXE；依次填 DeepSeek 官方 Key、上传文字版简历生成关键词、选 OfferBiu 行业大类、配邮箱 IMAP 授权码。</div>
-            <div class="journey-meta"><span class="journey-chip">后台组件：<code>apps/api/configuration.py</code></span><span class="journey-chip">注意：扫描版 PDF 需先转文字版</span></div>
+            <div class="stage-name">一行安装与运行环境自检</div>
+            <div class="stage-desc">执行 <code>curl -fsSL https://openclaw.ai/install.sh | bash</code> 或 <code>npx openclaw@latest</code>，自动检查 Node <code>24.16+</code> / <code>26.1+</code> 与 <code>node:sqlite</code>。</div>
+            <div class="journey-meta"><span class="journey-chip">入口：<code>openclaw.mjs</code></span><span class="journey-chip">兼容 macOS / Linux / WSL2 / Win</span></div>
           </div>
         </div>
         <div class="journey-row" data-step="1">
           <span class="stage-badge st-blue">Step 2</span>
           <div>
-            <div class="stage-name">一句话全量抓岗 + 标题筛选 + 匹配打分</div>
-            <div class="stage-desc">在求职助理发“完成一次全量岗位抓取并评分”；先从 OfferBiu 同步可抓官网，按标题筛掉非 27 届正式岗与无关方向，再补全 JD 并按简历生成分项得分与优劣势。</div>
-            <div class="journey-meta"><span class="journey-chip">后台组件：<code>packages/pipeline/daily.py</code></span><span class="journey-chip">长任务支持断点恢复</span></div>
+            <div class="stage-name">向导初始化 + 复用现有 Claude/Codex 登录</div>
+            <div class="stage-desc">运行 <code>openclaw onboard --install-daemon</code>，自动探测已有 CLI 登录或 API Key，初始化本地 SQLite 并安装后台守护服务。</div>
+            <div class="journey-meta"><span class="journey-chip">向导：<code>src/commands/onboard.ts</code></span><span class="journey-chip">自动注册 LaunchAgent/systemd</span></div>
           </div>
         </div>
         <div class="journey-row" data-step="2">
           <span class="stage-badge st-blue">Step 3</span>
           <div>
-            <div class="stage-name">在「27 届校招」看板挑高匹配岗位</div>
-            <div class="stage-desc">按公司、岗位类型、招聘平台和匹配分筛选，高分岗位优先置顶；点开即看完整 JD、匹配摘要、个人优势和待补足项，一键在内置浏览器打开官网。</div>
-            <div class="journey-meta"><span class="journey-chip">前端工作台：<code>apps/web/app.js</code></span><span class="journey-chip">已入库岗位不因改关键词被隐藏</span></div>
+            <div class="stage-name">启动 Gateway 并打开本地控制台首聊</div>
+            <div class="stage-desc"><code>openclaw gateway status</code> 确认 <code>:18789</code> 就绪，运行 <code>openclaw dashboard</code> 打开 Solid 2 WebChat 立即对话。</div>
+            <div class="journey-meta"><span class="journey-chip">网关：<code>src/gateway/server.ts</code></span><span class="journey-chip">默认仅本机回环绑定</span></div>
           </div>
         </div>
         <div class="journey-row" data-step="3">
           <span class="stage-badge st-green">Step 4</span>
           <div>
-            <div class="stage-name">内置浏览器保登录 + 简历闪填 + 手动提交</div>
-            <div class="stage-desc">在内置浏览器手动登录和过验证码（站点隔离保存 Cookie 最长 7 天），点「简历闪填」自动填充文本框/下拉/经历/附件，自查后手动提交并登记投递记录。</div>
-            <div class="journey-meta"><span class="journey-chip">闪填引擎：<code>apps/desktop/src/filler-service.ts</code></span><span class="journey-chip">严禁代点最终提交</span></div>
+            <div class="stage-name">接入 Telegram/WhatsApp 并审批配对码</div>
+            <div class="stage-desc">绑定机器人令牌或扫码登录后，给机器人发第一条消息拿到 8 位配对码，在控制台或命令行执行 <code>openclaw pairing approve</code> 放行。</div>
+            <div class="journey-meta"><span class="journey-chip">配对：<code>src/pairing/pairing-store.ts</code></span><span class="journey-chip">陌生消息绝不进模型</span></div>
           </div>
         </div>
         <div class="journey-row" data-step="4">
           <span class="stage-badge st-amber">Step 5</span>
           <div>
-            <div class="stage-name">官网进度复核 + 只读 IMAP 招聘邮件解析</div>
-            <div class="stage-desc">一键批量复核未挂岗位的官网状态（DOM 文本 + 隐私遮罩截图复核）；只读同步邮箱识别测评/笔试/面试/拒信，多岗位共享测评或模糊邮件交由用户点确认。</div>
-            <div class="journey-meta"><span class="journey-chip">邮箱管线：<code>packages/recruitment_mail/</code></span><span class="journey-chip">状态只升不降</span></div>
+            <div class="stage-name">调用 <code>$github</code> 等技能、配对手机节点与定时巡检</div>
+            <div class="stage-desc">在聊天里直接唤起工作区/ClawHub 技能，配对 macOS/iOS/Android 伴生 App 调设备能力，开启 <code>openclaw automations</code> 静默巡检。</div>
+            <div class="journey-meta"><span class="journey-chip">调度：<code>src/cron/service.ts</code></span><span class="journey-chip">支持 <code>NO_REPLY</code> 静音规则</span></div>
           </div>
         </div>
         <div class="journey-row" data-step="5">
           <span class="stage-badge st-amber">Step 6</span>
           <div>
-            <div class="stage-name">统一日程/待办 + 每日定时自动巡检</div>
-            <div class="stage-desc">明确日期的笔面试进日程、有截止无开始时间的记截止提醒、时间待定的进待办；可配多个每日定时任务，失败可点「让助理解释」排障。</div>
-            <div class="journey-meta"><span class="journey-chip">定时调度：<code>packages/automation/worker.py</code></span><span class="journey-chip">需保持桌面软件开启</span></div>
+            <div class="stage-name">一键安全审计与 <code>doctor --fix</code> 升级迁移</div>
+            <div class="stage-desc">定期跑 <code>openclaw security audit --deep</code> 排查配置漂移，接入高风险源时开启 Docker 沙盒，升级统一走 <code>doctor --fix</code>。</div>
+            <div class="journey-meta"><span class="journey-chip">审计：<code>src/security/audit.ts</code></span><span class="journey-chip">无历史配置静默兼容</span></div>
           </div>
         </div>
       </div>
 
       <div class="boundary-card">
         <div>
-          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">外部依赖、安全底线与明确硬限制</div>
-          <div style="font-size:12px;color:var(--fg-muted);">全部核对自 <code>README.md</code>、<code>RELEASE_v0.1.7.md</code> 与 <code>DEEPSEEK_ONLY_SCHEMA</code></div>
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">外部依赖、隐私护栏与必须知晓的默认边界</div>
+          <div style="font-size:12px;color:var(--fg-muted);">全部核对自 <code>README.md</code>、<code>VISION.md</code>、<code>SECURITY.md</code> 与 <code>docs/gateway/security/trust-model.md</code></div>
         </div>
 
         <div class="bound-tabs" id="bound-tabs">
-          <button class="bound-tab active" data-bound="deps" type="button">🔌 外部服务与环境依赖</button>
-          <button class="bound-tab" data-bound="safety" type="button">🛡️ 安全与隐私红线</button>
-          <button class="bound-tab" data-bound="limits" type="button">⚠️ 已知硬限制与避坑</button>
+          <button class="bound-tab active" data-bound="deps" type="button">🔌 外部依赖与环境</button>
+          <button class="bound-tab" data-bound="safety" type="button">🛡️ 安全与隐私护栏</button>
+          <button class="bound-tab" data-bound="limits" type="button">⚠️ 已知局限与必须注意的坑</button>
         </div>
 
         <div class="bound-list" id="bound-list"></div>
@@ -619,75 +619,70 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">DENOISED REPO MAP</div>
-        <h2 class="section-title">去噪版「仓库地图」：1,012 个文件怎么一眼分清主次？</h2>
-        <p class="section-sub">这仓库 45%+ 是测试与运维脚本。把噪音折到右边后，真正决定产品价值的核心只落在 4 个业务块里。</p>
+        <h2 class="section-title">去噪版「仓库地图」：怎么一口气砍掉 69,807 个文件的 90% 噪音？</h2>
+        <p class="section-sub">近 7 万文件大多在 20+ 通道扩展、4 套原生 App、庞大文档站和单测里——读懂系统只盯左列 5 块核心。</p>
       </div>
     </div>
 
     <div class="map-layers">
       <div class="layer-col core">
         <div class="layer-title">
-          <span>🔥 核心业务发动机（必看）</span>
-          <span class="pill pill-blue" style="margin:0;">4 大核心块</span>
+          <span>🔥 核心网关与引擎（必看）</span>
+          <span class="pill pill-blue" style="margin:0;">src/ 核心</span>
         </div>
         <div class="mod-item">
-          <div class="mod-name">1. 桌面壳 + 内置浏览器 + 简历闪填</div>
-          <div class="mod-role">管 Electron 窗口、站点隔离 Cookie、官网隐私遮罩截图复核，以及自带无外链的隔离帧简历闪填引擎。</div>
-          <div class="file-chips"><span class="file-chip mono">apps/desktop/src/main.ts</span><span class="file-chip mono">apps/desktop/src/filler-service.ts</span><span class="file-chip mono">apps/desktop/src/review-vision.ts</span><span class="file-chip mono">packages/desktop_filler/</span></div>
+          <div class="mod-name">1. Gateway 单控制面与强类型 WS 协议</div>
+          <div class="mod-role">本机 HTTP/WS 网关、TypeBox 协议真源、准入 TurnGrant 与节点策略。</div>
+          <div class="file-chips"><span class="file-chip mono">src/gateway/server.ts</span><span class="file-chip mono">src/gateway/server-kernel.ts</span><span class="file-chip mono">src/gateway/operator-admission.ts</span><span class="file-chip mono">packages/gateway-protocol/src/schema.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">2. 求职助理大脑（FastAPI BFF + Codex + MCP + 5 技能）</div>
-          <div class="mod-role">FastAPI 把本地界面桥接到 Codex App Server；通过 51 个强类型 MCP 工具和 5 份领域 SKILL.md 约束行为边界。</div>
-          <div class="file-chips"><span class="file-chip mono">apps/api/codex_bff.py</span><span class="file-chip mono">packages/codex_runtime/</span><span class="file-chip mono">packages/mcp/server.py</span><span class="file-chip mono">.agents/skills/</span></div>
+          <div class="mod-name">2. 串行 Agent 循环与可换 Harness</div>
+          <div class="mod-role">会话锁、内置循环、原生 Codex/ACP 选择器与统一工具装配。</div>
+          <div class="file-chips"><span class="file-chip mono">src/agents/agent-command.ts</span><span class="file-chip mono">src/agents/embedded-agent-runner/run-entry.ts</span><span class="file-chip mono">src/agents/harness/selection.ts</span><span class="file-chip mono">src/agents/openclaw-tools.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">3. 岗位发现、60+ 官网爬虫与 DeepSeek 评分流水线</div>
-          <div class="mod-role">OfferBiu 来源发现、64 个招聘官网适配器、标题先行过滤、子进程隔离抓取、断点恢复与 JSON Schema 简历评分。</div>
-          <div class="file-chips"><span class="file-chip mono">packages/pipeline/daily.py</span><span class="file-chip mono">packages/recruitment_core/crawlers/</span><span class="file-chip mono">packages/matching/</span></div>
+          <div class="mod-name">3. 持久消息入队、配对与插件加载</div>
+          <div class="mod-role">多通道入站排空、8 位 DM 配对存储、7 层 Skill 根目录与静态 Manifest 插件加载器。</div>
+          <div class="file-chips"><span class="file-chip mono">src/channels/message/ingress-drain.ts</span><span class="file-chip mono">src/pairing/pairing-store.ts</span><span class="file-chip mono">src/skills/loading/workspace-skill-roots.ts</span><span class="file-chip mono">src/plugins/loader.ts</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">4. 招聘邮箱、人工审批门禁与本地定时任务</div>
-          <div class="mod-role">只读 IMAP 同步与邮件事件解析、提案/审批执行器（防 AI 越权写库）、日程待办与每日定时巡检。</div>
-          <div class="file-chips"><span class="file-chip mono">packages/recruitment_mail/</span><span class="file-chip mono">packages/approval/</span><span class="file-chip mono">packages/automation/</span></div>
+          <div class="mod-name">4. 双时钟调度、可移动沙盒与安全审计</div>
+          <div class="mod-role">统一 Cron 调度器、Docker 只读无网沙盒、SQLite 状态库与安全漂移扫描。</div>
+          <div class="file-chips"><span class="file-chip mono">src/infra/gateway-scheduler.ts</span><span class="file-chip mono">src/agents/sandbox/docker.ts</span><span class="file-chip mono">src/state/openclaw-state-db.ts</span><span class="file-chip mono">src/security/audit.ts</span></div>
         </div>
       </div>
       <div class="layer-col ext">
         <div class="layer-title">
-          <span>🧩 外围配套</span>
-          <span class="pill pill-amber" style="margin:0;">按需了解</span>
+          <span>🧩 通道插件与多端伴生应用</span>
+          <span class="pill pill-amber" style="margin:0;">按需看</span>
         </div>
         <div class="mod-item">
-          <div class="mod-name">原生 Web 工作台（无重前端框架）</div>
-          <div class="mod-role">纯原生 HTML/CSS/JS 构建的岗位、投递、邮箱、公司来源与配置页面，由 FastAPI 托管并嵌入桌面。</div>
-          <div class="file-chips"><span class="file-chip mono">apps/web/index.html</span><span class="file-chip mono">apps/web/app.js</span></div>
+          <div class="mod-name">20+ 通道、原生 Harness 与记忆插件</div>
+          <div class="mod-role">Telegram/WhatsApp/Slack/Discord 通道、Codex Harness 与核心记忆扩展。</div>
+          <div class="file-chips"><span class="file-chip mono">extensions/telegram/openclaw.plugin.json</span><span class="file-chip mono">extensions/codex/openclaw.plugin.json</span><span class="file-chip mono">extensions/memory-core/openclaw.plugin.json</span></div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">PostgreSQL 迁移与数据仓储</div>
-          <div class="mod-role">26 个带校验和的有序 SQL 迁移文件、阶段历史与任务检查点表。</div>
-          <div class="file-chips"><span class="file-chip mono">migrations/</span><span class="file-chip mono">packages/repositories/</span></div>
-        </div>
-        <div class="mod-item">
-          <div class="mod-name">可选 Edge 桥接 &amp; 打包部署脚本</div>
-          <div class="mod-role">WebSocket HMAC 鉴权的浏览器扩展桥接，以及 Windows 便携包构建与增量热更新脚本。</div>
-          <div class="file-chips"><span class="file-chip mono">extension/</span><span class="file-chip mono">scripts/desktop/</span></div>
+          <div class="mod-name">Solid 2 控制台与多平台原生伴生 App</div>
+          <div class="mod-role">WebChat 控制台以及 Swift 6（macOS/iOS）与 Kotlin（Android）设备节点。</div>
+          <div class="file-chips"><span class="file-chip mono">ui/package.json</span><span class="file-chip mono">apps/macos/Package.swift</span><span class="file-chip mono">apps/ios/project.yml</span><span class="file-chip mono">apps/android/settings.gradle.kts</span></div>
         </div>
       </div>
       <div class="layer-col skip">
         <div class="layer-title">
           <span>🧹 直接跳过</span>
-          <span class="pill pill-neutral" style="margin:0;">约 50%+ 文件</span>
+          <span class="pill pill-neutral" style="margin:0;">90%+ 文件</span>
         </div>
         <div class="mod-item">
-          <div class="mod-name"><code>tests/</code> 测试集群（394 文件）</div>
-          <div class="mod-role">含 4,700+ 项离线单测、契约测试与合成页面回归，验证稳定性用，初看项目完全可跳过。</div>
+          <div class="mod-name"><code>CHANGELOG/</code> 与庞大 <code>docs/</code> 站</div>
+          <div class="mod-role">按版本拆分的更新日志与完整 Mintlify 站点（只需看 <code>architecture.md</code> 和 <code>why-openclaw.md</code>）。</div>
         </div>
         <div class="mod-item">
-          <div class="mod-name"><code>evals/</code> 冻结评测集（30 文件）</div>
-          <div class="mod-role">爬虫与解析器的确定性评测样本，只在改爬虫/提示词回归时才需要翻。</div>
+          <div class="mod-name"><code>test/</code> 与伴随 <code>*.test.ts</code> / <code>*.contract.test.ts</code></div>
+          <div class="mod-role">海量单元、契约与端到端测试夹具。</div>
         </div>
         <div class="mod-item">
-          <div class="mod-name">历史发版与开发容器配置</div>
-          <div class="mod-role"><code>docs/RELEASE_*.md</code>、<code>docker-compose.yml</code>、旧快照一次性迁移脚本等。</div>
+          <div class="mod-name"><code>scripts/</code>、<code>patches/</code> 与 <code>.github/</code></div>
+          <div class="mod-role">性能压测、PR 自动合并工具、依赖补丁与 SecOps 流程。</div>
         </div>
       </div>
     </div>
@@ -697,8 +692,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
-        <h2 class="section-title">同类产品/方案对比：RecruitOps 到底占了哪个生态位？</h2>
-        <p class="section-sub">把 RecruitOps 放进求职工具和自动化 Agent 的真实坐标里，一眼看懂它的优势和代价。</p>
+        <h2 class="section-title">同类产品对比：OpenClaw vs 云端聊天 App vs n8n vs Claude Code</h2>
+        <p class="section-sub">一眼看懂小龙虾为什么在 2026 年冲上近 40 万 Star，以及它和工具/工作流软件的本质区别。</p>
       </div>
     </div>
 
@@ -706,53 +701,53 @@
       <table class="comp-table">
         <thead>
           <tr>
-            <th style="width:20%;">产品 / 方案类型</th>
-            <th style="width:24%;">覆盖的求职环节</th>
-            <th style="width:21%;">数据隐私与可控性</th>
-            <th style="width:18%;">主要局限 / 代价</th>
+            <th style="width:20%;">产品 / 类型</th>
+            <th style="width:24%;">交互入口在哪里</th>
+            <th style="width:21%;">数据与模型自主权</th>
+            <th style="width:18%;">核心强项</th>
             <th style="width:17%;">什么情况选它</th>
           </tr>
         </thead>
         <tbody>
           <tr class="highlight-row">
             <td>
-              <div class="comp-name">RecruitOps（本仓库）</div>
-              <div class="comp-tag">本地全链路秋招 Agent 工作台</div>
+              <div class="comp-name">OpenClaw（本仓库）</div>
+              <div class="comp-tag">本地常驻多通道 AI 网关</div>
             </td>
-            <td><strong>全链路闭环</strong>：发现公司 → 抓岗评分 → 简历闪填 → 官网复核 → 邮件解析 → 日程看板</td>
-            <td><strong>极高</strong>：简历/Cookie/邮箱全留本地 <code>.data/</code>；不代提交，状态只升不降 + 人工审批</td>
-            <td>仅支持 Windows 桌面便携版；强绑定 DeepSeek 官方 API；需保持软件运行定时任务</td>
-            <td>海投 27 届校招、看重隐私、希望一站管完岗位+网申+邮件的同学或 Agent 开发者</td>
+            <td><strong>20+ 聊天软件</strong> + 控制台 + macOS/iOS/Android/Windows 伴生设备</td>
+            <td><strong>100% 本地状态与凭据</strong>，模型与原生 Harness（Codex/Claude）皆可热换</td>
+            <td>身份配对、跨设备节点操控、双时钟巡检与可移动沙盒边界</td>
+            <td>想把 AI 融进自己每天用的聊天软件和手机/电脑里，且完全掌控隐私</td>
           </tr>
           <tr>
             <td>
-              <div class="comp-name">Simplify / 职徒 / 超级简历插件</div>
-              <div class="comp-tag">纯浏览器网申填表插件</div>
+              <div class="comp-name">ChatGPT / Claude 官方 App</div>
+              <div class="comp-tag">厂商托管云端助手</div>
             </td>
-            <td>聚焦<strong>网申自动填表</strong>（部分带基础岗位收藏与简单投递记录）</td>
-            <td>中等：简历与字段多托管在云端服务器，通常需注册登录厂商账号</td>
-            <td>不管 60+ 官网定时抓岗、不按个人简历批量打分、不读邮箱自动推进日程</td>
-            <td>已有固定找岗渠道，只想要最轻量的浏览器自动填表</td>
+            <td>仅限单一厂商自己的网页/App 聊天框</td>
+            <td>历史、记忆与插件深度锁定在单一云厂商账号</td>
+            <td>零部署开箱即用，手机端体验丝滑</td>
+            <td>只需要日常云端问答，不涉及本地文件、终端与跨软件自动化</td>
           </tr>
           <tr>
             <td>
-              <div class="comp-name">牛客 / OfferShow + 飞书表格</div>
-              <div class="comp-tag">信息聚合站 + 手工看板</div>
+              <div class="comp-name">n8n / Zapier / Make</div>
+              <div class="comp-tag">可视化确定性工作流平台</div>
             </td>
-            <td>聚焦<strong>校招信息入口 + 人工记录进度</strong></td>
-            <td>较高（自己填表），但无本地自动同步与统一证据沉淀</td>
-            <td>全靠手动筛岗位、手动填网申、手动翻邮箱改表格，投递超 50 家后维护成本爆炸</td>
-            <td>只精投少量目标大厂，不值得配 API Key 和邮箱授权码</td>
+            <td>网页 DAG 画布与 Webhook 触发器</td>
+            <td>可自托管，但节点多为静态 API 凭据</td>
+            <td>重复性、确定性强的 SaaS 业务流程编排最稳</td>
+            <td>要搭固定的商业系统对接流水线，而不是对话式个人全能助理</td>
           </tr>
           <tr>
             <td>
-              <div class="comp-name">通用 Computer Use / Browser Agent</div>
-              <div class="comp-tag">通用视觉操作浏览器代理</div>
+              <div class="comp-name">Claude Code / Codex CLI</div>
+              <div class="comp-tag">单仓库终端编程 Agent</div>
             </td>
-            <td>理论上能点任何网页，靠大模型看截图一步步摸索操作</td>
-            <td>较低可控性：容易误点提交、在复杂反爬/登录页死循环，且无本地结构化账本</td>
-            <td>Token 费用极高、速度慢、长任务稳定性远不如 60+ 专用适配器 + 结构化数据库</td>
-            <td>做一次性、跨未知网站的探索任务，而不是高频重复的秋招流水线</td>
+            <td>本地终端 / IDE 插件</td>
+            <td>绑定对应厂商模型与会话环境</td>
+            <td>单代码仓深度软件工程体验最强（OpenClaw 甚至可直接嵌入它们）</td>
+            <td>专注在终端里写代码、改 Bug、提 PR</td>
           </tr>
         </tbody>
       </table>
@@ -763,8 +758,8 @@
     <div class="section-head">
       <div>
         <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
-        <h2 class="section-title">如果你想偷师它的工程架构，30 分钟只看这 5 个入口</h2>
-        <p class="section-sub">绕开 98% 的适配器与测试文件，顺着这 5 个点看一遍，就能吃透一套生产级本地业务 Agent 的骨架。</p>
+        <h2 class="section-title">30 分钟速成读码路线：从 7 万文件里精准抽出这 5 处</h2>
+        <p class="section-sub">顺着这 5 步看一遍，就能把 OpenClaw 的核心网关、准入配对、Harness 与安全模型摸透。</p>
       </div>
     </div>
 
@@ -773,69 +768,68 @@
         <div class="read-step">
           <span class="read-idx">1</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">docs/ARCHITECTURE.md</code> + <code class="mono">.agents/skills/*/SKILL.md</code>（全局架构与业务边界）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">先花 6 分钟建立全局边界感：看它如何用 5 份简短 Skill 文件定死业务规矩（如“仅邮件更新不得瞎搜链接”“绝不伪造分数”）。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">docs/concepts/architecture.md</code> + <code class="mono">docs/start/why-openclaw.md</code>（全景架构与信任模型）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">5 分钟建立单 Gateway 控制面、配对防线与“代码即策略”的全局心智模型。</div>
           </div>
-          <span class="read-time">约 6 分钟</span>
+          <span class="read-time">约 5 分钟</span>
         </div>
         <div class="read-step">
           <span class="read-idx">2</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/mcp/server.py</code> + <code class="mono">packages/codex_runtime/supervisor.py</code>（Codex 嵌入式内核与 MCP）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">学它如何把 Codex CLI 当无头子进程（stdio JSONL）嵌入本地应用，并划分 43/51 个读/写 MCP 工具边界。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">src/gateway/server.ts</code> + <code class="mono">src/gateway/server-kernel.ts</code> + <code class="mono">packages/gateway-protocol/src/schema.ts</code>（Gateway 启动与协议真源）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看 SQLite 版本准入、双时钟调度、WS 协议帧与插件元数据如何一次拉起。</div>
           </div>
           <span class="read-time">约 7 分钟</span>
         </div>
         <div class="read-step">
           <span class="read-idx">3</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/pipeline/daily.py</code> + <code class="mono">packages/matching/title_policy.py</code>（标题先行漏斗与断点续跑）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">看懂“标题先行过滤 + 子进程隔离抓取 + 6 小时分段检查点续跑 + JSON Schema 评分防截断”怎么串联。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">src/channels/message/ingress-drain.ts</code> + <code class="mono">src/pairing/pairing-store.ts</code> + <code class="mono">src/gateway/operator-admission.ts</code>（消息入队、DM 配对与 TurnGrant）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">追踪外部聊天消息如何经过配对拦截变成受权限边界保护的一次运行。</div>
           </div>
-          <span class="read-time">约 6 分钟</span>
+          <span class="read-time">约 7 分钟</span>
         </div>
         <div class="read-step">
           <span class="read-idx">4</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/approval/executor.py</code> + <code class="mono">packages/recruitment_mail/binding.py</code>（提案审批分离与只升不降状态机）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">最值得业务 Agent 抄作业的一段：提案与审批分离、只升不降状态机与邮件摘要防篡改校验。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">src/agents/agent-command.ts</code> + <code class="mono">src/agents/harness/selection.ts</code> + <code class="mono">src/skills/loading/workspace-skill-roots.ts</code>（串行循环、原生 Harness 与技能）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看会话锁如何防并发写乱，以及怎么无缝切到 Codex 等原厂 Harness 插件。</div>
           </div>
           <span class="read-time">约 6 分钟</span>
         </div>
         <div class="read-step">
           <span class="read-idx">5</span>
           <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">apps/desktop/src/filler-service.ts</code> + <code class="mono">apps/desktop/src/review-vision.ts</code>（隔离帧闪填与隐私遮罩视觉复核）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">看 Electron 内置浏览器如何在隔离世界里做表单闪填读回校验，以及视觉复核前的可逆隐私遮罩。</div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">src/gateway/node-command-policy.ts</code> + <code class="mono">src/agents/sandbox/config.ts</code> + <code class="mono">src/security/audit.ts</code>（设备节点、沙盒与安全审计）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">学设备 RPC 白名单、Docker 隔离迁移和 <code>security audit</code> 漂移检测。</div>
           </div>
           <span class="read-time">约 5 分钟</span>
         </div>
       </div>
 
       <div class="quickrun-box">
-        <div style="font-size:14px;font-weight:800;">⚡ 两种上手方式</div>
-        <div style="font-size:12.5px;color:var(--fg-muted);"><strong>① 普通求职者（Windows 10/11）</strong>：无需装环境，去 Releases 下载 <code>RecruitOps-v0.1.7.zip</code>（~704 MB），完整解压到 <code>D:\RecruitOps</code>，双击 <code>RecruitOps-Desktop-Preview.exe</code> 即可。</div>
-        <div style="font-size:12.5px;color:var(--fg-muted);"><strong>② 开发者本地起服务端（macOS/Linux/Win）</strong>：</div>
-<pre class="cmd">git clone https://github.com/849879772/recruitops-agent.git
-cd recruitops-agent
-cp .env.example .env
-cp config/companies.example.yaml config/companies.yaml
-cp config/candidate_profile.example.yaml config/candidate_profile.yaml
-docker compose up -d --build
-# 打开 http://127.0.0.1:8010</pre>
-        <div style="font-size:12px;color:var(--fg-subtle);">提示：如果你只是为了学习它的架构设计，看完本页 + 上述 5 个文件已经足够，无需重装整套运行环境。</div>
+        <div style="font-size:14px;font-weight:800;">⚡ 一行命令零门槛试用</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">零安装试跑，或一键装好后台守护服务与向导（需 Node <code>24.16+</code> / <code>26.1+</code>）：</div>
+<pre class="cmd">npx openclaw@latest
+
+# 推荐正式安装（自动拉起向导并注册守护进程）：
+curl -fsSL https://openclaw.ai/install.sh | bash
+openclaw gateway status
+openclaw dashboard
+openclaw security audit</pre>
+        <div style="font-size:12px;color:var(--fg-subtle);">源码编译需使用 <code>pnpm install &amp;&amp; pnpm build &amp;&amp; pnpm ui:build</code>（根目录不支持直接 <code>npm install</code>）。</div>
       </div>
     </div>
   </section>
 
   <div class="footer-note">
-    repo-speed-guide v1.0 (产品 / 工具型模板) · 全部数据与源码路径核对自 <code>849879772/recruitops-agent</code> · v0.1.7 (commit <code>1584307eef66</code>) · 100% 离线单文件 HTML
+    repo-speed-guide v1.0 (产品 / 工具型模板) · 全部数据与源码路径核对自 <code>openclaw/openclaw</code> · v2026.12.14 (commit <code>47181f4eb617</code>) · 100% 离线单文件 HTML
   </div>
 </main>
 
 <script>
 (function () {
-  const DATA = {"flows":{"crawl":{"id":"crawl","tab_label":"场景 1：自然语言触发「抓岗 → 筛标题 → 补 JD → 评分」流水线","title":"recruitops :: daily_crawl_and_score","pill":"大脑只发令，脏活累活全走确定性 Python 子进程 + 检查点","nodes":[{"id":"ui","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 桌面工作台 & BFF","sub":"Electron 界面 / FastAPI 协议桥","role":"用户在本地 Web 工作台发送自然语言指令或配置每日定时任务；FastAPI 只负责把对话事件、进度计数和 SSE 流桥接给桌面，不自己另写一套大模型循环。","files":["apps/web/app.js","apps/api/codex_bff.py","apps/api/daily_progress.py"]},{"id":"codex","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. Codex 助理大脑","sub":"stdio JSONL · 5 份业务 Skill","role":"固定版本 @openai/codex 作为唯一对话与工具调度器（接 DeepSeek Responses API），读入 .agents/skills/ 业务规矩，把用户一句话翻译成 1 次高阶 MCP 调用。","files":["packages/codex_runtime/supervisor.py",".agents/skills/crawler-operations/SKILL.md"]},{"id":"mcp","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 类型化 MCP 网关","sub":"43/51 工具 · 返回 run_id","role":"全系统唯一的工具注册中心（MCP v29），用 Pydantic 严查参数。调用 daily_recruitment_sync 后立刻返回任务编号，禁止模型逐公司循环调工具，且彻底封禁 Shell 与任意文件写。","files":["packages/mcp/server.py","packages/mcp/task_tools.py"]},{"id":"crawler","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 标题先行抓取子进程","sub":"OfferBiu + 64 官网适配器","role":"先同步 OfferBiu 可抓入口并剔除公众号/问卷/登录页；在可杀子进程里跑 64 个官网适配器，先扫标题并用简历关键词过滤（排除实习/社招），只对命中岗位抓完整 JD。","files":["packages/pipeline/daily.py","packages/recruitment_core/crawlers/","packages/matching/title_policy.py"]},{"id":"score","x":312,"y":210,"w":196,"h":80,"accent":"acc4","title":"5. DeepSeek 严格评分","sub":"JSON Schema · 拒截断/重试","role":"只对确认 2027 届且 JD 完整的岗位调 DeepSeek /responses 接口，开启服务端 json_schema 约束输出分项得分、优势与不足；拒收截断/缺项输出，且按版本指纹复用未变结果。","files":["packages/matching/service.py","packages/matching/client.py","packages/matching/jd_quality.py"]},{"id":"db","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 本地 PostgreSQL 16 + 分批检查点（.data/）","sub":"分批提交不丢进度 · 6 小时自动续段 · 局部失败不误下架旧岗位 · 看板实时展示","role":"所有公司来源、岗位、JD 抓取凭证、评分结果与任务断点均落盘到本地 PostgreSQL 16；进程意外中断或关机重启后，可凭冻结范围与检查点无缝续跑。","files":["packages/pipeline/company_checkpoint.py","packages/repositories/","migrations/"]}],"edges":[{"id":"c1","from":"ui","to":"codex","label":"自然语言指令","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"c2","from":"codex","to":"mcp","label":"调1次高阶工具","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"c3","from":"mcp","to":"crawler","label":"拉起流水线","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"c4","from":"crawler","to":"score","label":"命中完整JD","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"c5","from":"score","to":"db","label":"分批落盘+断点","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"c6","from":"crawler","to":"db","label":"保存抓取状态","dashed":true,"path":"M 762 290 L 762 328 L 602 328 L 602 364","lx":682,"ly":328},{"id":"c7","from":"db","to":"ui","label":"进度/高分看板","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"ui","edge":"c1","tag":"STEP 1","file":"apps/api/codex_bff.py","title":"用户在工作台发一句“全量抓取并评分”","desc":"FastAPI BFF 将本轮消息连同 thread_id 发给本地 Codex App Server，前端开始订阅实时进度卡片。"},{"node":"codex","edge":"c2","tag":"STEP 2","file":"codex_runtime/supervisor.py","title":"Codex 读懂意图，只调 1 个高阶工具","desc":"按 crawler-operations 技能约束，大模型直接调用 daily_recruitment_sync(mode='full')，绝不自己循环几百次逐家公司爬。"},{"node":"mcp","edge":"c3","tag":"STEP 3","file":"packages/mcp/server.py","title":"MCP 网关立即回传 run_id，后台异步接管","desc":"校验参数并创建持久化任务会话，后台立即启动确定性 Python 流水线；对话不会卡死超时。"},{"node":"crawler","edge":"c4","tag":"STEP 4","file":"packages/pipeline/daily.py","title":"OfferBiu 同步 + 标题初筛 + 按需补全 JD","desc":"排除问卷/公众号等无效入口，在子进程里先扫标题过滤掉社招和实习，只给命中的 27 届岗位抓官方详情并留存文本哈希凭证。"},{"node":"score","edge":"c5","tag":"STEP 5","file":"packages/matching/service.py","title":"DeepSeek JSON Schema 严格打分与优劣势分析","desc":"对照候选人简历事实给出四项维度分和证据；若遇截断或字段缺失自动有限重试，绝不编造分数覆盖旧结果。"},{"node":"db","edge":"c7","tag":"STEP 6","file":"company_checkpoint.py","title":"分批写入 PostgreSQL，看板实时高亮高分岗","desc":"每批结果与断点落盘到本地 .data/，部分公司失败独立保留供重试，不误删旧岗位；工作台自动按匹配分置顶展示。"}]},"track":{"id":"track","tab_label":"场景 2：内置浏览器闪填 + 官网进度复核 + 邮箱同步审批流","title":"recruitops :: browser_mail_approval_loop","pill":"人机分工：闪填不代交 · 截图先遮罩 · 模糊关联必须人点确认","nodes":[{"id":"browser","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 内置招聘浏览器","sub":"Electron · 站点隔离保登录","role":"在软件内直接打开各公司官网，为不同站点加密保存独立 Cookie（最长 7 天）；登录、滑块与验证码始终由用户本人完成。","files":["apps/desktop/src/browser-service.ts","apps/desktop/src/recruitment-session-store.ts"]},{"id":"filler","x":312,"y":38,"w":196,"h":80,"accent":"acc2","title":"2. 隔离帧简历闪填","sub":"自动填表 + 读回校验 · 不代交","role":"扫描当前页面与允许的子帧，自动填写文本、单多选、下拉、重复经历与附件并做读回验证；填完由你复核并手动点最终提交，再登记投递记录。","files":["apps/desktop/src/filler-service.ts","packages/desktop_filler/"]},{"id":"vision","x":600,"y":38,"w":196,"h":80,"accent":"acc4","title":"3. 官网进度复核","sub":"DOM 文本 + 隐私遮罩截图","role":"只复核未挂且有官方链接的投递；先查页面文本与卡片，必要时在隔离世界里遮挡输入框和联系信息后截图给视觉模型核验，遇登录失效直接停手提示。","files":["apps/desktop/src/review-vision.ts","apps/desktop/src/review-readiness.ts"]},{"id":"mail","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 只读 IMAP 邮箱引擎","sub":"同步邮件 + 识别笔面试/拒信","role":"通过只读 IMAP + 授权码同步招聘邮件，冻结内容摘要并调 DeepSeek 识别测评、笔试、面试、Offer 与拒信；已处理邮件记录幂等状态不重复触发。","files":["packages/recruitment_mail/sync.py","packages/recruitment_mail/model_analysis.py"]},{"id":"gate","x":312,"y":210,"w":196,"h":80,"accent":"acc5","title":"5. 状态机 & 审批门禁","sub":"只升不降 · 模糊关联人确认","role":"硬规则保障已确认的高阶段（笔试/面试）不被低优先级文案降级；多岗位测评或模糊归属邮件仅生成提案，必须用户在 UI 点确认，模型无权自批。","files":["packages/approval/executor.py","packages/recruitment_mail/binding.py"]},{"id":"board","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 投递看板 + 日程/待办中心 + 完整审计证据链","sub":"明确时间进日程 · 截止日建提醒 · 未定时间进待办 · 每次变更留来源与证据历史","role":"所有阶段变更、官网截图摘要、邮件对应关系与日程待办统一入库，支持按分页流畅查看投递进度与冲突提醒，避免漏掉任何一场笔面试。","files":["apps/api/schedule_items.py","packages/recruitment_mail/scheduling.py","packages/approval/persistence.py"]}],"edges":[{"id":"r1","from":"browser","to":"filler","label":"登录后扫描","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"r2","from":"filler","to":"vision","label":"登记进度页","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"r3","from":"vision","to":"gate","label":"官网证据","path":"M 698 118 L 698 164 L 410 164 L 410 210","lx":554,"ly":164},{"id":"r4","from":"mail","to":"gate","label":"邮件解析事件","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"r5","from":"gate","to":"board","label":"审批通过入库","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"r6","from":"board","to":"browser","label":"一键重开官网","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"browser","edge":"r1","tag":"STEP 1","file":"browser-service.ts","title":"内置浏览器打开官网，人工登录并隔离保活","desc":"每个公司官网拥有独立加密会话存储，登录与验证码由你手动完成，后续复核无需频繁重新扫码。"},{"node":"filler","edge":"r2","tag":"STEP 2","file":"filler-service.ts","title":"点「简历闪填」自动填表，自查后手动提交","desc":"隔离世界引擎逐项填充并读回验证，绝不瞎填不支持的自定义控件，也绝不代替你点击最终提交按钮。"},{"node":"vision","edge":"r3","tag":"STEP 3","file":"review-vision.ts","title":"批量复核官网进度，必要时遮罩隐私后截图识别","desc":"跳过“仅邮件更新”和已挂岗位；若页面文本不明确，先遮挡输入框与联系信息再交给视觉模型核验，绝不把别的岗位状态套错。"},{"node":"mail","edge":"r4","tag":"STEP 4","file":"recruitment_mail/sync.py","title":"只读 IMAP 同步邮箱，提取笔试/面试/拒信事件","desc":"逐封冻结邮件摘要防重跑，识别时间与岗位意图；读取邮件本身绝不产生静默改状态副作用。"},{"node":"gate","edge":"r5","tag":"STEP 5","file":"packages/approval/executor.py","title":"只升不降状态机把关 + 模糊邮件人工确认","desc":"官网若仅写“筛选中”不会覆盖已确认的面试阶段；遇到未指明岗位的公司级测评邮件，列出候选投递由你在 UI 勾选关联。"},{"node":"board","edge":"r6","tag":"STEP 6","file":"apps/api/schedule_items.py","title":"更新投递看板，并按时间明确度分流日程与待办","desc":"有确切时间的自动进日程、只有截止日的记提醒、时间待定的进待办，所有状态变更都保留完整证据历史。"}]}},"initialFlow":"crawl","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"仅支持 DeepSeek 官方 Responses API","badge":"强绑定","badgeClass":"pill-amber","desc":"地址锁定 https://api.deepseek.com，模型限 deepseek-flash / deepseek-v4-pro，依赖官方 Responses 的 json_schema 约束；不再支持第三方 OpenAI 兼容代理。"},{"title":"桌面版仅限 Windows 10 / 11（64 位）","badge":"平台限制","badgeClass":"pill-blue","desc":"便携包约 704.5 MiB（建议 8 GB 内存 + 3 GB 磁盘），内置 Python、Node.js、PostgreSQL 16、Chromium 与 Codex CLI；macOS/Linux 仅支持开发者源码/Docker 跑 Web 服务端。"},{"title":"邮箱需开启 IMAP + 授权码（只读）","badge":"外部服务","badgeClass":"pill-purple","desc":"网易 163 内置预设，其他支持应用专用密码的 IMAP 邮箱可自定义；仅支持 OAuth2 且关闭应用密码的 Gmail / Outlook 当前暂不支持。"},{"title":"OfferBiu 为当前唯一活跃公司发现源","badge":"数据入口","badgeClass":"pill-green","desc":"日常自动发现仅走 OfferBiu 2027 校招快照，旧 OC/腾讯文档来源已退役；已入库的历史岗位 provenance 完整保留。"}],"safety":[{"title":"全部个人数据留在本地 .data/，不上云","badge":"隐私优先","badgeClass":"pill-green","desc":"API Key、邮箱授权码、简历、PostgreSQL 数据库与招聘站登录 Cookie 全部存在本机目录，默认被 .gitignore 严密排除。"},{"title":"登录、验证码、滑块与最终提交永远由人完成","badge":"Fail-Closed","badgeClass":"pill-blue","desc":"系统绝不尝试破解验证码或绕过网站访问限制，内置浏览器简历闪填完成后也绝不代替用户点击最终提交。"},{"title":"模型无权“自我批准”业务写入","badge":"权限隔离","badgeClass":"pill-purple","desc":"Codex 助理默认禁用 Shell、任意文件写和未知 MCP 服务器；模糊邮件关联等高风险写入必须通过独立 UI 由用户批准并复核摘要。"},{"title":"官网视觉复核前自动打可逆隐私遮罩","badge":"截图脱敏","badgeClass":"pill-amber","desc":"向视觉模型发送页面截图前，隔离世界脚本会先遮挡输入框与可识别联系信息，截完立刻恢复页面原貌，并定期清理超 12 小时的诊断截图。"}],"limits":[{"title":"关闭软件或关机后，定时任务不会后台运行","badge":"本地架构代价","badgeClass":"pill-amber","desc":"所有调度跑在本机桌面进程内，错过计划时间点不会假装执行成功；但重启后长任务可从检查点继续。"},{"title":"不承诺 100% 官网兼容或 AI 零误判","badge":"真实世界边界","badgeClass":"pill-red","desc":"招聘官网随时改版、风控或登录过期都可能导致局部抓取/复核失败；系统策略是诚实报告 partial 与失败原因，宁可保留原状态也不瞎猜。"},{"title":"升级覆盖必须保留原绝对路径并完整备份 .data/","badge":"运维避坑","badgeClass":"pill-blue","desc":"不要只替换 EXE、不要从压缩包里直接点开、也不要在运行时复制数据库；跨路径复制 .data/ 会破坏便携版隔离与恢复路径。"},{"title":"当前聚焦 27 届校招正式岗（不含社招/实习）","badge":"产品聚焦","badgeClass":"pill-neutral","desc":"默认过滤社招和实习岗位，且要求上传带文字层的 PDF/TXT/MD 简历（扫描版图片 PDF 暂不支持内置 OCR）。"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const DATA = {"flows":{"message":{"id":"message","tab_label":"场景 1：多通道消息接入 → 配对准入 → Gateway → Agent/技能 → 回复落盘","title":"openclaw :: multi_channel_gateway_loop","pill":"所有聊天软件与设备都汇入单一本地 Gateway，先验身份再进模型","nodes":[{"id":"channel","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 20+ 通道与持久入队","sub":"Telegram · WhatsApp · Slack","role":"各聊天平台以独立插件接入（extensions/*），通过 ingress-drain 持久接管消息、续租与重试，确保进程重启不丢消息。","files":["extensions/telegram/openclaw.plugin.json","extensions/whatsapp/openclaw.plugin.json","src/channels/message/ingress-drain.ts"]},{"id":"pairing","x":312,"y":38,"w":196,"h":80,"accent":"acc5","title":"2. DM 配对与准入闸门","sub":"8 位配对码 · 不可变 TurnGrant","role":"陌生人发私信直接返回 8 位过期配对码、绝不进模型推理；已授权用户铸造不可变 TurnGrant 绑定身份、权限范围与角色上限。","files":["src/pairing/pairing-store.ts","src/gateway/operator-admission.ts"]},{"id":"gateway","x":600,"y":38,"w":196,"h":80,"accent":"acc4","title":"3. 单机 Gateway 控制面","sub":"127.0.0.1:18789 · TypeBox WS","role":"托管强类型 WS/HTTP 协议（TypeBox 校验）、幂等去重、会话路由与实时事件广播（agent/chat/presence/cron）。","files":["src/gateway/server.ts","src/gateway/server-kernel.ts","packages/gateway-protocol/src/schema.ts"]},{"id":"runner","x":600,"y":210,"w":196,"h":80,"accent":"acc2","title":"4. 串行循环与插件 Harness","sub":"内置循环或原生 Codex / ACP","role":"按会话加独占锁与 activeWriterRunId 护栏；可跑内置循环，也可直接委派给 Codex/Copilot/Claude-CLI 原生 Harness 插件。","files":["src/agents/agent-command.ts","src/agents/embedded-agent-runner/run-entry.ts","src/agents/harness/selection.ts"]},{"id":"tools","x":312,"y":210,"w":196,"h":80,"accent":"acc3","title":"5. 工具、7 层 Skill 与插件","sub":"openclaw-tools · 懒加载清单","role":"组装浏览器、定时、节点、记忆、MCP 等受控工具，按 7 层优先级加载工作区与社区 SKILL.md，启动期绝不加载重型插件源码。","files":["src/agents/openclaw-tools.ts","src/skills/loading/workspace-skill-roots.ts","src/plugins/loader.ts"]},{"id":"reply","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 终态回复整形、原通道回发与版本化 SQLite 落盘","sub":"支持 NO_REPLY 静默 · 去重避免双发 · 镜像到 Solid 2 控制台 · ~/.openclaw/state/openclaw.sqlite","role":"整形最终回复并回发原聊天通道，同步推送至本地 Control UI，并提交到带严格 Schema 版本门禁的本地 SQLite/Postgres。","files":["src/gateway/server-methods/send.ts","src/state/openclaw-state-db.ts","ui/package.json"]}],"edges":[{"id":"o1","from":"channel","to":"pairing","label":"持久入队","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"o2","from":"pairing","to":"gateway","label":"TurnGrant","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"o3","from":"gateway","to":"runner","label":"会话串行锁","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"o4","from":"runner","to":"tools","label":"按需调工具","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"o5","from":"tools","to":"reply","label":"整形回发","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"o6","from":"reply","to":"channel","label":"回传聊天框","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"channel","edge":"o1","tag":"STEP 1","file":"channels/message/ingress-drain.ts","title":"20+ 聊天通道接收入站消息并持久入队","desc":"Telegram/WhatsApp/Slack 插件先将事件落入带租约的入站队列，避免崩溃丢消息。"},{"node":"pairing","edge":"o2","tag":"STEP 2","file":"pairing/pairing-store.ts","title":"身份先行：未知发件人先过 8 位配对码","desc":"未配对消息直接拦截在模型推理之外；放行后铸造绑定渠道与权限上限的 TurnGrant。"},{"node":"gateway","edge":"o3","tag":"STEP 3","file":"gateway/server-kernel.ts","title":"单机 Gateway 统一校验 WS 协议并路由","desc":"TypeBox 协议帧校验 + 幂等去重，将所有消息与多端设备收归唯一控制面。"},{"node":"runner","edge":"o4","tag":"STEP 4","file":"agents/harness/selection.ts","title":"串行化会话，选择内置或原生厂商 Harness","desc":"可无缝调用原生 Codex App Server 保留线程续接与中途转向，同时由 Gateway 掌控权限与通道。"},{"node":"tools","edge":"o5","tag":"STEP 5","file":"agents/openclaw-tools.ts","title":"挂载 7 层 SKILL.md 与受控工具执行","desc":"静态 manifest 懒加载插件避免“每轮核心税”，按策略分发给本机、沙盒或配对设备。"},{"node":"reply","edge":"o6","tag":"STEP 6","file":"state/openclaw-state-db.ts","title":"回传原聊天窗口并提交版本化本地 SQLite","desc":"支持 NO_REPLY 静默巡检并防止工具与回复重复发送，全部记录落在本机数据库。"}]},"security":{"id":"security","tab_label":"场景 2：伴生设备节点、双时钟自动化、可移动沙盒与安全审计","title":"openclaw :: nodes_sandbox_and_security","pill":"可信 Gateway 留宿主机，不可信执行可随时移入 Docker/OpenShell 沙盒","nodes":[{"id":"sched","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 统一双时钟调度器","sub":"Wall + Monotonic · Automations","role":"单一宿主定时器同时用挂钟（休眠补跑）和单调钟（防时钟回拨）驱动全部 Cron 巡检与原 Heartbeat 迁移任务。","files":["src/infra/gateway-scheduler.ts","src/cron/service.ts"]},{"id":"nodes","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 伴生 App 与无头节点","sub":"macOS · iOS · Android · Node","role":"Swift 6 / Kotlin 伴生 App 与无头节点以 role:node 连入 Gateway，上报相机、录屏、定位、Canvas 与桌面控制能力。","files":["src/node-host/runner.ts","apps/macos/Package.swift","apps/shared/OpenClawKit/Package.swift"]},{"id":"nodepol","x":600,"y":38,"w":196,"h":80,"accent":"acc5","title":"3. 设备配对与命令白名单","sub":"connect.challenge v3 签名","role":"强制设备对随机挑战签名并锁定平台类型；按平台白名单卡死 camera.snap、screen.record、system.run 等敏感调用。","files":["src/gateway/server-methods/nodes.invoke.ts","src/gateway/node-command-policy.ts"]},{"id":"sandbox","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 可移动隔离沙盒","sub":"Docker · readOnlyRoot · 无网","role":"把不可信工具执行迁出宿主机，移入只读根/断网/去权容器或 SSH/OpenShell/Crabbox 云节点，密钥仍锁在宿主 Gateway。","files":["src/agents/sandbox/config.ts","src/agents/sandbox/docker.ts"]},{"id":"secret","x":312,"y":210,"w":196,"h":80,"accent":"acc2","title":"5. 密钥哨兵与单写 SQLite","sub":"SecretRef 出口解封 · 无旧降级","role":"受保护密钥以哨兵句柄形式流转，仅在请求离开本机直达上游时解封，模型上下文永不接触明文；Doctor 统一管库迁移。","files":["src/agents/harness/selection.ts","src/state/openclaw-state-db.ts"]},{"id":"audit","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 持续安全态势审计（`openclaw security audit --deep`）","sub":"一键扫描端口暴露、文件权限、危险标志、高危提权与沙盒漂移，输出结构化安全报告","role":"主动检测配置与运行期安全漂移，把“防误配”做成一条人人都能跑的日常命令。","files":["src/security/audit.ts","docs/gateway/security/index.md","docs/gateway/security/trust-model.md"]}],"edges":[{"id":"s1","from":"sched","to":"nodes","label":"触发巡检","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"s2","from":"nodes","to":"nodepol","label":"签名挑战","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"s3","from":"nodepol","to":"sandbox","label":"外迁执行","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"s4","from":"sandbox","to":"secret","label":"出口解封","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"s5","from":"secret","to":"audit","label":"态势巡检","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"s6","from":"audit","to":"sched","label":"漂移告警","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"sched","edge":"s1","tag":"STEP 1","file":"infra/gateway-scheduler.ts","title":"统一双时钟调度器触发定时自动化巡检","desc":"既能在电脑休眠唤醒后准确补跑，又能防系统时间回拨导致重复或卡死。"},{"node":"nodes","edge":"s2","tag":"STEP 2","file":"node-host/runner.ts","title":"macOS/iOS/Android 伴生节点接入共享网关","desc":"TypeBox 协议自动生成 TS 与 Swift 双端模型，让手机、手表与桌面共用一套 RPC。"},{"node":"nodepol","edge":"s3","tag":"STEP 3","file":"gateway/node-command-policy.ts","title":"校验设备签名与平台命令白名单","desc":"非本机连入必须显式配对批准，敏感设备命令逐条受平台白名单约束。"},{"node":"sandbox","edge":"s4","tag":"STEP 4","file":"agents/sandbox/docker.ts","title":"将不可信工具迁入无网只读容器执行","desc":"执行在容器或远程节点跑，但频道令牌和常驻凭据永远留在宿主 Gateway。"},{"node":"secret","edge":"s5","tag":"STEP 5","file":"agents/harness/selection.ts","title":"SecretRef 哨兵隔离，出口瞬间才解封密钥","desc":"模型提示词与工具输出里看不到真实 Token；甚至支持由 Gateway 代理推 Git 分支而无需把 Token 塞进容器。"},{"node":"audit","edge":"s6","tag":"STEP 6","file":"security/audit.ts","title":"运行 `security audit` 排查暴露面与配置漂移","desc":"自动揪出不安全端口绑定、过宽文件权限、未开沙盒或高危开放入站策略。"}]}},"initialFlow":"message","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"严格要求 Node 24.16+ 或 26.1+（不支持 Node 22/23/25）","badge":"运行时","badgeClass":"pill-blue","desc":"强依赖安全版内置 node:sqlite；团队共享模式可选切换外置 PostgreSQL。"},{"title":"至少一个上游模型或本地推理引擎","badge":"模型层","badgeClass":"pill-purple","desc":"支持 Anthropic、OpenAI/Codex、Google、Copilot 或本地 Ollama/llama.cpp/vLLM；原生 Harness 插件需对应 CLI/SDK。"},{"title":"沙盒与原生端按需依赖","badge":"可选组件","badgeClass":"pill-green","desc":"仅开沙盒时需 Docker/Podman/OpenShell；远程安全访问可选 Tailscale/SSH；自己编 Apple/Android 伴生端需 Xcode 6 / Gradle。"}],"safety":[{"title":"本地优先、非营利 501(c)(3) MIT 治理","badge":"零锁定","badgeClass":"pill-green","desc":"状态、记忆与凭据全留本地硬件，无商业云锁定；默认每日版本检查不含追踪 ID，设 OPENCLAW_NO_AUTO_UPDATE=1 可完全关闭。"},{"title":"身份 → 范围 → 模型的纵深防护","badge":"默认收紧","badgeClass":"pill-blue","desc":"本机回环默认绑定、陌生 DM 默认配对拦截、设备挑战签名、SecretRef 出口解封与浏览器 SSRF 保护。"},{"title":"一条命令查出全盘安全隐患","badge":"可审计","badgeClass":"pill-purple","desc":"openclaw security audit --deep 主动检测文件权限、公网暴露、开放入站与沙盒配置漂移。"}],"limits":[{"title":"沙盒与执行审批默认关闭（面向受信任个人主机）","badge":"默认姿态","badgeClass":"pill-amber","desc":"开箱为了个人丝滑默认 security=full、ask=off；若接入不可信群聊或外部输入，必须显式开启 Docker 沙盒与权限门禁。"},{"title":"单 Gateway = 单信任域（非敌对多租户隔离）","badge":"架构红线","badgeClass":"pill-red","desc":"互不信任的多人绝对不能共用同一个 Gateway，必须分独立 OS 用户或主机各自运行实例。"},{"title":"进程内代码插件无沙盒 + 不支持降级库版本","badge":"运维注意","badgeClass":"pill-neutral","desc":"代码插件跑在主进程内需慎选 plugins.allow；数据库严格无旧版本回退，大版本升级前务必先备份 SQLite。"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
   const FLOWS = DATA.flows;
   const UI = DATA.ui;
   let currentFlowKey = DATA.initialFlow;

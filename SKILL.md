@@ -29,8 +29,8 @@ This skill uses a two-stage pipeline:
 
 Reference the contract and two golden examples bundled in this skill:
 - Schema: [schema/repo-guide.schema.json](schema/repo-guide.schema.json)
-- Learning example: [examples/tadpole.guide.json](examples/tadpole.guide.json)
-- Product example: [examples/recruitops.guide.json](examples/recruitops.guide.json)
+- Learning example: [examples/hindsight.en.guide.json](examples/hindsight.en.guide.json) / [examples/laya.zh.guide.json](examples/laya.zh.guide.json)
+- Product / Tool example: [examples/paperclip.en.guide.json](examples/paperclip.en.guide.json) / [examples/deepseek-harness.en.guide.json](examples/deepseek-harness.en.guide.json)
 
 Follow these **6 non-negotiable content rules**:
 

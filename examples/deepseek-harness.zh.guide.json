@@ -1,0 +1,593 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "repo_slug": "deepseek-ai/deepseek-harness",
+    "repo_name": "DeepSeek Harness",
+    "commit": "9e7a0955611d",
+    "version": "v0.3.0-rc.4",
+    "mode": "product",
+    "lang": "zh",
+    "badge_letter": "D",
+    "brand_title": "DeepSeek Harness 解读",
+    "page_title": "DeepSeek Harness (dsh) — 3 分钟仓库速成可视化解读",
+    "hero_title": "DeepSeek Harness (dsh)：“万物皆插件”的 Agent 运行时——靠多层 YAML 补丁声明式拼出整套引擎",
+    "hero_lead": "一句话看懂：**DeepSeek Harness（`dsh`）** 是 DeepSeek AI 开源的极致插件化 Agent 运行时，建立在本地加固版 **Cordis** IoC 生命周期内核之上，**没有任何特权硬编码核心**——大模型客户端、事件溯源会话库、提示词拼装、工具注册表、OS 沙盒、审批闸门甚至 ReAct 主循环本身，全都是可热替换的插件；靠多层 `cordis.patch.yml` 即可从同一内核派生出 Web UI、Electron 桌面端、无头 CLI、TS/Python SDK 与 ACP 服务。",
+    "theme_default": "dark",
+    "pills": [
+      { "text": "插件化 Agent Harness · 开发工具引擎", "tone": "blue" },
+      { "text": "TypeScript ESM · Cordis IoC · 跨系统沙盒", "tone": "green" },
+      { "text": "297k ★ · 26,065 文件 · 50+ 能力插件组", "tone": "purple" },
+      { "text": "deepseek-ai/deepseek-harness · v0.3.0-rc.4", "tone": "neutral" }
+    ]
+  },
+  "example": {
+    "label": "举个最直观的真实场景：执行一行 `npx @deepseek-ai/dsh web` 背后发生了什么？",
+    "steps": [
+      {
+        "title": "① 安全加载环境 + 堆叠 YAML 补丁",
+        "body": "CLI 读取分层 `.env`（直接拦截 `PATH`/`LD_PRELOAD`/`NODE_OPTIONS` 等劫持变量），在空 `cordis.yml` 上依次叠入 `dsh-base` + `dsh-web-app` + 用户补丁。"
+      },
+      {
+        "title": "② 作用域内跑循环 + 单调守卫工具管线",
+        "body": "Cordis 按依赖挂载全部插件；`ReactLoopAgent` 调 `ctx.llm` 流式输出，工具批次经 `pre-execute` → 一次性审批 → 不可覆盖的 `checkGuards` → 系统级沙盒执行。"
+      },
+      {
+        "title": "③ 不可变 Zstd 日志落盘 + 实时界面",
+        "body": "所有模型可见事件在副作用前落盘为带校验的 Zstd JSONL 代际文件（`~/.dsh/sessions/`），同时向 `:3080` Web 界面推送流式卡片、Diff 与热插件管理。"
+      }
+    ]
+  },
+  "quick_facts": [
+    {
+      "k": "它真正解决什么痛点",
+      "v": "终结写死内核的笨重 Agent 框架",
+      "d": "想把本地 Shell 换成远程 SSH、或把普通工具调用换成 CodeMode（`run_code`），只需换一个插件，不改一行主循环。"
+    },
+    {
+      "k": "最适合谁来深挖",
+      "v": "Agent 运行时与平台架构师",
+      "d": "学习三角色能力接缝、不可绕过的单调安全守卫、以及事件溯源会话存储的顶级工程范本。"
+    },
+    {
+      "k": "运行门槛与交付面",
+      "v": "Node 24.22+ / 26.13+ · 多端统一",
+      "d": "一套内核输出 Web、Electron 桌面、Headless CLI、TS/Python SDK、ACP 及 7 大企业连接器。"
+    },
+    {
+      "k": "安全与版本定位",
+      "v": "默认安全收紧的开发者预览版",
+      "d": "默认开启 `workspace-write` + `ask` 系统沙盒与 `.env` 防劫持；当前 `0.3.0-rc.4` API 仍在演进。"
+    }
+  ],
+  "live_panel": {
+    "title": "活的系统运转面板：看清插件化主循环与声明式 YAML 启动链路",
+    "subtitle": "别被 26,065 个文件吓住——切换受守卫的工具执行循环与 Cordis 启动/持久化链路，点任意方框查真源码。",
+    "flows": [
+      {
+        "id": "turn",
+        "tab_label": "场景 1：作用域内 Agent 主循环与单调守卫工具管线",
+        "canvas_title": "dsh :: react_loop_and_tool_pipeline",
+        "summary_pill": "冻结请求 → pre-execute → 人工审批 → 单调守卫 → 跨 OS 沙盒",
+        "nodes": [
+          {
+            "id": "scope",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. Agent 注册与作用域",
+            "sub": "ctx.agents · 双向隔离 Scope",
+            "role": "Web/CLI/SDK/子 Agent 永不直接导入具体循环，统一经 ctx.agents.create() 铸造独立 Scope：权限约束向下继承，事件监听向上冒泡。",
+            "files": ["packages/core/agent/src/index.ts", "packages/core/scope/src/index.ts"]
+          },
+          {
+            "id": "loop",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. ReactLoopAgent 插件",
+            "sub": "turn/start · 收件箱 · pre-step",
+            "role": "写入持久 turn/start、认领排队消息、快照当前模型与工具集，并在每一步开始前触发 agent/pre-step 瀑布钩子。",
+            "files": ["packages/core/agent-loop/src/index.ts", "packages/core/agent-loop/src/agent.ts"]
+          },
+          {
+            "id": "prompt",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. 提示词与工具注册表",
+            "sub": "原生调用或 CodeMode run_code",
+            "role": "按作用域拼装分段系统提示词与工具 Schema；只需一行 ctx.tools.setRoot() 就能在原生函数调用与 PTC 编程调用之间切换。",
+            "files": ["packages/core/system-prompt/src/index.ts", "packages/core/tools/src/index.ts", "packages/core/tool-registry-ptc/src/index.ts"]
+          },
+          {
+            "id": "llm",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 日志派生请求与流式推理",
+            "sub": "llm-deepseek · llm-pi-ai",
+            "role": "历史消息 100% 从事件日志派生并深度冻结，经 llm/stream 完成重试与刷盘检查点，实时广播流块并结算一条持久回复。",
+            "files": ["packages/llm/llm/src/index.ts", "packages/llm/llm-deepseek/src/index.ts", "packages/llm/llm-pi-ai/src/index.ts"]
+          },
+          {
+            "id": "pipeline",
+            "slot": "mid-mid",
+            "accent": "acc5",
+            "title": "5. 多级守卫工具管线",
+            "sub": "冻结参数 → 审批 → 单调守卫",
+            "role": "并发安全工具最多 10 路并行执行，同时严格按序结算：pre-execute → 一次性审批 → 不可覆盖的 checkGuards() → 执行 → post-execute。",
+            "files": ["packages/core/tools/src/batch.ts", "packages/core/tools/src/pipeline.ts", "packages/interaction/user-approval/src/index.ts"]
+          },
+          {
+            "id": "sandbox",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 跨系统原生沙盒接缝（bwrap/Landlock · Seatbelt · Win ACL · SSH）",
+            "sub": "默认 workspace-write + fail-closed · 软链规范化复查 · 可无痛切换远程 SSH 执行世界",
+            "role": "Shell 与文件工具统一经 ctx.sandboxPolicy + ctx.sandbox 隔离执行，沙盒不可用时直接拒跑，执行结果写回日志驱动下一步。",
+            "files": ["packages/sandbox/sandbox-local/src/index.ts", "packages/fs/fs-sandbox/src/index.ts", "packages/shell/bash-sandbox/src/index.ts"]
+          }
+        ],
+        "edges": [
+          { "id": "d1", "from": "scope", "to": "loop", "label": "铸造作用域" },
+          { "id": "d2", "from": "loop", "to": "prompt", "label": "开启单步" },
+          { "id": "d3", "from": "prompt", "to": "llm", "label": "冻结请求" },
+          { "id": "d4", "from": "llm", "to": "pipeline", "label": "工具批次" },
+          { "id": "d5", "from": "pipeline", "to": "sandbox", "label": "守卫放行" },
+          { "id": "d6", "from": "sandbox", "to": "scope", "label": "进入下步", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "scope",
+            "edge": "d1",
+            "tag": "STEP 1",
+            "file": "core/scope/src/index.ts",
+            "title": "为本次会话铸造双向隔离的 Agent Scope",
+            "desc": "子作用域自动继承上级权限收紧规则，同时把审批与遥测事件冒泡回宿主容器。"
+          },
+          {
+            "node": "loop",
+            "edge": "d2",
+            "tag": "STEP 2",
+            "file": "core/agent-loop/src/agent.ts",
+            "title": "认领收件箱并执行 pre-step 瀑布钩子",
+            "desc": "写入 turn/start，快照当前模型选择与工具状态，允许插件在发请求前注入动态上下文。"
+          },
+          {
+            "node": "prompt",
+            "edge": "d3",
+            "tag": "STEP 3",
+            "file": "core/tools/src/index.ts",
+            "title": "按作用域拼装提示词与 Native/PTC 工具集",
+            "desc": "记录系统消息变更与不可变请求头；切换成 CodeMode（run_code）只需替换根注册表插件。"
+          },
+          {
+            "node": "llm",
+            "edge": "d4",
+            "tag": "STEP 4",
+            "file": "llm/llm/src/index.ts",
+            "title": "纯日志派生上下文并流式调大模型",
+            "desc": "确保模型看到的一切必先落盘，发模型前强制刷检查点，流结束后结算单条持久 assistant/message。"
+          },
+          {
+            "node": "pipeline",
+            "edge": "d5",
+            "tag": "STEP 5",
+            "file": "core/tools/src/pipeline.ts",
+            "title": "冻结参数 → 人工审批 → 不可覆盖单调守卫",
+            "desc": "先做 JSON 快照冻结防篡改，再走审批与单调只拒不放的 checkGuards()，彻底堵死后置钩子绕权漏洞。"
+          },
+          {
+            "node": "sandbox",
+            "edge": "d6",
+            "tag": "STEP 6",
+            "file": "sandbox/sandbox-local/src/index.ts",
+            "title": "跨 OS 沙盒隔离执行，回写结果驱动下一轮",
+            "desc": "按系统启用 Seatbelt、bwrap/Landlock 或 Windows ACL 并复核软链路径，直至无工具调用且收尾完成。"
+          }
+        ]
+      },
+      {
+        "id": "boot",
+        "tab_label": "场景 2：YAML 补丁启动、Cordis 热更新、MCP 集群与 Zstd 会话库",
+        "canvas_title": "dsh :: cordis_profile_boot_and_sessions",
+        "summary_pill": "空根 cordis.yml + 多层 YAML 补丁 → 活体插件热重排与零停机改配",
+        "nodes": [
+          {
+            "id": "cli",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. 统一 CLI 与 .env 防护",
+            "sub": "dsh 入口 · 拦截劫持环境变量",
+            "role": "唯一启动器覆盖 Web、桌面、无头、SDK 与 ACP；加载分层 .env 时直接拒绝 PATH、LD_PRELOAD、NODE_OPTIONS、DSH_* 等高危覆写。",
+            "files": ["apps/cli/src/bin.ts", "packages/boot/app-boot/src/index.ts"]
+          },
+          {
+            "id": "patch",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. 分层 YAML 补丁栈",
+            "sub": "cordis.patch.yml · !!js 表达式",
+            "role": "在空白 cordis.yml 上按序叠入内置包（dsh-base + profile）、用户补丁与命令行 --patch，用 --dump-config 一键看清最终插件树。",
+            "files": ["apps/cli/src/profile-boot.ts", "packages/bundle/base/cordis.patch.yml", "vendor/include/src/index.ts"]
+          },
+          {
+            "id": "cordis",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. Cordis 内核与热重排",
+            "sub": "Fiber 依赖树 · Volatile 热改配",
+            "role": "按 static inject 自动挂载插件；支持 HMR 热重载与 .volatile() 原地更新配置字段，不重启正在跑的 Agent 会话。",
+            "files": ["vendor/cordis/src/fiber.ts", "packages/boot/hmr/src/index.ts", "packages/boot/plugin-manager/src/index.ts"]
+          },
+          {
+            "id": "mcp",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. MCP 集群与动态扩展",
+            "sub": "mcp-manager · cordis_inspect",
+            "role": "托管 stdio 与 Streamable HTTP/OAuth MCP 服务（支持按需懒加载），并允许经人工批准动态挂载 Host/Client 运行时插件。",
+            "files": ["packages/mcp/mcp-manager/src/index.ts", "packages/mcp/mcp-client/src/index.ts", "packages/extensions/cordis-host-runner/src/index.ts"]
+          },
+          {
+            "id": "gateway",
+            "slot": "mid-mid",
+            "accent": "acc1",
+            "title": "5. 双面 Typert RPC 网关",
+            "sub": "Host ↔ 浏览器/桌面 多路 WS",
+            "role": "用 @Remote 装饰器把宿主服务暴露为强类型远端接口，同时通过两套 tsconfig 严格隔离宿主与前端的 Cordis Context 类型合并。",
+            "files": ["packages/api/gateway/src/index.ts", "packages/bundle/web-app/cordis.patch.yml"]
+          },
+          {
+            "id": "session",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 事件溯源会话层（不可变 Zstd JSONL 代际文件 + 读投影缓存）",
+            "sub": "副作用前强刷盘 · POSIX flock 写锁 · 纯函数 v0→v4 无损迁移 · 可热换 SQLite 存储",
+            "role": "严格保证“模型可见 ⟺ 日志已落盘”：旧版本文件永不就地覆盖，相邻迁移生成新代际文件；写后投影缓存让冷启动列表无需重放全量日志。",
+            "files": ["packages/session/session-persistence-jsonl/src/index.ts", "packages/session/session-checkpoint-policy/src/index.ts", "packages/session/session-projection/src/index.ts"]
+          }
+        ],
+        "edges": [
+          { "id": "b1", "from": "cli", "to": "patch", "label": "安全环境" },
+          { "id": "b2", "from": "patch", "to": "cordis", "label": "叠合补丁" },
+          { "id": "b3", "from": "cordis", "to": "mcp", "label": "挂载集群" },
+          { "id": "b4", "from": "mcp", "to": "gateway", "label": "@Remote 暴露" },
+          { "id": "b5", "from": "gateway", "to": "session", "label": "刷盘落账" },
+          { "id": "b6", "from": "session", "to": "cli", "label": "恢复 / 分叉", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "cli",
+            "edge": "b1",
+            "tag": "STEP 1",
+            "file": "apps/cli/src/bin.ts",
+            "title": "解析 Profile 并先拦下恶意仓库 `.env`",
+            "desc": "防止打开陌生代码仓时被 `.env` 注入 `PATH`、`NODE_OPTIONS` 或证书变量劫持进程。"
+          },
+          {
+            "node": "patch",
+            "edge": "b2",
+            "tag": "STEP 2",
+            "file": "apps/cli/src/profile-boot.ts",
+            "title": "按序叠合内置 Bundle 与用户 YAML 补丁",
+            "desc": "用扁平声明式 YAML 拼装整个产品形态，随时跑 `--dump-config` 就能看到完整生效配置。"
+          },
+          {
+            "node": "cordis",
+            "edge": "b3",
+            "tag": "STEP 3",
+            "file": "vendor/cordis/src/fiber.ts",
+            "title": "挂载 Fiber 依赖树并支持 `.volatile()` 原地改配",
+            "desc": "所有注册绑定可逆 `ctx.effect()` 生命周期，热装插件或改配置无需撕毁运行中的对话。"
+          },
+          {
+            "node": "mcp",
+            "edge": "b4",
+            "tag": "STEP 4",
+            "file": "mcp/mcp-manager/src/index.ts",
+            "title": "托管 MCP 工具集群与动态扩展插件",
+            "desc": "按 `mcp__<server>__<tool>` 命名空间隔离工具，支持按需懒加载减少上下文膨胀。"
+          },
+          {
+            "node": "gateway",
+            "edge": "b5",
+            "tag": "STEP 5",
+            "file": "api/gateway/src/index.ts",
+            "title": "通过 Typert RPC 向 Web/桌面提供强类型流接口",
+            "desc": "一套宿主服务同时喂给浏览器前端、Electron 44 桌面端以及外部 TS/Python SDK。"
+          },
+          {
+            "node": "session",
+            "edge": "b6",
+            "tag": "STEP 6",
+            "file": "session-persistence-jsonl/src/index.ts",
+            "title": "副作用前强刷检查点，不可变 Zstd 代际存盘",
+            "desc": "POSIX `flock` 防并发写坏，相邻版本纯迁移保留历史文件，配合投影缓存实现秒级列表加载与分叉。"
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": {
+    "title": "最值得抄作业的 3 个设计亮点",
+    "subtitle": "默认只留 1~2 句人话精华；点击卡片展开看底层代码接缝与可迁移模式。",
+    "items": [
+      {
+        "title": "真·“万物皆插件”：三角色能力接缝 + 双向作用域 + Volatile 原地热改配",
+        "oneliner": "不是在写死的循环外挂几个浅钩子，而是把每个能力拆成“接口定义 → 实现提供方 → 消费方”三段插件——连把本地执行切到远程 SSH、或把普通工具调用切到 CodeMode（`run_code`）都不动一行主循环代码。",
+        "why_title": "🎯 为什么这套抽象不会失控？",
+        "why_body": "`dsh-scope` 让权限收紧规则**向下继承**给子 Agent，同时让审批与遥测事件**向上冒泡**。把 `tool-registry-native` 换成 `tool-registry-ptc` 只需一次 `ctx.tools.setRoot()`，但脚本里触发的子工具调用依然走同一条安全管线；本地补丁 P8（`Volatile<T>`）还能在不重启会话的前提下原地生效配置更新。",
+        "copy_title": "💡 怎么抄到你的 Agent 平台里？",
+        "copy_body": "把文件系统、子进程、沙盒、LLM 客户端和会话存储统统拆成可替换的“服务契约 + 提供者插件”，并将每次注册挂到可自动回滚的 `effect()` 作用域上，卸载即彻底清理零残留。",
+        "source_files": ["packages/core/scope/src/index.ts", "packages/core/tool-registry-native/src/index.ts", "packages/core/tool-registry-ptc/src/index.ts", "packages/bundle/base/cordis.patch.yml"],
+        "doc_refs": ["docs/architecture.md", "docs/capability-seams.md"]
+      },
+      {
+        "title": "Fail-Closed 防御纵深：冻结参数 → 一次性审批 → 不可覆盖单调守卫 → 跨 OS 沙盒",
+        "oneliner": "普通洋葱圈中间件最怕后置插件不小心把前置拒绝又放行了。`dsh` 先深度冻结参数，把不可重排的单调 `checkGuards()` 钉在钩子和审批之后，底层再接 Linux/macOS/Windows 三端原生沙盒。",
+        "why_title": "🎯 硬核安全细节藏在哪？",
+        "why_body": "`ToolExecutionPipeline` 在检查策略前就对参数做无损 JSON 快照并 `deepFreeze`，杜绝“审批看一套、执行跑另一套”。单调守卫只能拒绝或弃权、永远不能翻盘放行；底层 `sandbox-local` 自动探测 `bwrap`→静态 `landlock-run`、macOS Seatbelt 与 Windows 受限令牌 ACL，配合 `fs-sandbox` 软链规范化复核，沙盒失效直接拒跑。",
+        "copy_title": "💡 怎么抄到你的 Agent 里？",
+        "copy_body": "永远把“扩展便利钩子”和“安全硬红线”物理分开：参数先冻结、人工审批走一次性确认、**只拒不放的单调守卫放最后一道**，审批通道或沙盒不可用时一律 fail-closed。",
+        "source_files": ["packages/core/tools/src/pipeline.ts", "packages/core/tools/src/batch.ts", "packages/sandbox/sandbox-local/src/index.ts", "packages/fs/fs-sandbox/src/index.ts"],
+        "doc_refs": ["docs/tool-execution-pipeline.md", "packages/sandbox/README.md", "SAFETY.md"]
+      },
+      {
+        "title": "“模型可见 ⟺ 日志已落盘”的事件溯源会话层：副作用前刷盘 + 不可变 Zstd 代际",
+        "oneliner": "发给大模型的上下文 100% 从只增不改的事件日志派生，在每次模型调用或工具副作用前强刷检查点，并存成永不原地覆盖的 Zstd JSONL 代际文件（`v0→v4`）配读投影缓存。",
+        "why_title": "🎯 它根治了什么长期痛点？",
+        "why_body": "很多 Agent 改完内存消息忘了落盘，一崩就断片或重复执行副作用。`session-checkpoint-policy` 拦截 `llm/stream` 与 `tools/execute` 强制先落盘再执行；数据升级不覆盖历史文件，而是在 POSIX `flock` 写锁下经相邻纯迁移产出新代际文件；冷启动列表直接读 `session-projection` 增量投影，秒开不重放全量日志。",
+        "copy_title": "💡 怎么抄到你的系统里？",
+        "copy_body": "把持久化事件流当成拼装 LLM 消息的**唯一真源**（`deriveMessages()`），把“写检查点”卡在工具副作用之前，并用读投影把列表展示与原始日志彻底解耦。",
+        "source_files": ["packages/core/session/src/index.ts", "packages/session/session-checkpoint-policy/src/index.ts", "packages/session/session-persistence-jsonl/src/index.ts", "packages/session/session-projection/src/index.ts"],
+        "doc_refs": ["docs/architecture.md", "packages/session/README.md"]
+      }
+    ]
+  },
+  "adaptive_section": {
+    "nav_label": "旅程与边界",
+    "kicker": "END-TO-END DEVELOPER JOURNEY & HARD BOUNDARIES",
+    "title": "开发者怎么启动、魔改和集成 `dsh`？它有哪些硬门槛与边界？",
+    "subtitle": "左边走一遍从一行 `npx` 启动到 SDK/ACP 集成的 6 步旅程，右边核对真实依赖、安全护栏与预览版局限。",
+    "journey": [
+      {
+        "badge": "Step 1",
+        "tone": "purple",
+        "name": "一行命令从统一入口拉起任意形态",
+        "desc": "运行 `npx @deepseek-ai/dsh web`（`:3080`）、`--profile headless`、桌面端、SDK 或 ACP；`profile-boot.ts` 自动拼装补丁启动 Cordis。",
+        "chips": ["入口：`apps/cli/src/bin.ts`", "自动拦截恶意 `.env`"],
+        "source_files": ["apps/cli/src/bin.ts", "apps/cli/src/profile-boot.ts"]
+      },
+      {
+        "badge": "Step 2",
+        "tone": "blue",
+        "name": "透明查看并覆写当前插件拓扑",
+        "desc": "跑 `dsh --profile web --dump-config` 看清所有生效插件，再用 `cordis.patch.yml` 或 `--patch` 替换任意能力提供方。",
+        "chips": ["启动器：`packages/boot/app-boot/src/index.ts`", "一键切换原生/PTC 模式"],
+        "source_files": ["packages/boot/app-boot/src/index.ts"]
+      },
+      {
+        "badge": "Step 3",
+        "tone": "blue",
+        "name": "热装官方扩展、企业连接器与 MCP 服务",
+        "desc": "通过 `dsh plugin add` 或 Web 插件页安装 Claude Code/Codex 子 Agent、飞书/Linear/Notion 连接器与 MCP 集群，热重排生效。",
+        "chips": ["插件管理：`packages/boot/plugin-manager/src/index.ts`", "支持 HMR 热更新"],
+        "source_files": ["packages/boot/plugin-manager/src/index.ts", "packages/mcp/mcp-manager/src/index.ts"]
+      },
+      {
+        "badge": "Step 4",
+        "tone": "green",
+        "name": "配置模型路由与沙盒权限预设",
+        "desc": "接原生 DeepSeek 接口或 `pi-ai` 多厂商路由，选择 `read-only`、`workspace-write`（默认）或 `danger-full-access`。",
+        "chips": ["预设：`packages/interaction/permission-presets/src/index.ts`", "默认安全收紧"],
+        "source_files": ["packages/interaction/permission-presets/src/index.ts"]
+      },
+      {
+        "badge": "Step 5",
+        "tone": "amber",
+        "name": "并发执行安全工具、人工审批与 KV 复刻子 Agent",
+        "desc": "在系统沙盒内跑文件/Shell/LSP/MCP 批次，越界写弹窗一次性授权，支持隔离或复用 KV 缓存分叉子 Agent 协同。",
+        "chips": ["子 Agent：`packages/subagent/subagent/src/index.ts`", "最多 10 路安全并发"],
+        "source_files": ["packages/subagent/subagent/src/index.ts"]
+      },
+      {
+        "badge": "Step 6",
+        "tone": "amber",
+        "name": "崩溃恢复、按轮次分叉或嵌入业务系统",
+        "desc": "基于不可变 Zstd 日志随时断点续跑或分叉对话，或通过 `dsh --profile sdk` / `acp` 供 TS 与 Python 系统编排调用。",
+        "chips": ["SDK：`packages/sdk/server/src/index.ts`", "ACP：`packages/acp/acp/src/index.ts`"],
+        "source_files": ["packages/sdk/server/src/index.ts", "packages/acp/acp/src/index.ts"]
+      }
+    ],
+    "boundaries_title": "外部依赖、安全隔离与已知预览版边界",
+    "boundaries_note": "全部核对自 `SAFETY.md`、`packages/sandbox/README.md`、`pnpm-workspace.yaml` 与 `AGENTS.md`",
+    "boundary_tabs": [
+      {
+        "id": "deps",
+        "label": "🔌 外部依赖与环境",
+        "items": [
+          { "title": "要求高版本 Node.js（开启原生 TS 类型剥离）", "badge": "运行时", "badge_tone": "blue", "desc": "需 Node ^24.22.3 或 >=26.13.1（禁用 strip-types 会构建失败），以及 pnpm@11.28.5 严格供应链白名单。" },
+          { "title": "DeepSeek 原生接口 + 可选 pi-ai 多模型桥接", "badge": "模型层", "badge_tone": "purple", "desc": "原生直连 DeepSeek API/账号，同时借 @earendil-works/pi-ai 路由其他厂商模型，并可选挂载 Claude/Codex 子 Agent SDK。" },
+          { "title": "系统级沙盒原语与原生插件", "badge": "底层依赖", "badge_tone": "amber", "desc": "自带预编译 @deepseek-ai/node-addon-system（Linux landlock-run + POSIX flock）、node-pty、bwrap/Seatbelt/Windows ACL 及 Electron 44。" }
+        ]
+      },
+      {
+        "id": "safety",
+        "label": "🛡️ 安全与隔离护栏",
+        "items": [
+          { "title": "默认 workspace-write + Fail-Closed 沙盒", "badge": "默认开启", "badge_tone": "green", "desc": "沙盒无法初始化直接报 SANDBOX_UNAVAILABLE 拒跑；fs-sandbox 在落盘前对所有软链目标做规范化复查。" },
+          { "title": "冻结参数 + 不可覆盖单调守卫", "badge": "硬不变量", "badge_tone": "blue", "desc": "参数在策略检查前深度冻结；checkGuards() 永远运行在扩展钩子与审批之后，绝不能被后续插件翻盘放行。" },
+          { "title": "启动期 .env 劫持变量硬拦截", "badge": "防投毒", "badge_tone": "purple", "desc": "任何仓库 .env 中出现 PATH、LD_PRELOAD、DYLD_*、NODE_OPTIONS、DSH_* 或 TLS 覆写均直接拦截拒绝。" }
+        ]
+      },
+      {
+        "id": "limits",
+        "label": "⚠️ 已知局限与代价",
+        "items": [
+          { "title": "同内核 OS 沙盒（未经审计的预览版）", "badge": "SAFETY.md", "badge_tone": "red", "desc": "当前 0.3.0-rc.4 明确标注会破坏性迭代；OS 沙盒共享宿主机内核与读权限（Windows ACL 为部分隔离），强敌对任务仍需外部 VM/容器。" },
+          { "title": "双面类型检查与 Monorepo 构建较重", "badge": "研发成本", "badge_tone": "amber", "desc": "Host 与 Client 分别合并 Cordis Context，需拆分两套 tsconfig + Typert 代码生成，冷态全量类型检查占用 4.5–13 GiB 内存。" },
+          { "title": "流中途硬杀窗口与默认关闭全文检索", "badge": "持久化边界", "badge_tone": "neutral", "desc": "模型流式输出未结算前若进程被强杀不会留下 assistant/attempt；SQLite 全文检索默认关闭需显式补丁开启。" }
+        ]
+      }
+    ]
+  },
+  "repo_map": {
+    "title": "去噪版「仓库地图」：26,065 个文件一眼锁定核心脉络",
+    "subtitle": "绕开基准夹具、文档镜像和 70 个 CI 校验脚本，整套插件宇宙由本地加固 Cordis 内核 + 4 层核心接缝撑起。",
+    "core": {
+      "title": "🔥 核心内核与接缝（必看）",
+      "badge": "vendor + core",
+      "items": [
+        {
+          "name": "1. 本地加固 Cordis 内核与 YAML 补丁器",
+          "role": "Fiber 生命周期树、Volatile 原地热改配与分层 YAML 补丁合并引擎。",
+          "files": ["vendor/cordis/src/fiber.ts", "vendor/loader/src/index.ts", "vendor/include/src/index.ts"]
+        },
+        {
+          "name": "2. Profile 启动器与作用域 Agent 主循环",
+          "role": "统一 CLI 入口、防劫持 `.env`、双向隔离 Scope 与 `ReactLoopAgent`。",
+          "files": ["apps/cli/src/profile-boot.ts", "packages/core/scope/src/index.ts", "packages/core/agent-loop/src/agent.ts"]
+        },
+        {
+          "name": "3. 多级守卫工具管线与 Native/PTC 注册表",
+          "role": "并发安全批次、冻结参数审批、单调守卫与一键切换 CodeMode（`run_code`）。",
+          "files": ["packages/core/tools/src/pipeline.ts", "packages/core/tools/src/batch.ts", "packages/core/tool-registry-ptc/src/index.ts"]
+        },
+        {
+          "name": "4. 事件溯源会话层与跨 OS 沙盒",
+          "role": "副作用前检查点、不可变 Zstd 代际文件、读投影与 Linux/macOS/Win 沙盒。",
+          "files": ["packages/session/session-persistence-jsonl/src/index.ts", "packages/session/session-checkpoint-policy/src/index.ts", "packages/sandbox/sandbox-local/src/index.ts"]
+        }
+      ]
+    },
+    "ext": {
+      "title": "🧩 形态组合与生态扩展",
+      "badge": "按需看",
+      "items": [
+        {
+          "name": "内置 Bundle 与 Profile 声明",
+          "role": "`base`、`web-app`、`headless`、`sdk`、`acp` 等整套产品形态的 YAML 配方。",
+          "files": ["packages/bundle/base/cordis.patch.yml", "packages/bundle/web-app/cordis.patch.yml", "packages/util/official-bundles/src/bundles.ts"]
+        },
+        {
+          "name": "MCP 集群、动态插件与 SSH 远程世界",
+          "role": "stdio/OAuth MCP 托管、运行时动态插件加载与 SSH 远程执行替换插件。",
+          "files": ["packages/mcp/mcp-manager/src/index.ts", "packages/extensions/cordis-host-runner/src/index.ts", "packages/ssh/ssh/src/index.ts"]
+        },
+        {
+          "name": "Web、桌面端、SDK 与 Python 客户端",
+          "role": "双面 Typert RPC 网关支撑的浏览器前端、Electron 44 桌面端与多语言 SDK。",
+          "files": ["packages/api/gateway/src/index.ts", "apps/web/", "apps/desktop/", "python/README.md"]
+        }
+      ]
+    },
+    "skip": {
+      "title": "🧹 直接跳过",
+      "badge": "噪音与基建",
+      "items": [
+        {
+          "name": "`benchmarks/` 与 `snapshots/`",
+          "role": "性能压测门禁与无 Key 模型回放录制夹具。"
+        },
+        {
+          "name": "`scripts/`（约 70 脚本）与 `patches/`",
+          "role": "大型 Monorepo 边界卫生检查脚本与 pnpm 补丁。"
+        },
+        {
+          "name": "`website/` 与 `packages/test-support/`",
+          "role": "VitePress 官网投影目录与内部模拟大模型测试工具包。"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "title": "同类工具对比：DeepSeek Harness vs Claude Code / Codex vs OpenCode / Pi vs LangGraph",
+    "subtitle": "看清“万物皆插件的 IoC 运行时”适合哪类团队，以及什么场景选更轻的工具反而更爽。",
+    "columns": ["工具 / 引擎", "核心架构理念", "扩展性与交付面", "代价 / 局限", "什么情况选它"],
+    "rows": [
+      {
+        "name": "DeepSeek Harness（本仓库）",
+        "tag": "万物皆插件的 Cordis Agent 平台",
+        "highlight": true,
+        "cells": [
+          "**零特权硬核心**：循环、模型、工具、沙盒、会话库全靠 Cordis 插件 + YAML 补丁组装",
+          "一套内核出 Web/桌面/CLI/SDK/ACP，支持热重排、CodeMode PTC 与远程 SSH 世界",
+          "预览期（`0.3.0-rc.4`）会破坏性更新；Cordis + Typert + Monorepo 体积与学习曲线偏高",
+          "想基于一套可任意换芯的底座魔改专属 Agent 产品、或深入学习顶级插件化架构"
+        ]
+      },
+      {
+        "name": "Claude Code / Codex CLI",
+        "tag": "厂商深度打磨的垂直编程 CLI",
+        "cells": [
+          "深度调优的一体化主循环 + 声明式 Hooks / Skills / MCP 扩展",
+          "终端/IDE 开箱体验极佳（`dsh` 本身甚至内置了调用两者的子 Agent 桥接插件）",
+          "核心循环与存储面偏封闭或强绑定，难以从内核接缝整体替换",
+          "只想立刻用上最顺手的日常主力写代码助手，不打算折腾底座架构"
+        ]
+      },
+      {
+        "name": "OpenCode / Pi",
+        "tag": "轻量级开源编程 CLI",
+        "cells": [
+          "精简模块化 TS 终端架构（`pi-ai` 甚至直接被 `dsh-llm-pi-ai` 复用来做多模型路由）",
+          "代码量轻、半天就能通读改完，无需理解复杂 IoC Fiber 树与双面 RPC",
+          "缺少整套 YAML Profile 补丁栈、Volatile 热改配与官方企业连接器体系",
+          "喜欢小巧透明、上手就能直接改源码的开源终端编程 Agent"
+        ]
+      },
+      {
+        "name": "LangGraph",
+        "tag": "代码优先的状态机编排库",
+        "cells": [
+          "显式 Python/TS 图节点、边、Reducer 与检查点状态机",
+          "对自定义后端业务流控制力最强，但前端 UI、OS 沙盒和审批系统全部需自建",
+          "从零拼出一个完整本地桌面/编程工作台的工程投入最高",
+          "要把定制多步推理流直接嵌进已有后端服务里跑"
+        ]
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "如果你只花 30 分钟读源码，顺着这 5 处就能吃透 `dsh`",
+    "subtitle": "绕过 99% 的外围插件和脚本，看完这 5 个核心接缝就掌握了整套 Cordis 架构的精髓。",
+    "steps": [
+      {
+        "label": "心智模型与 YAML 配方",
+        "files": ["docs/architecture.md", "packages/bundle/base/cordis.patch.yml"],
+        "desc": "先看三角色能力接缝与扁平 `cordis.patch.yml` 如何声明式拼出一台完整 Agent。",
+        "time": "约 5 分钟"
+      },
+      {
+        "label": "Profile 启动与防劫持",
+        "files": ["apps/cli/src/bin.ts", "apps/cli/src/profile-boot.ts", "packages/boot/app-boot/src/index.ts"],
+        "desc": "理清补丁叠合顺序、`.env` 高危变量拦截以及 `recomposeProfile()` 热重排。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "双向作用域与 ReAct 主循环",
+        "files": ["packages/core/scope/src/index.ts", "packages/core/agent-loop/src/agent.ts"],
+        "desc": "看懂每会话独立 Scope、纯日志派生请求 `buildRequest()` 与流式结算。",
+        "time": "约 7 分钟"
+      },
+      {
+        "label": "单调守卫工具管线与 PTC",
+        "files": ["packages/core/tools/src/pipeline.ts", "packages/core/tool-registry-ptc/src/index.ts"],
+        "desc": "学冻结参数、一次性审批、不可覆盖守卫以及 CodeMode `run_code` 的无缝切换。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "Zstd 会话库与跨系统沙盒",
+        "files": ["packages/session/session-persistence-jsonl/src/index.ts", "packages/sandbox/sandbox-local/src/index.ts"],
+        "desc": "看副作用前刷盘检查点、不可变 `vN` 代际文件与三端原生沙盒封装。",
+        "time": "约 6 分钟"
+      }
+    ],
+    "quickstart": {
+      "title": "⚡ 一行起 Web 界面或无头 CLI",
+      "intros": [
+        "最快体验（需 Node `24.22+` / `26.13+`，自动打开 `:3080` Web 工作台）：",
+        "或者从源码拉起并打印完整生效插件树："
+      ],
+      "cmd": "npx @deepseek-ai/dsh web\n\n# 源码构建 + 查看生效插件树 + 无头执行：\ngit clone https://github.com/deepseek-ai/deepseek-harness.git\ncd deepseek-harness && pnpm install && pnpm run build\npnpm dsh --profile web --dump-config\nDEEPSEEK_API_KEY=your_key pnpm dsh --profile headless \"summarize this repo\"",
+      "note": "默认以 `workspace-write` + `ask` 沙盒模式启动；前端联调热更新可跑 `pnpm run dev:web`。"
+    }
+  }
+}

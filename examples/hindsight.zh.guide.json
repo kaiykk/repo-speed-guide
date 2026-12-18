@@ -1,0 +1,570 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "repo_slug": "hindsightai/hindsight",
+    "repo_name": "Hindsight",
+    "commit": "b671bd3c3088",
+    "version": "v1.3.2",
+    "mode": "learning",
+    "lang": "zh",
+    "badge_letter": "H",
+    "brand_title": "Hindsight 仓库速成解读",
+    "page_title": "Hindsight — 3 分钟仓库速成可视化解读",
+    "hero_title": "Hindsight：单库 PostgreSQL 仿生记忆引擎——让 0.8B 决策小模型做判断、大模型只管写",
+    "hero_lead": "一句话看懂：**Hindsight** 是一个让 AI Agent 真正“越用越聪明”的开源记忆引擎，不靠外挂图数据库，只用单个 **PostgreSQL + pgvector** 就把记忆拆成 **原始事实 → 带证据的观察结论 → 自动刷新的心智 Wiki 页** 四层；检索时并行跑 4 路召回（语义/BM25/图谱/时间），并把高频微判断交给开源 **0.8B System-1 决策小模型**——在 **LongMemEval-S 拿到 94.6%**，在 **1000 万 Token 的 BEAM 拿到 64.1%**。",
+    "theme_default": "light",
+    "pills": [
+      { "text": "Agent 记忆引擎 + 开放基准评测", "tone": "blue" },
+      { "text": "单库 PostgreSQL + pgvector · 零图数据库", "tone": "green" },
+      { "text": "74.6k ★ · 5,932 文件 · 开源 0.8B 决策模型", "tone": "purple" },
+      { "text": "hindsightai/hindsight · v1.3.2", "tone": "neutral" }
+    ]
+  },
+  "example": {
+    "label": "举个最直观的真实场景：当用户改变主意时，它怎么“学会”而不是被旧记忆误导？",
+    "steps": [
+      {
+        "title": "① 隔了几周存入两条矛盾信息",
+        "body": "第 1 周存入：“用户很喜欢 React 的组件模型”；第 3 周存入：“用户已切到 Vue，不再用 React”。然后调 `reflect()` 问该推荐什么前端教程。"
+      },
+      {
+        "title": "② 后台巩固修正信念 + 4 路并行召回",
+        "body": "后台巩固器不会粗暴覆盖，而是把旧观察演进成带 `proof_count` 与时间线的完整结论；`reflect()` 自顶向下查 Wiki 页 → 观察 → 原始事实并验鲜。"
+      },
+      {
+        "title": "③ 给出有理有据、带溯源 ID 的回答",
+        "body": "精准推荐 **Vue**（并知道用户曾有 React 背景、避开推 React），同时返回逐条核验过的 `based_on` 证据 ID 列表。"
+      }
+    ]
+  },
+  "quick_facts": [
+    {
+      "k": "它真正解决什么痛点",
+      "v": "让记忆会演进，而非静态向量切片",
+      "d": "彻底解决普通 RAG 面对信念反转、双时间轴（发生 vs 提及）和千万 Token 多跳查询的崩盘。"
+    },
+    {
+      "k": "最适合谁来深读",
+      "v": "做 Agent 记忆 / RAG 的架构师",
+      "d": "堪称单库混合检索、RRF 踩坑治理与“大小模型分工（System 1/2）”的教科书级源码。"
+    },
+    {
+      "k": "部署与运维门槛",
+      "v": "单库 PostgreSQL（或内置 pg0）",
+      "d": "无需额外运维 Neo4j / 独立向量库；提供全合一 Docker、FastAPI、FastMCP 与 4 语言 SDK。"
+    },
+    {
+      "k": "为什么含金量极高",
+      "v": "开源专用权重 + 坦诚公开反直觉坑",
+      "d": "附带 0.8B/114M/112M 开源记忆模型，并用真实评测揭露了经典重排器与 Listwise 的翻车点。"
+    }
+  ],
+  "live_panel": {
+    "title": "活的系统运转面板：看懂一条记忆如何从写入走向反思",
+    "subtitle": "不用一头扎进 5,932 个文件——切换核心读写主链路与后台巩固/评测闭环，点击任意模块直查对应源码。",
+    "flows": [
+      {
+        "id": "core",
+        "tab_label": "场景 1：Retain 写入 → 单库四边图谱 → 4 路 Recall → Reflect 反思",
+        "canvas_title": "hindsight :: retain_recall_reflect_loop",
+        "summary_pill": "仿生四层认知栈：原始事实 → 证据观察 → 自动刷新心智页",
+        "nodes": [
+          {
+            "id": "ingress",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. HTTP & MCP 入口",
+            "sub": "FastAPI · 按库隔离 FastMCP",
+            "role": "对外提供 REST API 与按记忆库隔离的 FastMCP 服务（/mcp/{bank_id}/），内建准入限流、取消中间件与 Memory Defense 隐私脱敏检查。",
+            "files": ["hindsight-api-slim/hindsight_api/api/http.py", "hindsight-api-slim/hindsight_api/api/mcp.py"]
+          },
+          {
+            "id": "engine",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. MemoryEngine 中枢",
+            "sub": "多库隔离 · 三级配置继承",
+            "role": "统一调度 retain / recall / reflect / pages；通过 StaticConfigProxy 强制按 Global → Tenant → Bank 逐级解析配置，杜绝跨库串味。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memory_engine.py", "hindsight-api-slim/hindsight_api/config.py"]
+          },
+          {
+            "id": "retain",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. 写入与事实抽取",
+            "sub": "世界/经验视角 · 双时间轴",
+            "role": "对文本与多模态输入分块，按说话人视角拆分为 world 与 experience 事实，同时标注发生时间与提及时间，并保存崩溃恢复检查点。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/retain/orchestrator.py", "hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py"]
+          },
+          {
+            "id": "graph",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 实体消歧与四边存储",
+            "sub": "单库 PG · 实体/时间/语义/因果",
+            "role": "用逆平方根共现阻尼做实体消歧，在单个 PostgreSQL 中同步落盘向量与实体、时间、语义 kNN、因果四类图谱边。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/entity_resolver.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/links.py"]
+          },
+          {
+            "id": "recall",
+            "slot": "mid-mid",
+            "accent": "acc1",
+            "title": "5. 4 路并行召回与重排",
+            "sub": "RRF/交错融合 · Token 预算打包",
+            "role": "并行跑语义、BM25、图扩展、时间四路召回，经 RRF 或交错融合与重排后，按 max_tokens 预算贪心打包（而非死板 top-k）。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/search/retrieval.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py", "hindsight-api-slim/hindsight_api/engine/search/reranking.py"]
+          },
+          {
+            "id": "reflect",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 分层反思与溯源校验（心智页 Pages → 观察 Observations → 原始事实）",
+            "sub": "自顶向下查库 · 自动验鲜 · 注入性格倾向与硬指令 · 强制校验每条引用 ID",
+            "role": "最多 10 轮的工具反思循环，优先读已沉淀的 Wiki 心智页，再按需下钻验鲜观察与原始事实，并校验输出的每一条 based_on 引用真实存在。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/reflect/agent.py", "hindsight-api-slim/hindsight_api/engine/reflect/tools.py"]
+          }
+        ],
+        "edges": [
+          { "id": "h1", "from": "ingress", "to": "engine", "label": "记忆库请求" },
+          { "id": "h2", "from": "engine", "to": "retain", "label": "写入管线" },
+          { "id": "h3", "from": "retain", "to": "graph", "label": "结构化事实" },
+          { "id": "h4", "from": "graph", "to": "recall", "label": "4路并行读" },
+          { "id": "h5", "from": "recall", "to": "reflect", "label": "预算打包" },
+          { "id": "h6", "from": "reflect", "to": "ingress", "label": "带溯源回复", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "ingress",
+            "edge": "h1",
+            "tag": "STEP 1",
+            "file": "api/http.py & mcp.py",
+            "title": "Agent 通过 REST 或 FastMCP 发起读写请求",
+            "desc": "入口层按 bank_id 隔离会话，并过一遍并发准入与 Memory Defense PII/密钥拦截策略。"
+          },
+          {
+            "node": "engine",
+            "edge": "h2",
+            "tag": "STEP 2",
+            "file": "engine/memory_engine.py",
+            "title": "解析三级配置，路由到对应执行引擎",
+            "desc": "确保每个记忆库独立的模型、性格倾向（怀疑度/共情度）和硬性指令绝不互相污染。"
+          },
+          {
+            "node": "retain",
+            "edge": "h3",
+            "tag": "STEP 3",
+            "file": "retain/fact_extraction.py",
+            "title": "按说话人视角拆解事实，绑定双时间轴",
+            "desc": "区分客观世界事实（world）与 Agent 自身经历（experience），分别记下事件发生时间与提及时间。"
+          },
+          {
+            "node": "graph",
+            "edge": "h4",
+            "tag": "STEP 4",
+            "file": "memories/pg/links.py",
+            "title": "实体消歧并落盘 4 类图谱边到单库 PG",
+            "desc": "在同一个 ACID PostgreSQL 事务域里维护向量、实体共现、时间邻近、语义 kNN 与因果链。"
+          },
+          {
+            "node": "recall",
+            "edge": "h5",
+            "tag": "STEP 5",
+            "file": "search/retrieval.py",
+            "title": "4 路并行召回、融合重排并按 Token 打包",
+            "desc": "合并语义 HNSW、低频词 BM25、单 CTE 图扩展与分桶时间检索，按 max_tokens 精准塞满上下文。"
+          },
+          {
+            "node": "reflect",
+            "edge": "h6",
+            "tag": "STEP 6",
+            "file": "reflect/agent.py",
+            "title": "自顶向下分层推理，强制核验每条引用",
+            "desc": "先查心智 Wiki 页 O(1) 拿定论，再对过期观察下钻原始事实，返回带严格 based_on 证据的答案。"
+          }
+        ]
+      },
+      {
+        "id": "consolidate",
+        "tab_label": "场景 2：0.8B 决策分流、自动刷新心智页与 AMB 开放评测",
+        "canvas_title": "hindsight :: consolidation_and_eval_loop",
+        "summary_pill": "System-1 0.8B 小模型先拦下 40% 重复与废话，省下高昂 LLM 账单",
+        "nodes": [
+          {
+            "id": "worker",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. 数据库异步调度器",
+            "sub": "SKIP LOCKED · 背压退避",
+            "role": "直接用 PostgreSQL FOR UPDATE SKIP LOCKED 抢占异步写入、巩固与页面刷新任务，无需额外部署 Redis/Celery。",
+            "files": ["hindsight-api-slim/hindsight_api/worker/poller.py"]
+          },
+          {
+            "id": "triage",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. 0.8B 决策小模型分流",
+            "sub": "hs-decide-1-flash · 167 ms",
+            "role": "中位耗时 167 ms 直接判定“重复表述（挂证据）”与“无意义闲聊（跳过）”，零 LLM 开销；仅把新知与冲突送给大模型。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/decision_model.py", "hindsight-api-slim/hindsight_api/engine/consolidation/triage.py"]
+          },
+          {
+            "id": "consolidator",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. 观察巩固与冲突调和",
+            "sub": "保留演进历史 · 相似度去重",
+            "role": "把新事实提炼为单主题观察结论，遇前后矛盾时修订并保留旧态与证据计数，自动合并余弦 >=0.97 的重复项。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/consolidation.py"]
+          },
+          {
+            "id": "pages",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 活的 Wiki 心智页",
+            "sub": "水位增量编辑 · FUSE 挂载",
+            "role": "只从观察层投影生成常驻文档（绝不互引防幻觉循环），按水位做外科手术式增量改写，还能挂载成本地 Markdown 目录。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memories/base.py", "hindsight-docs/docs/developer/pages.mdx"]
+          },
+          {
+            "id": "sqlarms",
+            "slot": "mid-mid",
+            "accent": "acc1",
+            "title": "5. 单 CTE 四路 SQL 引擎",
+            "sub": "分片 HNSW · IDF BM25 · 图扩展",
+            "role": "查 pg_stats 选最低频高信息量词防 BM25 卡死，复用语义种子单 CTE 算三信号图得分，时间检索按桶摊平防扎堆。",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py", "hindsight-api-slim/hindsight_api/engine/search/bm25_term_selection.py"]
+          },
+          {
+            "id": "evals",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 三层质量防线：确定性黑盒测试 + 真模型陷阱评测 + 开放 AMB 榜单",
+            "sub": "LongMemEval-S 94.6% · LoCoMo 92.0% · BEAM 10M 64.1% · 编程 Agent 纠偏降 65%",
+            "role": "覆盖无模型确定性故事测试、带陷阱断言的真 LLM 评测，以及锁定版本的外部 AMB 基准运行器。",
+            "files": ["hindsight-system-tests/README.md", "hindsight-system-evals/README.md", "hindsight-system-evals/hindsight_system_evals/amb.py"]
+          }
+        ],
+        "edges": [
+          { "id": "c1", "from": "worker", "to": "triage", "label": "认领批次" },
+          { "id": "c2", "from": "triage", "to": "consolidator", "label": "仅放行新知/冲突" },
+          { "id": "c3", "from": "consolidator", "to": "pages", "label": "水位增量" },
+          { "id": "c4", "from": "pages", "to": "sqlarms", "label": "分层索引" },
+          { "id": "c5", "from": "sqlarms", "to": "evals", "label": "评测打分" },
+          { "id": "c6", "from": "evals", "to": "worker", "label": "防性能退化", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "worker",
+            "edge": "c1",
+            "tag": "STEP 1",
+            "file": "worker/poller.py",
+            "title": "无队列依赖，直接靠 PG 行锁分发后台任务",
+            "desc": "多实例通过 FOR UPDATE SKIP LOCKED 并发抢单，遇写入冲突自动指数退避。"
+          },
+          {
+            "node": "triage",
+            "edge": "c2",
+            "tag": "STEP 2",
+            "file": "consolidation/triage.py",
+            "title": "0.8B 决策小模型毫秒级挡下重复与废话",
+            "desc": "约 40% 的日常事实在 167 ms 内直接挂证或跳过，省下巨量 LLM 费用并自带故障回退。"
+          },
+          {
+            "node": "consolidator",
+            "edge": "c3",
+            "tag": "STEP 3",
+            "file": "consolidation/consolidator.py",
+            "title": "修订信念而非覆盖，Python 亲自算时间先后",
+            "desc": "不指望小模型心算日期，直接在 Python 层比较提及时间并保留括号里的历史演变记录。"
+          },
+          {
+            "node": "pages",
+            "edge": "c4",
+            "tag": "STEP 4",
+            "file": "engine/memories/base.py",
+            "title": "按水位做增量编辑，无变化页面零模型调用",
+            "desc": "决策模型先判新记忆会不会改变页面，20 条记忆刷新从 3 次大模型调用压到 1 次（省 ~70% 输入 Token）。"
+          },
+          {
+            "node": "sqlarms",
+            "edge": "c5",
+            "tag": "STEP 5",
+            "file": "memories/pg/link_expansion.py",
+            "title": "单 CTE 算出实体+语义+因果图分，压制超级节点",
+            "desc": "实体重叠套上 tanh(count*0.5) 阻尼，防止“user”这类高频中心词淹没真正的因果记忆。"
+          },
+          {
+            "node": "evals",
+            "edge": "c6",
+            "tag": "STEP 6",
+            "file": "hindsight_system_evals/amb.py",
+            "title": "用冻结陷阱集与 AMB 榜单卡死每次发版质量",
+            "desc": "实测覆盖 LongMemEval、LoCoMo、BEAM 10M 以及真实编程 Agent 基准 sdebench。"
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": {
+    "title": "最值得抄作业的 3 个设计亮点",
+    "subtitle": "默认只露 1~2 句人话精华；点击任意卡片展开看底层机制、真实省钱/提分数据与源码入口。",
+    "items": [
+      {
+        "title": "“大模型只管写，0.8B 决策小模型管判断”——System-1 分流让综合成本直降 19 倍",
+        "oneliner": "记忆系统里绝大多数 Token 都浪费在重复的是/否微判断上。Hindsight 把分流、重排、证据充分性与页面脏检查全交给开源 0.8B 决策模型（167 ms），把大模型彻底解放出来只做综合写作。",
+        "why_title": "🎯 真实跑出来的硬核收益",
+        "why_body": "给 `gemini-3.8-flash` 加上 `hs-decide-1-flash` 后，总费用降 **2.5×**、Reflect 输入 Token 从 **45K 压到 7.5K**（省 4.6×）且质量还反升 +2.2 分；更炸裂的是给弱模型 `glm-5.3-flash` 挂上它后，巩固准确率从 **36 飙到 84**，综合 **87.1 分仅花 $7.72/千例**（追平 $147/千例的 `gemini-3.8-flash`，便宜 **19 倍**）。",
+        "copy_title": "💡 怎么抄到你自己的 Agent 里？",
+        "copy_body": "把你系统里所有 LLM 调用过一遍，凡是**二分类/选选项/打分判断**（要不要跳过？相关吗？够不够回答？）统统拆给轻量类型化小模型（带大模型降级兜底），只在真正需要写长文/做合成时才请旗舰模型。",
+        "source_files": ["hindsight-api-slim/hindsight_api/engine/decision_model.py", "hindsight-api-slim/hindsight_api/engine/consolidation/triage.py", "hindsight-api-slim/hindsight_api/engine/search/decision_reranker.py"],
+        "doc_refs": ["hindsight-docs/docs/developer/decision-models.mdx", "hindsight-docs/blog/2026-11-03-hindsight-models.md"]
+      },
+      {
+        "title": "仿生四层认知隔离：事实 → 观察 → 活的 Wiki 页（冲突只演进、绝不静默覆盖）",
+        "oneliner": "不把聊天记录糊进一张扁平向量表，而是按说话人视角拆开 `world` / `experience` 事实、记双时间轴、沉淀带 `proof_count` 的观察结论，并投影成不互相循环引用的常驻 Wiki 页。",
+        "why_title": "🎯 它怎么防“越用越乱”的记忆漂移？",
+        "why_body": "遇到前后矛盾不是直接删旧改新，而是**保留历史演变与证据数**；日期先后比较全在 Python 代码里算，绝不指望小模型心算时间；心智 Wiki 页**只准从观察层投影**、严禁页面引用页面，既杜绝自我放大幻觉，又让 `reflect()` 读常驻结论达到 O(1) 速度。",
+        "copy_title": "💡 怎么抄到你自己的 Agent 里？",
+        "copy_body": "做长期记忆别直接 `UPDATE` 覆盖旧记录：保留不可变的原始事实账本，异步提炼带 `source_memory_ids` 溯源和水位标记的派生结论，查询时自顶向下从摘要按需下钻原件。",
+        "source_files": ["hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py", "hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py", "hindsight-api-slim/hindsight_api/engine/memories/base.py"],
+        "doc_refs": ["hindsight-docs/docs/developer/observations.mdx", "hindsight-docs/docs/developer/pages.mdx"]
+      },
+      {
+        "title": "单库 PostgreSQL 四路混合检索：把生产里最隐蔽的 4 个坑全在 SQL 层封死",
+        "oneliner": "语义 HNSW、IDF 过滤 BM25、三信号图谱扩展与时间分桶全跑在单个 PostgreSQL 内，并改用有界乘法加权与按 `max_tokens` 贪心打包替代粗糙的 `top-k`。",
+        "why_title": "🎯 源码里藏着的硬核工程细节",
+        "why_body": "① BM25 先查 `pg_stats.most_common_elems` 剔除高频词，避免 `ts_rank_cd` 卡死 60 秒；② 图谱实体共现加 `tanh(count*0.5)` 阻尼和 `LATERAL` 上限，防 `user` 超级节点淹没因果边；③ 巩固去重刻意换掉 RRF 改用轮询 `interleave_fusion`，防止语义第一名的同义项被压死；④ 辅助信号乘法加权锁死在 `[-23%, +27%]` 内。",
+        "copy_title": "💡 怎么抄到你自己的系统里？",
+        "copy_body": "别再写死 `top_k=10` 了，改成按 `max_tokens` 预算贪心装填（遇超大单条跳过不早截）；而且在急着同时运维 Neo4j + Qdrant + ES 前，先看看单库 PG 偏索引 + 单 CTE 能打到什么高度。",
+        "source_files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py", "hindsight-api-slim/hindsight_api/engine/search/reranking.py"],
+        "doc_refs": ["hindsight-docs/docs/developer/retrieval.md", "hindsight-docs/docs/developer/storage.md"]
+      }
+    ]
+  },
+  "adaptive_section": {
+    "nav_label": "演进与跑分",
+    "kicker": "ARCHITECTURE EVOLUTION & EMPIRICAL BENCHMARKS",
+    "title": "6 层仿生记忆架构怎么叠起来的？真实评测跑出了什么数字？",
+    "subtitle": "左边看从原始事实到 0.8B 决策模型的 6 层演进，右边直接看仓库里实打实的榜单与编程 Agent 降本成绩。",
+    "stages": [
+      { "badge": "Layer 1", "tone": "blue", "name": "双时间轴 + 视角分离事实抽取（`retain`）", "desc": "严格区分 `world` 与 `experience` 视角，并分别记录事件发生时间与被提及时间。" },
+      { "badge": "Layer 2", "tone": "blue", "name": "单库 PostgreSQL 四边图谱存储（`PostgresMemories`）", "desc": "单库 ACID 同步存向量与实体/时间/语义/因果四类边，支持内置 `pg0` 零配置启动与 Oracle 23ai。" },
+      { "badge": "Layer 3", "tone": "blue", "name": "四路并行召回与 Token 预算打包（`TEMPR`）", "desc": "偏索引 HNSW + 低频词 BM25 + 单 CTE 图扩展 + 分桶时间检索，按 `max_tokens` 打包。" },
+      { "badge": "Layer 4", "tone": "purple", "name": "后台异步信念巩固（`observations`）", "desc": "将原始事实提炼为带 `proof_count` 与 JSONB 历史的观察结论，自动合并相似度 >=0.97 的重复项。" },
+      { "badge": "Layer 5", "tone": "amber", "name": "分层反思与活的 Wiki 心智页（`reflect` / `pages`）", "desc": "注入性格倾向与硬指令；常驻页按水位增量改写，还能用 `hindsight fs mount` 挂载为本地 Markdown。" },
+      { "badge": "Layer 6", "tone": "green", "name": "开源 0.8B 决策小模型与 AMB 评测（`hs-decide-1-flash`）", "desc": "把 System-1 判断从大模型拆出，并用黑盒陷阱集与开放 AMB 基准严控每次改动。" }
+    ],
+    "metrics_title": "Hindsight 真实基准与降本成绩（核对自仓库文档）",
+    "metrics_note": "数据直接取自 `HomeBenchmarks.tsx`、`blog/2026-04-02-beam-sota.md`、`2026-11-03-hindsight-models.md` 与 `coding-agents/README.md`",
+    "metric_tabs": [
+      {
+        "id": "leaderboards",
+        "label": "记忆准确率榜单 (AMB)",
+        "bars": [
+          { "label": "LongMemEval-S — Hindsight ★（领先次名 74.0% 达 +20.6）", "value": 94.6, "text": "94.6%", "tone": "green" },
+          { "label": "LoCoMo — Hindsight ★（领先 cognee 80.3% 达 +11.7）", "value": 92.0, "text": "92.0%", "tone": "blue" },
+          { "label": "PersonaMem — Hindsight（领先次名 84.4%）", "value": 86.6, "text": "86.6%", "tone": "purple" },
+          { "label": "LifeBench — Hindsight（领先次名 61.0% 达 +10.5）", "value": 71.5, "text": "71.5%", "tone": "amber" }
+        ]
+      },
+      {
+        "id": "beam10m",
+        "label": "千万 Token 极限 (BEAM)",
+        "bars": [
+          { "label": "Hindsight（1M Token 档 — 反超 500K 档 71.1%）", "value": 73.9, "text": "73.9%", "tone": "blue" },
+          { "label": "Hindsight（10M Token 档）★ SOTA", "value": 64.1, "text": "64.1%", "tone": "green" },
+          { "label": "Honcho（10M 档次名）", "value": 40.6, "text": "40.6%", "tone": "amber" },
+          { "label": "LIGHT 基线（10M 档）", "value": 26.6, "text": "26.6%", "tone": "neutral" },
+          { "label": "普通 RAG 基线（10M 档）", "value": 24.9, "text": "24.9%", "tone": "red" }
+        ]
+      },
+      {
+        "id": "decision",
+        "label": "0.8B 决策小模型降本",
+        "bars": [
+          { "label": "单跑 gemini-3.8-flash（$147 / 千例）", "value": 89.0, "text": "89.0 · $147/1k", "tone": "neutral" },
+          { "label": "glm-5.3-flash + 0.8B 决策模型 ★（便宜 19 倍!）", "value": 87.1, "text": "87.1 · $7.72/1k", "tone": "green" },
+          { "label": "单跑 glm-5.3-flash（巩固准确率 36 → 84）", "value": 73.8, "text": "73.8", "tone": "amber" },
+          { "label": "19 题召回陷阱评测：决策模型 vs MiniLM 重排", "value": 100.0, "text": "19/19 vs 6/19", "tone": "purple" }
+        ]
+      },
+      {
+        "id": "sdebench",
+        "label": "真实编程 Agent 降本",
+        "bars": [
+          { "label": "Codex CLI — 人类中途纠偏次数下降（1.34 → 0.47）", "value": 65.0, "text": "-65% 纠偏", "tone": "green" },
+          { "label": "Claude Code — 人类中途纠偏次数下降（0.85 → 0.36）", "value": 58.0, "text": "-58% 纠偏", "tone": "blue" },
+          { "label": "Codex CLI — 单任务费用直降（$0.577 → $0.276）", "value": 52.0, "text": "-52% 费用", "tone": "purple" },
+          { "label": "opencode — 人类中途纠偏次数下降（1.20 → 0.80）", "value": 33.0, "text": "-33% 纠偏", "tone": "amber" }
+        ]
+      }
+    ],
+    "insights": [
+      { "lead": "反直觉发现 1：", "body": "**裸 RRF（10/19）竟然打赢了本地 MiniLM 重排器（6/19）**——因为经典交叉编码器对记忆时间戳和提问日期完全失明，而感知日期的 0.8B 决策模型直接拿下 **19/19**。" },
+      { "lead": "反直觉发现 2：", "body": "**Listwise 横向排序赢了 Recall@1（0.94 vs 0.87），却让最终回答质量暴跌 20 分（0.59 vs 0.79）**——Agent 需要同时喂几十条记忆，横向挑第一名破坏了长尾校准，逐条独立判断（`Noul`）反杀。" },
+      { "lead": "反直觉发现 3：", "body": "在真实编程仓（`sdebench`）里，强模型没记忆也能做完 60/61 题——**记忆真正的业务价值是把人类反复纠偏砍掉最高 65%、Token 成本砍掉 52%**。" }
+    ]
+  },
+  "repo_map": {
+    "title": "去噪版「仓库地图」：5,932 个文件一眼分清主次",
+    "subtitle": "七成以上文件在自动生成 SDK、官网文档、前端与 60+ 集成插件里；真正的核心引擎全收敛在 `hindsight_api` 一棵树下。",
+    "core": {
+      "title": "🔥 核心记忆引擎（必看）",
+      "badge": "hindsight_api",
+      "items": [
+        {
+          "name": "1. 中枢调度与写入管线",
+          "role": "管多库隔离、三级配置、事实抽取、双时间轴与崩溃检查点。",
+          "files": ["hindsight-api-slim/hindsight_api/engine/memory_engine.py", "hindsight-api-slim/hindsight_api/engine/retain/orchestrator.py", "hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py"]
+        },
+        {
+          "name": "2. 四路召回、融合与决策重排",
+          "role": "并行检索、RRF vs 交错融合、有界乘法加权与 0.8B 决策模型客户端。",
+          "files": ["hindsight-api-slim/hindsight_api/engine/search/retrieval.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py", "hindsight-api-slim/hindsight_api/engine/search/decision_reranker.py", "hindsight-api-slim/hindsight_api/engine/decision_model.py"]
+        },
+        {
+          "name": "3. 单库 PostgreSQL 向量与图存储",
+          "role": "偏索引 HNSW、单 CTE 三信号图扩展、实体消歧与 4 类边构建器。",
+          "files": ["hindsight-api-slim/hindsight_api/engine/memories/base.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/entity_resolver.py"]
+        },
+        {
+          "name": "4. 信念巩固与分层反思",
+          "role": "观察分流、冲突调和、水位增量心智页与带引用核验的 Reflect 循环。",
+          "files": ["hindsight-api-slim/hindsight_api/engine/consolidation/triage.py", "hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py", "hindsight-api-slim/hindsight_api/engine/reflect/agent.py"]
+        }
+      ]
+    },
+    "ext": {
+      "title": "🧩 协议入口与评测工具",
+      "badge": "按需看",
+      "items": [
+        {
+          "name": "REST、FastMCP 与异步 Worker",
+          "role": "FastAPI 路由、按库隔离 MCP 工具、SKIP LOCKED 调度器与扩展点。",
+          "files": ["hindsight-api-slim/hindsight_api/api/http.py", "hindsight-api-slim/hindsight_api/api/mcp.py", "hindsight-api-slim/hindsight_api/worker/poller.py"]
+        },
+        {
+          "name": "黑盒评测与 AMB 榜单运行器",
+          "role": "无模型故事测试、真 LLM 陷阱评测与锁定版本的 AMB 跑分入口。",
+          "files": ["hindsight-system-tests/README.md", "hindsight-system-evals/README.md", "hindsight-system-evals/hindsight_system_evals/amb.py"]
+        },
+        {
+          "name": "Rust CLI 与本地守护进程",
+          "role": "支持 `hindsight fs mount` 把心智页挂成 Markdown 文件的 CLI 与内嵌服务。",
+          "files": ["hindsight-cli/", "hindsight-embed/"]
+        }
+      ]
+    },
+    "skip": {
+      "title": "🧹 直接跳过",
+      "badge": "约 70%+ 文件",
+      "items": [
+        {
+          "name": "`hindsight-api-slim/tests/`（约 500 文件）",
+          "role": "庞大的单元与集成测试集，查边界行为时再翻，初读完全跳过。"
+        },
+        {
+          "name": "`hindsight-clients/` 与 `hindsight-control-plane/`",
+          "role": "OpenAPI 自动生成的 4 语言客户端 SDK 与 Next.js 管理后台。"
+        },
+        {
+          "name": "`hindsight-integrations/` 与 `hindsight-docs/`",
+          "role": "60+ 框架/编程 Agent 胶水插件与文档站点构建文件。"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "title": "同类记忆方案对比：Hindsight vs Mem0 vs Zep/Graphiti vs 普通 RAG",
+    "subtitle": "放进 2026 Agent 记忆生态坐标里，一眼看清 Hindsight 的不可替代优势与它不适合的场景。",
+    "columns": ["方案", "存储与运维成本", "记忆结构与检索机制", "主要代价 / 局限", "什么情况选它"],
+    "rows": [
+      {
+        "name": "Hindsight（本仓库）",
+        "tag": "单库仿生记忆引擎 + 决策模型",
+        "highlight": true,
+        "cells": [
+          "**单库 PostgreSQL + pgvector**（或内置 `pg0` / Oracle 23ai），零独立图库",
+          "**四层认知架构** + 4 路并行 SQL + 0.8B System-1 分流 + Token 预算打包",
+          "写入与后台巩固链路较重；如果只是查静态文档库属于杀鸡用牛刀",
+          "长周期 Agent、用户偏好会反复变化、需要千万 Token 多跳与时间推理"
+        ]
+      },
+      {
+        "name": "Mem0",
+        "tag": "轻量级记忆 API",
+        "cells": [
+          "向量库 +（开图模式时）额外挂接 Neo4j / Kuzu",
+          "抽取原子用户/会话记忆，向量召回 + LLM 就地增删改",
+          "就地覆盖容易丢演变过程；百万级以上多跳整合能力较弱",
+          "想 5 分钟给普通聊天机器人加上轻量用户画像与简单偏好记忆"
+        ]
+      },
+      {
+        "name": "Zep / Graphiti",
+        "tag": "双时间知识图谱引擎",
+        "cells": [
+          "以图数据库为核心（**Neo4j / FalkorDB**）外加向量索引",
+          "严谨的双时间实体/关系图谱，支持显式边失效（`t_invalid`）",
+          "图库运维成本较高；缺少内建活 Wiki 心智页与 0.8B 决策分流模型",
+          "团队已稳定运维 Neo4j，核心诉求是严格的实体关系失效图谱"
+        ]
+      },
+      {
+        "name": "普通向量 RAG",
+        "tag": "无状态文档切片检索",
+        "cells": [
+          "任意单个向量库，架构最简单",
+          "单一余弦相似度召回 + 固定 `top_k` 切片",
+          "新旧矛盾切片一起塞给模型；时间与多跳场景严重退化（BEAM 10M 仅 **24.9%**）",
+          "公司规章、帮助文档等静态知识库问答"
+        ]
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "如果你只花 30 分钟读源码，按这 5 个入口直切心脏",
+    "subtitle": "跳过 98% 的外围代码，顺着这 5 处看一遍，就能吃透 Hindsight 最值钱的工程架构。",
+    "steps": [
+      {
+        "label": "四路召回与双融合策略",
+        "files": ["hindsight-api-slim/hindsight_api/engine/search/retrieval.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py"],
+        "desc": "看清四路召回如何并行触发，以及为什么巩固去重必须用 `interleave_fusion` 替代 RRF。",
+        "time": "约 5 分钟"
+      },
+      {
+        "label": "单库 SQL 与三信号图 CTE",
+        "files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py"],
+        "desc": "学偏索引 HNSW `UNION ALL`、`pg_stats` 低频词 BM25，以及带超级节点阻尼的单 CTE 图扩展。",
+        "time": "约 7 分钟"
+      },
+      {
+        "label": "双时间轴事实抽取与建边",
+        "files": ["hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/links.py"],
+        "desc": "吃透说话人视角拆分（`world` vs `experience`）、双时间字段与有界时间边构建。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "0.8B 决策分流与巩固",
+        "files": ["hindsight-api-slim/hindsight_api/engine/consolidation/triage.py", "hindsight-api-slim/hindsight_api/engine/decision_model.py"],
+        "desc": "看懂 167 ms 类型化决策如何省下 ~40% 巩固大模型调用，以及失败降级保护。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "分层 Reflect 与真模型评测",
+        "files": ["hindsight-api-slim/hindsight_api/engine/reflect/agent.py", "hindsight-system-evals/README.md"],
+        "desc": "走完 Pages → Observations → Facts 推理阶梯、引用校验与冻结陷阱/AMB 评测框架。",
+        "time": "约 6 分钟"
+      }
+    ],
+    "quickstart": {
+      "title": "⚡ 30 秒本地跑起来",
+      "intros": [
+        "一行 Docker 启动全合一服务（API `:8888`、控制台 `:9999`、MCP 与内置 `pg0`）：",
+        "或者一行命令直接接入本机 Claude Code / Codex / OpenCode："
+      ],
+      "cmd": "export OPENAI_API_KEY=your_api_key_here\ndocker run -it --pull always --name hindsight -p 8888:8888 -p 9999:9999 \\\n  -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \\\n  -v hindsight-data:/home/hindsight/.pg0 \\\n  images.hindsight.ai/hindsight:latest\n\n# 一键接入常用编程 Agent：\nnpx @vectorize-io/hindsight-coding-agents install all",
+      "note": "不想用 Docker？直接 `pip install hindsight-api && hindsight-api` 同样支持内置 `pg0` 零配置启动。"
+    }
+  }
+}

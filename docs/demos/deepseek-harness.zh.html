@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeepSeek Harness (dsh) — 3 分钟仓库速成可视化解读</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #eef1f8;
+    --bg-panel: #f9fafd;
+    --border: #dfe4ee;
+    --border-strong: #c8d1e2;
+    --fg: #151c2c;
+    --fg-muted: #52607a;
+    --fg-subtle: #7a879e;
+    --acc1: #2563eb;
+    --acc1-soft: #eaf1ff;
+    --acc2: #0f9d7a;
+    --acc2-soft: #e6f7f2;
+    --acc3: #d97706;
+    --acc3-soft: #fef4e6;
+    --acc4: #7c3aed;
+    --acc4-soft: #f2ebff;
+    --acc5: #dc2626;
+    --acc5-soft: #feeceb;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --canvas-bg: #fcfdff;
+    --canvas-grid: rgba(37, 99, 235, 0.06);
+    --wire: #b9c5dc;
+    --code-bg: #eef2f9;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b101b;
+    --bg-elev: #111827;
+    --bg-soft: #172133;
+    --bg-panel: #0f1624;
+    --border: #233149;
+    --border-strong: #324464;
+    --fg: #eef3fb;
+    --fg-muted: #9eb0cc;
+    --fg-subtle: #6f82a3;
+    --acc1: #60a5fa;
+    --acc1-soft: rgba(96, 165, 250, 0.14);
+    --acc2: #34d399;
+    --acc2-soft: rgba(52, 211, 153, 0.14);
+    --acc3: #fbbf24;
+    --acc3-soft: rgba(251, 191, 36, 0.14);
+    --acc4: #a78bfa;
+    --acc4-soft: rgba(167, 139, 250, 0.15);
+    --acc5: #f87171;
+    --acc5-soft: rgba(248, 113, 113, 0.15);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+    --canvas-bg: #0a0f1a;
+    --canvas-grid: rgba(96, 165, 250, 0.07);
+    --wire: #304463;
+    --code-bg: #172236;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  a { color: var(--acc1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--acc2), var(--acc1));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-links a { color: var(--fg-muted); font-size: 13px; padding: 5px 10px; border-radius: 7px; font-weight: 500; }
+  .nav-links a:hover { background: var(--bg-soft); color: var(--fg); text-decoration: none; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
+  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
+  .section { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow-sm); }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .section-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--acc1); text-transform: uppercase; margin-bottom: 4px; }
+  .section-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .section-sub { margin: 4px 0 0; color: var(--fg-muted); font-size: 13.5px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
+  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .pill-red { background: var(--acc5-soft); color: var(--acc5); }
+  .pill-neutral { background: var(--bg-soft); color: var(--fg-muted); border-color: var(--border); }
+
+  .hero {
+    background:
+      radial-gradient(900px 260px at 90% -10%, var(--acc2-soft), transparent 60%),
+      radial-gradient(650px 240px at 8% 110%, var(--acc1-soft), transparent 60%),
+      var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.28; font-weight: 800; letter-spacing: -0.025em; }
+  .hero-lead { font-size: 16px; color: var(--fg-muted); max-width: 940px; margin: 0 0 22px; }
+  .hero-lead strong { color: var(--fg); }
+
+  .example-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
+  .example-label { font-size: 12px; font-weight: 700; color: var(--acc2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .example-flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1.15fr; gap: 12px; align-items: center; }
+  .ex-step { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
+  .ex-step-title { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); margin-bottom: 4px; }
+  .ex-arrow { color: var(--acc1); font-weight: 800; font-size: 18px; text-align: center; }
+
+  .fact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .fact-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .fact-k { font-size: 12px; color: var(--fg-subtle); font-weight: 600; margin-bottom: 4px; }
+  .fact-v { font-size: 14px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+  .fact-d { font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; }
+
+  .panel-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg-tabs { display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; flex-wrap: wrap; }
+  .seg-tab { border: none; background: transparent; color: var(--fg-muted); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .seg-tab.active { background: var(--bg-elev); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .panel-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.98fr); gap: 16px; align-items: start; }
+  .canvas-frame {
+    background: radial-gradient(circle at 1px 1px, var(--canvas-grid) 1px, transparent 0) 0 0 / 20px 20px, var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-muted); }
+  .canvas-dots { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-r { background: #f87171; }
+  .dot-y { background: #fbbf24; }
+  .dot-g { background: #34d399; }
+  .status-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--acc2); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); animation: pulse-ring 1.6s infinite; }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc2) 55%, transparent); }
+    70% { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .svg-wrap { padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
+  svg#live-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .node-group { cursor: pointer; }
+  .node-box { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
+  .node-group:hover .node-box { stroke: var(--acc1); stroke-width: 2.2; }
+  .canvas-hint { padding: 8px 14px; border-top: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-subtle); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  .side-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .side-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .step-counter { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--acc1-soft); color: var(--acc1); }
+  .narration-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .narr-item { border: 1px solid var(--border); background: var(--bg-elev); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: all 0.2s ease; opacity: 0.72; }
+  .narr-item:hover { opacity: 0.96; border-color: var(--border-strong); }
+  .narr-item.active { opacity: 1; border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 55%, var(--bg-elev)); box-shadow: 0 3px 12px color-mix(in srgb, var(--acc1) 14%, transparent); padding: 10px 12px; }
+  .narr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .narr-step-tag { font-size: 11px; font-weight: 800; color: var(--acc1); }
+  .narr-file { font-size: 10.5px; color: var(--fg-subtle); background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+  .narr-title { font-size: 12.8px; font-weight: 700; }
+  .narr-desc { display: none; margin-top: 4px; font-size: 12.2px; color: var(--fg-muted); line-height: 1.5; }
+  .narr-item.active .narr-desc { display: block; }
+
+  .inspector-box { border-top: 1px solid var(--border); background: var(--bg-elev); padding: 13px 15px; }
+  .inspector-k { font-size: 11.5px; font-weight: 700; color: var(--acc4); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .inspector-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+  .inspector-body { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 8px; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--fg); }
+
+  .gem-list { display: flex; flex-direction: column; gap: 12px; }
+  details.gem-card { border: 1px solid var(--border); background: var(--bg-panel); border-radius: 14px; overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  details.gem-card[open] { border-color: var(--acc1); background: var(--bg-elev); box-shadow: var(--shadow-sm); }
+  details.gem-card summary { list-style: none; cursor: pointer; padding: 16px 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
+  details.gem-card summary::-webkit-details-marker { display: none; }
+  .gem-num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .gem-num-1 { background: var(--acc1-soft); color: var(--acc1); }
+  .gem-num-2 { background: var(--acc2-soft); color: var(--acc2); }
+  .gem-num-3 { background: var(--acc4-soft); color: var(--acc4); }
+  .gem-title { font-size: 15.5px; font-weight: 800; margin: 0 0 4px; }
+  .gem-oneliner { font-size: 13.5px; color: var(--fg-muted); margin: 0; }
+  .gem-toggle { font-size: 12px; font-weight: 700; color: var(--acc1); background: var(--acc1-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+  details.gem-card[open] .gem-toggle::after { content: " 收起"; }
+  details.gem-card:not([open]) .gem-toggle::after { content: " 展开深挖"; }
+  .gem-detail { padding: 14px 20px 18px 68px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gem-subcard { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .gem-subcard h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--fg); }
+  .gem-subcard p { margin: 0; color: var(--fg-muted); font-size: 13px; }
+  .gem-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-muted); }
+
+  .evo-results-grid, .product-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
+  .timeline, .journey-list { display: flex; flex-direction: column; gap: 9px; }
+  .stage-row, .journey-row { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: start; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+  .stage-row.deferred { opacity: 0.65; border-style: dashed; }
+  .journey-row { cursor: pointer; transition: all 0.15s ease; }
+  .journey-row:hover { border-color: var(--border-strong); }
+  .journey-row.active { border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 45%, var(--bg-elev)); }
+  .stage-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; text-align: center; }
+  .st-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .st-green { background: var(--acc2-soft); color: var(--acc2); }
+  .st-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .st-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .st-red { background: var(--acc5-soft); color: var(--acc5); }
+  .st-neutral { background: var(--bg-soft); color: var(--fg-subtle); }
+  .stage-name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .stage-desc { font-size: 12.5px; color: var(--fg-muted); }
+  .journey-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--fg-subtle); }
+  .journey-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
+
+  .chart-card, .boundary-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .metric-tabs, .bound-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .metric-tab, .bound-tab { border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg-muted); padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .metric-tab.active, .bound-tab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .bars, .bound-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 8px; }
+  .bar-track { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .insight-list { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .insight-item { font-size: 12.5px; color: var(--fg-muted); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+  .insight-item strong { color: var(--fg); }
+  .bound-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .bound-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .bound-item-title { font-size: 13px; font-weight: 700; }
+  .bound-item-desc { font-size: 12.3px; color: var(--fg-muted); }
+
+  .map-layers { display: grid; grid-template-columns: 1.38fr 0.84fr 0.78fr; gap: 14px; }
+  .layer-col { border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px; }
+  .layer-col.core { border-top: 3px solid var(--acc1); }
+  .layer-col.ext { border-top: 3px solid var(--acc3); }
+  .layer-col.skip { border-top: 3px solid var(--fg-subtle); opacity: 0.86; }
+  .layer-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .layer-title .pill { white-space: nowrap; flex-shrink: 0; }
+  .mod-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mod-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .mod-role { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 6px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table.comp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 740px; }
+  .comp-table th, .comp-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .comp-table th { background: var(--bg-soft); font-weight: 700; font-size: 12.5px; color: var(--fg); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr.highlight-row td { background: color-mix(in srgb, var(--acc1-soft) 52%, var(--bg-elev)); }
+  .comp-name { font-weight: 800; font-size: 13.5px; margin-bottom: 2px; }
+  .comp-tag { font-size: 11.5px; color: var(--fg-subtle); }
+
+  .roadmap-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 18px; }
+  .read-list { display: flex; flex-direction: column; gap: 10px; }
+  .read-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; }
+  .read-idx { width: 28px; height: 28px; border-radius: 50%; background: var(--acc1); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .read-time { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); background: var(--bg-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .quickrun-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+  pre.cmd { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); border: 1px solid var(--border); font-size: 11.8px; overflow-x: auto; line-height: 1.55; color: var(--fg); }
+  .footer-note { text-align: center; font-size: 12px; color: var(--fg-subtle); padding-top: 8px; }
+
+  @media (max-width: 960px) {
+    .example-flow { grid-template-columns: 1fr; }
+    .ex-arrow { transform: rotate(90deg); }
+    .fact-grid { grid-template-columns: repeat(2, 1fr); }
+    .live-grid, .evo-results-grid, .product-grid, .map-layers, .roadmap-grid { grid-template-columns: 1fr; }
+    .gem-detail { grid-template-columns: 1fr; padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <span class="brand-badge">D</span>
+      <span>DeepSeek Harness 解读</span>
+    </div>
+    <div class="nav-links">
+      <a href="#overview">30秒速览</a>
+      <a href="#live-panel">活架构面板</a>
+      <a href="#highlights">3大亮点</a>
+      <a href="#adaptive">旅程与边界</a>
+      <a href="#repomap">仓库地图</a>
+      <a href="#compare">同类对比</a>
+      <a href="#roadmap">30分钟读码</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="btn-theme" type="button">切换浅色信息图</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section class="hero" id="overview">
+    <div class="pills">
+      <span class="pill pill-blue">插件化 Agent Harness · 开发工具引擎</span>
+      <span class="pill pill-green">TypeScript ESM · Cordis IoC · 跨系统沙盒</span>
+      <span class="pill pill-purple">297k ★ · 26,065 文件 · 50+ 能力插件组</span>
+      <span class="pill pill-neutral">deepseek-ai/deepseek-harness · v0.3.0-rc.4</span>
+    </div>
+    <h1>DeepSeek Harness (dsh)：“万物皆插件”的 Agent 运行时——靠多层 YAML 补丁声明式拼出整套引擎</h1>
+    <p class="hero-lead">一句话看懂：<strong>DeepSeek Harness（<code>dsh</code>）</strong> 是 DeepSeek AI 开源的极致插件化 Agent 运行时，建立在本地加固版 <strong>Cordis</strong> IoC 生命周期内核之上，<strong>没有任何特权硬编码核心</strong>——大模型客户端、事件溯源会话库、提示词拼装、工具注册表、OS 沙盒、审批闸门甚至 ReAct 主循环本身，全都是可热替换的插件；靠多层 <code>cordis.patch.yml</code> 即可从同一内核派生出 Web UI、Electron 桌面端、无头 CLI、TS/Python SDK 与 ACP 服务。</p>
+
+    <div class="example-box">
+      <div class="example-label">● 举个最直观的真实场景：执行一行 `npx @deepseek-ai/dsh web` 背后发生了什么？</div>
+      <div class="example-flow">
+        <div class="ex-step">
+          <div class="ex-step-title">① 安全加载环境 + 堆叠 YAML 补丁</div>
+          CLI 读取分层 <code>.env</code>（直接拦截 <code>PATH</code>/<code>LD_PRELOAD</code>/<code>NODE_OPTIONS</code> 等劫持变量），在空 <code>cordis.yml</code> 上依次叠入 <code>dsh-base</code> + <code>dsh-web-app</code> + 用户补丁。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">② 作用域内跑循环 + 单调守卫工具管线</div>
+          Cordis 按依赖挂载全部插件；<code>ReactLoopAgent</code> 调 <code>ctx.llm</code> 流式输出，工具批次经 <code>pre-execute</code> → 一次性审批 → 不可覆盖的 <code>checkGuards</code> → 系统级沙盒执行。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">③ 不可变 Zstd 日志落盘 + 实时界面</div>
+          所有模型可见事件在副作用前落盘为带校验的 Zstd JSONL 代际文件（<code>~/.dsh/sessions/</code>），同时向 <code>:3080</code> Web 界面推送流式卡片、Diff 与热插件管理。
+        </div>
+      </div>
+    </div>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-k">它真正解决什么痛点</div>
+        <div class="fact-v">终结写死内核的笨重 Agent 框架</div>
+        <div class="fact-d">想把本地 Shell 换成远程 SSH、或把普通工具调用换成 CodeMode（<code>run_code</code>），只需换一个插件，不改一行主循环。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">最适合谁来深挖</div>
+        <div class="fact-v">Agent 运行时与平台架构师</div>
+        <div class="fact-d">学习三角色能力接缝、不可绕过的单调安全守卫、以及事件溯源会话存储的顶级工程范本。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">运行门槛与交付面</div>
+        <div class="fact-v">Node 24.22+ / 26.13+ · 多端统一</div>
+        <div class="fact-d">一套内核输出 Web、Electron 桌面、Headless CLI、TS/Python SDK、ACP 及 7 大企业连接器。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">安全与版本定位</div>
+        <div class="fact-v">默认安全收紧的开发者预览版</div>
+        <div class="fact-d">默认开启 <code>workspace-write</code> + <code>ask</code> 系统沙盒与 <code>.env</code> 防劫持；当前 <code>0.3.0-rc.4</code> API 仍在演进。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="live-panel">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
+        <h2 class="section-title">活的系统运转面板：看清插件化主循环与声明式 YAML 启动链路</h2>
+        <p class="section-sub">别被 26,065 个文件吓住——切换受守卫的工具执行循环与 Cordis 启动/持久化链路，点任意方框查真源码。</p>
+      </div>
+      <div class="panel-controls">
+        <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
+        <button class="btn btn-primary" id="btn-play" type="button">⏸ 暂停动画</button>
+        <button class="btn" id="btn-next-step" type="button">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="panel-toolbar">
+      <div class="seg-tabs" role="tablist">
+        <button class="seg-tab active" data-flow="turn" type="button">场景 1：作用域内 Agent 主循环与单调守卫工具管线</button>
+        <button class="seg-tab" data-flow="boot" type="button">场景 2：YAML 补丁启动、Cordis 热更新、MCP 集群与 Zstd 会话库</button>
+      </div>
+      <span class="pill pill-neutral" id="flow-summary-pill">冻结请求 → pre-execute → 人工审批 → 单调守卫 → 跨 OS 沙盒</span>
+    </div>
+
+    <div class="live-grid">
+      <div class="canvas-frame">
+        <div class="canvas-bar">
+          <div class="canvas-dots">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span class="mono" id="canvas-title" style="margin-left:6px;">dsh :: react_loop_and_tool_pipeline</span>
+          </div>
+          <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="live-svg" viewBox="0 0 820 465" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 点击画布中任意模块方框，可在右侧底部查看对应职责与仓库真实路径</span>
+          <span class="mono">6 模块全景 · 零代码墙</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="side-head">
+          <span>实时运行旁白（白话同步）</span>
+          <span class="step-counter" id="step-counter">第 1 / 6 步</span>
+        </div>
+        <div class="narration-list" id="narration-list"></div>
+        <div class="inspector-box" id="inspector-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="highlights">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
+        <h2 class="section-title">最值得抄作业的 3 个设计亮点</h2>
+        <p class="section-sub">默认只留 1~2 句人话精华；点击卡片展开看底层代码接缝与可迁移模式。</p>
+      </div>
+      <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
+    </div>
+
+    <div class="gem-list">
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-1">01</span>
+          <div>
+            <h3 class="gem-title">真·“万物皆插件”：三角色能力接缝 + 双向作用域 + Volatile 原地热改配</h3>
+            <p class="gem-oneliner">不是在写死的循环外挂几个浅钩子，而是把每个能力拆成“接口定义 → 实现提供方 → 消费方”三段插件——连把本地执行切到远程 SSH、或把普通工具调用切到 CodeMode（<code>run_code</code>）都不动一行主循环代码。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 为什么这套抽象不会失控？</h4>
+            <p><code>dsh-scope</code> 让权限收紧规则<strong>向下继承</strong>给子 Agent，同时让审批与遥测事件<strong>向上冒泡</strong>。把 <code>tool-registry-native</code> 换成 <code>tool-registry-ptc</code> 只需一次 <code>ctx.tools.setRoot()</code>，但脚本里触发的子工具调用依然走同一条安全管线；本地补丁 P8（<code>Volatile&lt;T&gt;</code>）还能在不重启会话的前提下原地生效配置更新。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的 Agent 平台里？</h4>
+            <p>把文件系统、子进程、沙盒、LLM 客户端和会话存储统统拆成可替换的“服务契约 + 提供者插件”，并将每次注册挂到可自动回滚的 <code>effect()</code> 作用域上，卸载即彻底清理零残留。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>packages/core/scope/src/index.ts</code> · <code>packages/core/tool-registry-native/src/index.ts</code> · <code>packages/core/tool-registry-ptc/src/index.ts</code> · <code>packages/bundle/base/cordis.patch.yml</code></span>
+            <span>关联文档：<code>docs/architecture.md</code> · <code>docs/capability-seams.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-2">02</span>
+          <div>
+            <h3 class="gem-title">Fail-Closed 防御纵深：冻结参数 → 一次性审批 → 不可覆盖单调守卫 → 跨 OS 沙盒</h3>
+            <p class="gem-oneliner">普通洋葱圈中间件最怕后置插件不小心把前置拒绝又放行了。<code>dsh</code> 先深度冻结参数，把不可重排的单调 <code>checkGuards()</code> 钉在钩子和审批之后，底层再接 Linux/macOS/Windows 三端原生沙盒。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 硬核安全细节藏在哪？</h4>
+            <p><code>ToolExecutionPipeline</code> 在检查策略前就对参数做无损 JSON 快照并 <code>deepFreeze</code>，杜绝“审批看一套、执行跑另一套”。单调守卫只能拒绝或弃权、永远不能翻盘放行；底层 <code>sandbox-local</code> 自动探测 <code>bwrap</code>→静态 <code>landlock-run</code>、macOS Seatbelt 与 Windows 受限令牌 ACL，配合 <code>fs-sandbox</code> 软链规范化复核，沙盒失效直接拒跑。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的 Agent 里？</h4>
+            <p>永远把“扩展便利钩子”和“安全硬红线”物理分开：参数先冻结、人工审批走一次性确认、<strong>只拒不放的单调守卫放最后一道</strong>，审批通道或沙盒不可用时一律 fail-closed。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>packages/core/tools/src/pipeline.ts</code> · <code>packages/core/tools/src/batch.ts</code> · <code>packages/sandbox/sandbox-local/src/index.ts</code> · <code>packages/fs/fs-sandbox/src/index.ts</code></span>
+            <span>关联文档：<code>docs/tool-execution-pipeline.md</code> · <code>packages/sandbox/README.md</code> · <code>SAFETY.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-3">03</span>
+          <div>
+            <h3 class="gem-title">“模型可见 ⟺ 日志已落盘”的事件溯源会话层：副作用前刷盘 + 不可变 Zstd 代际</h3>
+            <p class="gem-oneliner">发给大模型的上下文 100% 从只增不改的事件日志派生，在每次模型调用或工具副作用前强刷检查点，并存成永不原地覆盖的 Zstd JSONL 代际文件（<code>v0→v4</code>）配读投影缓存。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 它根治了什么长期痛点？</h4>
+            <p>很多 Agent 改完内存消息忘了落盘，一崩就断片或重复执行副作用。<code>session-checkpoint-policy</code> 拦截 <code>llm/stream</code> 与 <code>tools/execute</code> 强制先落盘再执行；数据升级不覆盖历史文件，而是在 POSIX <code>flock</code> 写锁下经相邻纯迁移产出新代际文件；冷启动列表直接读 <code>session-projection</code> 增量投影，秒开不重放全量日志。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的系统里？</h4>
+            <p>把持久化事件流当成拼装 LLM 消息的<strong>唯一真源</strong>（<code>deriveMessages()</code>），把“写检查点”卡在工具副作用之前，并用读投影把列表展示与原始日志彻底解耦。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>packages/core/session/src/index.ts</code> · <code>packages/session/session-checkpoint-policy/src/index.ts</code> · <code>packages/session/session-persistence-jsonl/src/index.ts</code> · <code>packages/session/session-projection/src/index.ts</code></span>
+            <span>关联文档：<code>docs/architecture.md</code> · <code>packages/session/README.md</code></span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="adaptive">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">END-TO-END DEVELOPER JOURNEY &amp; HARD BOUNDARIES</div>
+        <h2 class="section-title">开发者怎么启动、魔改和集成 `dsh`？它有哪些硬门槛与边界？</h2>
+        <p class="section-sub">左边走一遍从一行 <code>npx</code> 启动到 SDK/ACP 集成的 6 步旅程，右边核对真实依赖、安全护栏与预览版局限。</p>
+      </div>
+    </div>
+
+    <div class="product-grid">
+      <div class="journey-list" id="journey-list">
+        <div class="journey-row active" data-step="0">
+          <span class="stage-badge st-purple">Step 1</span>
+          <div>
+            <div class="stage-name">一行命令从统一入口拉起任意形态</div>
+            <div class="stage-desc">运行 <code>npx @deepseek-ai/dsh web</code>（<code>:3080</code>）、<code>--profile headless</code>、桌面端、SDK 或 ACP；<code>profile-boot.ts</code> 自动拼装补丁启动 Cordis。</div>
+            <div class="journey-meta"><span class="journey-chip">入口：<code>apps/cli/src/bin.ts</code></span><span class="journey-chip">自动拦截恶意 <code>.env</code></span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="1">
+          <span class="stage-badge st-blue">Step 2</span>
+          <div>
+            <div class="stage-name">透明查看并覆写当前插件拓扑</div>
+            <div class="stage-desc">跑 <code>dsh --profile web --dump-config</code> 看清所有生效插件，再用 <code>cordis.patch.yml</code> 或 <code>--patch</code> 替换任意能力提供方。</div>
+            <div class="journey-meta"><span class="journey-chip">启动器：<code>packages/boot/app-boot/src/index.ts</code></span><span class="journey-chip">一键切换原生/PTC 模式</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="2">
+          <span class="stage-badge st-blue">Step 3</span>
+          <div>
+            <div class="stage-name">热装官方扩展、企业连接器与 MCP 服务</div>
+            <div class="stage-desc">通过 <code>dsh plugin add</code> 或 Web 插件页安装 Claude Code/Codex 子 Agent、飞书/Linear/Notion 连接器与 MCP 集群，热重排生效。</div>
+            <div class="journey-meta"><span class="journey-chip">插件管理：<code>packages/boot/plugin-manager/src/index.ts</code></span><span class="journey-chip">支持 HMR 热更新</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="3">
+          <span class="stage-badge st-green">Step 4</span>
+          <div>
+            <div class="stage-name">配置模型路由与沙盒权限预设</div>
+            <div class="stage-desc">接原生 DeepSeek 接口或 <code>pi-ai</code> 多厂商路由，选择 <code>read-only</code>、<code>workspace-write</code>（默认）或 <code>danger-full-access</code>。</div>
+            <div class="journey-meta"><span class="journey-chip">预设：<code>packages/interaction/permission-presets/src/index.ts</code></span><span class="journey-chip">默认安全收紧</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="4">
+          <span class="stage-badge st-amber">Step 5</span>
+          <div>
+            <div class="stage-name">并发执行安全工具、人工审批与 KV 复刻子 Agent</div>
+            <div class="stage-desc">在系统沙盒内跑文件/Shell/LSP/MCP 批次，越界写弹窗一次性授权，支持隔离或复用 KV 缓存分叉子 Agent 协同。</div>
+            <div class="journey-meta"><span class="journey-chip">子 Agent：<code>packages/subagent/subagent/src/index.ts</code></span><span class="journey-chip">最多 10 路安全并发</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="5">
+          <span class="stage-badge st-amber">Step 6</span>
+          <div>
+            <div class="stage-name">崩溃恢复、按轮次分叉或嵌入业务系统</div>
+            <div class="stage-desc">基于不可变 Zstd 日志随时断点续跑或分叉对话，或通过 <code>dsh --profile sdk</code> / <code>acp</code> 供 TS 与 Python 系统编排调用。</div>
+            <div class="journey-meta"><span class="journey-chip">SDK：<code>packages/sdk/server/src/index.ts</code></span><span class="journey-chip">ACP：<code>packages/acp/acp/src/index.ts</code></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boundary-card">
+        <div>
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">外部依赖、安全隔离与已知预览版边界</div>
+          <div style="font-size:12px;color:var(--fg-muted);">全部核对自 <code>SAFETY.md</code>、<code>packages/sandbox/README.md</code>、<code>pnpm-workspace.yaml</code> 与 <code>AGENTS.md</code></div>
+        </div>
+
+        <div class="bound-tabs" id="bound-tabs">
+          <button class="bound-tab active" data-bound="deps" type="button">🔌 外部依赖与环境</button>
+          <button class="bound-tab" data-bound="safety" type="button">🛡️ 安全与隔离护栏</button>
+          <button class="bound-tab" data-bound="limits" type="button">⚠️ 已知局限与代价</button>
+        </div>
+
+        <div class="bound-list" id="bound-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="repomap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">DENOISED REPO MAP</div>
+        <h2 class="section-title">去噪版「仓库地图」：26,065 个文件一眼锁定核心脉络</h2>
+        <p class="section-sub">绕开基准夹具、文档镜像和 70 个 CI 校验脚本，整套插件宇宙由本地加固 Cordis 内核 + 4 层核心接缝撑起。</p>
+      </div>
+    </div>
+
+    <div class="map-layers">
+      <div class="layer-col core">
+        <div class="layer-title">
+          <span>🔥 核心内核与接缝（必看）</span>
+          <span class="pill pill-blue" style="margin:0;">vendor + core</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">1. 本地加固 Cordis 内核与 YAML 补丁器</div>
+          <div class="mod-role">Fiber 生命周期树、Volatile 原地热改配与分层 YAML 补丁合并引擎。</div>
+          <div class="file-chips"><span class="file-chip mono">vendor/cordis/src/fiber.ts</span><span class="file-chip mono">vendor/loader/src/index.ts</span><span class="file-chip mono">vendor/include/src/index.ts</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">2. Profile 启动器与作用域 Agent 主循环</div>
+          <div class="mod-role">统一 CLI 入口、防劫持 <code>.env</code>、双向隔离 Scope 与 <code>ReactLoopAgent</code>。</div>
+          <div class="file-chips"><span class="file-chip mono">apps/cli/src/profile-boot.ts</span><span class="file-chip mono">packages/core/scope/src/index.ts</span><span class="file-chip mono">packages/core/agent-loop/src/agent.ts</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">3. 多级守卫工具管线与 Native/PTC 注册表</div>
+          <div class="mod-role">并发安全批次、冻结参数审批、单调守卫与一键切换 CodeMode（<code>run_code</code>）。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/core/tools/src/pipeline.ts</span><span class="file-chip mono">packages/core/tools/src/batch.ts</span><span class="file-chip mono">packages/core/tool-registry-ptc/src/index.ts</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">4. 事件溯源会话层与跨 OS 沙盒</div>
+          <div class="mod-role">副作用前检查点、不可变 Zstd 代际文件、读投影与 Linux/macOS/Win 沙盒。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/session/session-persistence-jsonl/src/index.ts</span><span class="file-chip mono">packages/session/session-checkpoint-policy/src/index.ts</span><span class="file-chip mono">packages/sandbox/sandbox-local/src/index.ts</span></div>
+        </div>
+      </div>
+      <div class="layer-col ext">
+        <div class="layer-title">
+          <span>🧩 形态组合与生态扩展</span>
+          <span class="pill pill-amber" style="margin:0;">按需看</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">内置 Bundle 与 Profile 声明</div>
+          <div class="mod-role"><code>base</code>、<code>web-app</code>、<code>headless</code>、<code>sdk</code>、<code>acp</code> 等整套产品形态的 YAML 配方。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/bundle/base/cordis.patch.yml</span><span class="file-chip mono">packages/bundle/web-app/cordis.patch.yml</span><span class="file-chip mono">packages/util/official-bundles/src/bundles.ts</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">MCP 集群、动态插件与 SSH 远程世界</div>
+          <div class="mod-role">stdio/OAuth MCP 托管、运行时动态插件加载与 SSH 远程执行替换插件。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/mcp/mcp-manager/src/index.ts</span><span class="file-chip mono">packages/extensions/cordis-host-runner/src/index.ts</span><span class="file-chip mono">packages/ssh/ssh/src/index.ts</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">Web、桌面端、SDK 与 Python 客户端</div>
+          <div class="mod-role">双面 Typert RPC 网关支撑的浏览器前端、Electron 44 桌面端与多语言 SDK。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/api/gateway/src/index.ts</span><span class="file-chip mono">apps/web/</span><span class="file-chip mono">apps/desktop/</span><span class="file-chip mono">python/README.md</span></div>
+        </div>
+      </div>
+      <div class="layer-col skip">
+        <div class="layer-title">
+          <span>🧹 直接跳过</span>
+          <span class="pill pill-neutral" style="margin:0;">噪音与基建</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>benchmarks/</code> 与 <code>snapshots/</code></div>
+          <div class="mod-role">性能压测门禁与无 Key 模型回放录制夹具。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>scripts/</code>（约 70 脚本）与 <code>patches/</code></div>
+          <div class="mod-role">大型 Monorepo 边界卫生检查脚本与 pnpm 补丁。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>website/</code> 与 <code>packages/test-support/</code></div>
+          <div class="mod-role">VitePress 官网投影目录与内部模拟大模型测试工具包。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
+        <h2 class="section-title">同类工具对比：DeepSeek Harness vs Claude Code / Codex vs OpenCode / Pi vs LangGraph</h2>
+        <p class="section-sub">看清“万物皆插件的 IoC 运行时”适合哪类团队，以及什么场景选更轻的工具反而更爽。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:20%;">工具 / 引擎</th>
+            <th style="width:24%;">核心架构理念</th>
+            <th style="width:21%;">扩展性与交付面</th>
+            <th style="width:18%;">代价 / 局限</th>
+            <th style="width:17%;">什么情况选它</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td>
+              <div class="comp-name">DeepSeek Harness（本仓库）</div>
+              <div class="comp-tag">万物皆插件的 Cordis Agent 平台</div>
+            </td>
+            <td><strong>零特权硬核心</strong>：循环、模型、工具、沙盒、会话库全靠 Cordis 插件 + YAML 补丁组装</td>
+            <td>一套内核出 Web/桌面/CLI/SDK/ACP，支持热重排、CodeMode PTC 与远程 SSH 世界</td>
+            <td>预览期（<code>0.3.0-rc.4</code>）会破坏性更新；Cordis + Typert + Monorepo 体积与学习曲线偏高</td>
+            <td>想基于一套可任意换芯的底座魔改专属 Agent 产品、或深入学习顶级插件化架构</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">Claude Code / Codex CLI</div>
+              <div class="comp-tag">厂商深度打磨的垂直编程 CLI</div>
+            </td>
+            <td>深度调优的一体化主循环 + 声明式 Hooks / Skills / MCP 扩展</td>
+            <td>终端/IDE 开箱体验极佳（<code>dsh</code> 本身甚至内置了调用两者的子 Agent 桥接插件）</td>
+            <td>核心循环与存储面偏封闭或强绑定，难以从内核接缝整体替换</td>
+            <td>只想立刻用上最顺手的日常主力写代码助手，不打算折腾底座架构</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">OpenCode / Pi</div>
+              <div class="comp-tag">轻量级开源编程 CLI</div>
+            </td>
+            <td>精简模块化 TS 终端架构（<code>pi-ai</code> 甚至直接被 <code>dsh-llm-pi-ai</code> 复用来做多模型路由）</td>
+            <td>代码量轻、半天就能通读改完，无需理解复杂 IoC Fiber 树与双面 RPC</td>
+            <td>缺少整套 YAML Profile 补丁栈、Volatile 热改配与官方企业连接器体系</td>
+            <td>喜欢小巧透明、上手就能直接改源码的开源终端编程 Agent</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">LangGraph</div>
+              <div class="comp-tag">代码优先的状态机编排库</div>
+            </td>
+            <td>显式 Python/TS 图节点、边、Reducer 与检查点状态机</td>
+            <td>对自定义后端业务流控制力最强，但前端 UI、OS 沙盒和审批系统全部需自建</td>
+            <td>从零拼出一个完整本地桌面/编程工作台的工程投入最高</td>
+            <td>要把定制多步推理流直接嵌进已有后端服务里跑</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
+        <h2 class="section-title">如果你只花 30 分钟读源码，顺着这 5 处就能吃透 `dsh`</h2>
+        <p class="section-sub">绕过 99% 的外围插件和脚本，看完这 5 个核心接缝就掌握了整套 Cordis 架构的精髓。</p>
+      </div>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="read-list">
+        <div class="read-step">
+          <span class="read-idx">1</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">docs/architecture.md</code> + <code class="mono">packages/bundle/base/cordis.patch.yml</code>（心智模型与 YAML 配方）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">先看三角色能力接缝与扁平 <code>cordis.patch.yml</code> 如何声明式拼出一台完整 Agent。</div>
+          </div>
+          <span class="read-time">约 5 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">2</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">apps/cli/src/bin.ts</code> + <code class="mono">apps/cli/src/profile-boot.ts</code> + <code class="mono">packages/boot/app-boot/src/index.ts</code>（Profile 启动与防劫持）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">理清补丁叠合顺序、<code>.env</code> 高危变量拦截以及 <code>recomposeProfile()</code> 热重排。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">3</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/core/scope/src/index.ts</code> + <code class="mono">packages/core/agent-loop/src/agent.ts</code>（双向作用域与 ReAct 主循环）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看懂每会话独立 Scope、纯日志派生请求 <code>buildRequest()</code> 与流式结算。</div>
+          </div>
+          <span class="read-time">约 7 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">4</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/core/tools/src/pipeline.ts</code> + <code class="mono">packages/core/tool-registry-ptc/src/index.ts</code>（单调守卫工具管线与 PTC）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">学冻结参数、一次性审批、不可覆盖守卫以及 CodeMode <code>run_code</code> 的无缝切换。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">5</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/session/session-persistence-jsonl/src/index.ts</code> + <code class="mono">packages/sandbox/sandbox-local/src/index.ts</code>（Zstd 会话库与跨系统沙盒）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看副作用前刷盘检查点、不可变 <code>vN</code> 代际文件与三端原生沙盒封装。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+      </div>
+
+      <div class="quickrun-box">
+        <div style="font-size:14px;font-weight:800;">⚡ 一行起 Web 界面或无头 CLI</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">最快体验（需 Node <code>24.22+</code> / <code>26.13+</code>，自动打开 <code>:3080</code> Web 工作台）：</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);">或者从源码拉起并打印完整生效插件树：</div>
+<pre class="cmd">npx @deepseek-ai/dsh web
+
+# 源码构建 + 查看生效插件树 + 无头执行：
+git clone https://github.com/deepseek-ai/deepseek-harness.git
+cd deepseek-harness &amp;&amp; pnpm install &amp;&amp; pnpm run build
+pnpm dsh --profile web --dump-config
+DEEPSEEK_API_KEY=your_key pnpm dsh --profile headless &quot;summarize this repo&quot;</pre>
+        <div style="font-size:12px;color:var(--fg-subtle);">默认以 <code>workspace-write</code> + <code>ask</code> 沙盒模式启动；前端联调热更新可跑 <code>pnpm run dev:web</code>。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    repo-speed-guide v1.0 (产品 / 工具型模板) · 全部数据与源码路径核对自 <code>deepseek-ai/deepseek-harness</code> · v0.3.0-rc.4 (commit <code>9e7a0955611d</code>) · 100% 离线单文件 HTML
+  </div>
+</main>
+
+<script>
+(function () {
+  const DATA = {"flows":{"turn":{"id":"turn","tab_label":"场景 1：作用域内 Agent 主循环与单调守卫工具管线","title":"dsh :: react_loop_and_tool_pipeline","pill":"冻结请求 → pre-execute → 人工审批 → 单调守卫 → 跨 OS 沙盒","nodes":[{"id":"scope","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. Agent 注册与作用域","sub":"ctx.agents · 双向隔离 Scope","role":"Web/CLI/SDK/子 Agent 永不直接导入具体循环，统一经 ctx.agents.create() 铸造独立 Scope：权限约束向下继承，事件监听向上冒泡。","files":["packages/core/agent/src/index.ts","packages/core/scope/src/index.ts"]},{"id":"loop","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. ReactLoopAgent 插件","sub":"turn/start · 收件箱 · pre-step","role":"写入持久 turn/start、认领排队消息、快照当前模型与工具集，并在每一步开始前触发 agent/pre-step 瀑布钩子。","files":["packages/core/agent-loop/src/index.ts","packages/core/agent-loop/src/agent.ts"]},{"id":"prompt","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 提示词与工具注册表","sub":"原生调用或 CodeMode run_code","role":"按作用域拼装分段系统提示词与工具 Schema；只需一行 ctx.tools.setRoot() 就能在原生函数调用与 PTC 编程调用之间切换。","files":["packages/core/system-prompt/src/index.ts","packages/core/tools/src/index.ts","packages/core/tool-registry-ptc/src/index.ts"]},{"id":"llm","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 日志派生请求与流式推理","sub":"llm-deepseek · llm-pi-ai","role":"历史消息 100% 从事件日志派生并深度冻结，经 llm/stream 完成重试与刷盘检查点，实时广播流块并结算一条持久回复。","files":["packages/llm/llm/src/index.ts","packages/llm/llm-deepseek/src/index.ts","packages/llm/llm-pi-ai/src/index.ts"]},{"id":"pipeline","x":312,"y":210,"w":196,"h":80,"accent":"acc5","title":"5. 多级守卫工具管线","sub":"冻结参数 → 审批 → 单调守卫","role":"并发安全工具最多 10 路并行执行，同时严格按序结算：pre-execute → 一次性审批 → 不可覆盖的 checkGuards() → 执行 → post-execute。","files":["packages/core/tools/src/batch.ts","packages/core/tools/src/pipeline.ts","packages/interaction/user-approval/src/index.ts"]},{"id":"sandbox","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 跨系统原生沙盒接缝（bwrap/Landlock · Seatbelt · Win ACL · SSH）","sub":"默认 workspace-write + fail-closed · 软链规范化复查 · 可无痛切换远程 SSH 执行世界","role":"Shell 与文件工具统一经 ctx.sandboxPolicy + ctx.sandbox 隔离执行，沙盒不可用时直接拒跑，执行结果写回日志驱动下一步。","files":["packages/sandbox/sandbox-local/src/index.ts","packages/fs/fs-sandbox/src/index.ts","packages/shell/bash-sandbox/src/index.ts"]}],"edges":[{"id":"d1","from":"scope","to":"loop","label":"铸造作用域","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"d2","from":"loop","to":"prompt","label":"开启单步","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"d3","from":"prompt","to":"llm","label":"冻结请求","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"d4","from":"llm","to":"pipeline","label":"工具批次","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"d5","from":"pipeline","to":"sandbox","label":"守卫放行","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"d6","from":"sandbox","to":"scope","label":"进入下步","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"scope","edge":"d1","tag":"STEP 1","file":"core/scope/src/index.ts","title":"为本次会话铸造双向隔离的 Agent Scope","desc":"子作用域自动继承上级权限收紧规则，同时把审批与遥测事件冒泡回宿主容器。"},{"node":"loop","edge":"d2","tag":"STEP 2","file":"core/agent-loop/src/agent.ts","title":"认领收件箱并执行 pre-step 瀑布钩子","desc":"写入 turn/start，快照当前模型选择与工具状态，允许插件在发请求前注入动态上下文。"},{"node":"prompt","edge":"d3","tag":"STEP 3","file":"core/tools/src/index.ts","title":"按作用域拼装提示词与 Native/PTC 工具集","desc":"记录系统消息变更与不可变请求头；切换成 CodeMode（run_code）只需替换根注册表插件。"},{"node":"llm","edge":"d4","tag":"STEP 4","file":"llm/llm/src/index.ts","title":"纯日志派生上下文并流式调大模型","desc":"确保模型看到的一切必先落盘，发模型前强制刷检查点，流结束后结算单条持久 assistant/message。"},{"node":"pipeline","edge":"d5","tag":"STEP 5","file":"core/tools/src/pipeline.ts","title":"冻结参数 → 人工审批 → 不可覆盖单调守卫","desc":"先做 JSON 快照冻结防篡改，再走审批与单调只拒不放的 checkGuards()，彻底堵死后置钩子绕权漏洞。"},{"node":"sandbox","edge":"d6","tag":"STEP 6","file":"sandbox/sandbox-local/src/index.ts","title":"跨 OS 沙盒隔离执行，回写结果驱动下一轮","desc":"按系统启用 Seatbelt、bwrap/Landlock 或 Windows ACL 并复核软链路径，直至无工具调用且收尾完成。"}]},"boot":{"id":"boot","tab_label":"场景 2：YAML 补丁启动、Cordis 热更新、MCP 集群与 Zstd 会话库","title":"dsh :: cordis_profile_boot_and_sessions","pill":"空根 cordis.yml + 多层 YAML 补丁 → 活体插件热重排与零停机改配","nodes":[{"id":"cli","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 统一 CLI 与 .env 防护","sub":"dsh 入口 · 拦截劫持环境变量","role":"唯一启动器覆盖 Web、桌面、无头、SDK 与 ACP；加载分层 .env 时直接拒绝 PATH、LD_PRELOAD、NODE_OPTIONS、DSH_* 等高危覆写。","files":["apps/cli/src/bin.ts","packages/boot/app-boot/src/index.ts"]},{"id":"patch","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 分层 YAML 补丁栈","sub":"cordis.patch.yml · !!js 表达式","role":"在空白 cordis.yml 上按序叠入内置包（dsh-base + profile）、用户补丁与命令行 --patch，用 --dump-config 一键看清最终插件树。","files":["apps/cli/src/profile-boot.ts","packages/bundle/base/cordis.patch.yml","vendor/include/src/index.ts"]},{"id":"cordis","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. Cordis 内核与热重排","sub":"Fiber 依赖树 · Volatile 热改配","role":"按 static inject 自动挂载插件；支持 HMR 热重载与 .volatile() 原地更新配置字段，不重启正在跑的 Agent 会话。","files":["vendor/cordis/src/fiber.ts","packages/boot/hmr/src/index.ts","packages/boot/plugin-manager/src/index.ts"]},{"id":"mcp","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. MCP 集群与动态扩展","sub":"mcp-manager · cordis_inspect","role":"托管 stdio 与 Streamable HTTP/OAuth MCP 服务（支持按需懒加载），并允许经人工批准动态挂载 Host/Client 运行时插件。","files":["packages/mcp/mcp-manager/src/index.ts","packages/mcp/mcp-client/src/index.ts","packages/extensions/cordis-host-runner/src/index.ts"]},{"id":"gateway","x":312,"y":210,"w":196,"h":80,"accent":"acc1","title":"5. 双面 Typert RPC 网关","sub":"Host ↔ 浏览器/桌面 多路 WS","role":"用 @Remote 装饰器把宿主服务暴露为强类型远端接口，同时通过两套 tsconfig 严格隔离宿主与前端的 Cordis Context 类型合并。","files":["packages/api/gateway/src/index.ts","packages/bundle/web-app/cordis.patch.yml"]},{"id":"session","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 事件溯源会话层（不可变 Zstd JSONL 代际文件 + 读投影缓存）","sub":"副作用前强刷盘 · POSIX flock 写锁 · 纯函数 v0→v4 无损迁移 · 可热换 SQLite 存储","role":"严格保证“模型可见 ⟺ 日志已落盘”：旧版本文件永不就地覆盖，相邻迁移生成新代际文件；写后投影缓存让冷启动列表无需重放全量日志。","files":["packages/session/session-persistence-jsonl/src/index.ts","packages/session/session-checkpoint-policy/src/index.ts","packages/session/session-projection/src/index.ts"]}],"edges":[{"id":"b1","from":"cli","to":"patch","label":"安全环境","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"b2","from":"patch","to":"cordis","label":"叠合补丁","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"b3","from":"cordis","to":"mcp","label":"挂载集群","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"b4","from":"mcp","to":"gateway","label":"@Remote 暴露","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"b5","from":"gateway","to":"session","label":"刷盘落账","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"b6","from":"session","to":"cli","label":"恢复 / 分叉","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"cli","edge":"b1","tag":"STEP 1","file":"apps/cli/src/bin.ts","title":"解析 Profile 并先拦下恶意仓库 `.env`","desc":"防止打开陌生代码仓时被 `.env` 注入 `PATH`、`NODE_OPTIONS` 或证书变量劫持进程。"},{"node":"patch","edge":"b2","tag":"STEP 2","file":"apps/cli/src/profile-boot.ts","title":"按序叠合内置 Bundle 与用户 YAML 补丁","desc":"用扁平声明式 YAML 拼装整个产品形态，随时跑 `--dump-config` 就能看到完整生效配置。"},{"node":"cordis","edge":"b3","tag":"STEP 3","file":"vendor/cordis/src/fiber.ts","title":"挂载 Fiber 依赖树并支持 `.volatile()` 原地改配","desc":"所有注册绑定可逆 `ctx.effect()` 生命周期，热装插件或改配置无需撕毁运行中的对话。"},{"node":"mcp","edge":"b4","tag":"STEP 4","file":"mcp/mcp-manager/src/index.ts","title":"托管 MCP 工具集群与动态扩展插件","desc":"按 `mcp__<server>__<tool>` 命名空间隔离工具，支持按需懒加载减少上下文膨胀。"},{"node":"gateway","edge":"b5","tag":"STEP 5","file":"api/gateway/src/index.ts","title":"通过 Typert RPC 向 Web/桌面提供强类型流接口","desc":"一套宿主服务同时喂给浏览器前端、Electron 44 桌面端以及外部 TS/Python SDK。"},{"node":"session","edge":"b6","tag":"STEP 6","file":"session-persistence-jsonl/src/index.ts","title":"副作用前强刷检查点，不可变 Zstd 代际存盘","desc":"POSIX `flock` 防并发写坏，相邻版本纯迁移保留历史文件，配合投影缓存实现秒级列表加载与分叉。"}]}},"initialFlow":"turn","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"要求高版本 Node.js（开启原生 TS 类型剥离）","badge":"运行时","badgeClass":"pill-blue","desc":"需 Node ^24.22.3 或 >=26.13.1（禁用 strip-types 会构建失败），以及 pnpm@11.28.5 严格供应链白名单。"},{"title":"DeepSeek 原生接口 + 可选 pi-ai 多模型桥接","badge":"模型层","badgeClass":"pill-purple","desc":"原生直连 DeepSeek API/账号，同时借 @earendil-works/pi-ai 路由其他厂商模型，并可选挂载 Claude/Codex 子 Agent SDK。"},{"title":"系统级沙盒原语与原生插件","badge":"底层依赖","badgeClass":"pill-amber","desc":"自带预编译 @deepseek-ai/node-addon-system（Linux landlock-run + POSIX flock）、node-pty、bwrap/Seatbelt/Windows ACL 及 Electron 44。"}],"safety":[{"title":"默认 workspace-write + Fail-Closed 沙盒","badge":"默认开启","badgeClass":"pill-green","desc":"沙盒无法初始化直接报 SANDBOX_UNAVAILABLE 拒跑；fs-sandbox 在落盘前对所有软链目标做规范化复查。"},{"title":"冻结参数 + 不可覆盖单调守卫","badge":"硬不变量","badgeClass":"pill-blue","desc":"参数在策略检查前深度冻结；checkGuards() 永远运行在扩展钩子与审批之后，绝不能被后续插件翻盘放行。"},{"title":"启动期 .env 劫持变量硬拦截","badge":"防投毒","badgeClass":"pill-purple","desc":"任何仓库 .env 中出现 PATH、LD_PRELOAD、DYLD_*、NODE_OPTIONS、DSH_* 或 TLS 覆写均直接拦截拒绝。"}],"limits":[{"title":"同内核 OS 沙盒（未经审计的预览版）","badge":"SAFETY.md","badgeClass":"pill-red","desc":"当前 0.3.0-rc.4 明确标注会破坏性迭代；OS 沙盒共享宿主机内核与读权限（Windows ACL 为部分隔离），强敌对任务仍需外部 VM/容器。"},{"title":"双面类型检查与 Monorepo 构建较重","badge":"研发成本","badgeClass":"pill-amber","desc":"Host 与 Client 分别合并 Cordis Context，需拆分两套 tsconfig + Typert 代码生成，冷态全量类型检查占用 4.5–13 GiB 内存。"},{"title":"流中途硬杀窗口与默认关闭全文检索","badge":"持久化边界","badgeClass":"pill-neutral","desc":"模型流式输出未结算前若进程被强杀不会留下 assistant/attempt；SQLite 全文检索默认关闭需显式补丁开启。"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const FLOWS = DATA.flows;
+  const UI = DATA.ui;
+  let currentFlowKey = DATA.initialFlow;
+  let currentStepIdx = 0;
+  let selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+  let isPlaying = true;
+  let timer = null;
+  let packetPhase = 0;
+  let lastFrame = performance.now();
+
+  const svgEl = document.getElementById("live-svg");
+  const narrEl = document.getElementById("narration-list");
+  const inspectorEl = document.getElementById("inspector-box");
+  const stepCounterEl = document.getElementById("step-counter");
+  const canvasTitleEl = document.getElementById("canvas-title");
+  const flowPillEl = document.getElementById("flow-summary-pill");
+  const btnPlay = document.getElementById("btn-play");
+  const statusIndicator = document.getElementById("status-indicator");
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function accentVar(name) { return "var(--" + name + ")"; }
+  function accentSoftVar(name) { return "var(--" + name + "-soft)"; }
+
+  function visualUnits(str) {
+    let w = 0;
+    for (const ch of String(str)) {
+      w += ch.charCodeAt(0) > 0x2e7f ? 11.2 : 6.4;
+    }
+    return w;
+  }
+
+  function renderFlowSvg() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    canvasTitleEl.textContent = flow.title;
+    flowPillEl.textContent = flow.pill;
+
+    const defs = `
+      <defs>
+        <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--wire)" />
+        </marker>
+        <marker id="arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--acc1)" />
+        </marker>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>`;
+
+    const edgesMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const stroke = isActive ? "var(--acc1)" : "var(--wire)";
+      const width = isActive ? 2.8 : 1.7;
+      const dash = e.dashed ? 'stroke-dasharray="5 5"' : "";
+      const marker = isActive ? "url(#arr-active)" : "url(#arr-idle)";
+      return `<path id="edge-${escHtml(e.id)}" d="${escHtml(e.path)}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash} marker-end="${marker}" />`;
+    }).join("");
+
+    const nodesMarkup = flow.nodes.map((n) => {
+      const isStepActive = step.node === n.id;
+      const isSelected = selectedNodeId === n.id;
+      const stroke = isStepActive ? accentVar(n.accent) : (isSelected ? "var(--acc1)" : "var(--border-strong)");
+      const strokeW = isStepActive ? 2.6 : (isSelected ? 2 : 1.2);
+      const fill = isStepActive ? accentSoftVar(n.accent) : "var(--bg-elev)";
+      const filterAttr = isStepActive ? 'filter="url(#glow)"' : "";
+      return `
+        <g class="node-group" data-node="${escHtml(n.id)}">
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" ${filterAttr} />
+          <rect x="${n.x + 1}" y="${n.y + 12}" width="4" height="${n.h - 24}" rx="2" fill="${accentVar(n.accent)}" />
+          <text x="${n.x + 16}" y="${n.y + 32}" fill="var(--fg)" font-size="14" font-weight="800">${escHtml(n.title)}</text>
+          <text x="${n.x + 16}" y="${n.y + 56}" fill="var(--fg-muted)" font-size="11.5" font-weight="500">${escHtml(n.sub)}</text>
+        </g>`;
+    }).join("");
+
+    const labelsMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const w = Math.max(58, Math.round(visualUnits(e.label) + 18));
+      const h = 21;
+      return `
+        <g>
+          <rect x="${e.lx - w / 2}" y="${e.ly - h / 2}" width="${w}" height="${h}" rx="6"
+            fill="${isActive ? "var(--acc1)" : "var(--bg-elev)"}"
+            stroke="${isActive ? "var(--acc1)" : "var(--border)"}" stroke-width="1" />
+          <text x="${e.lx}" y="${e.ly + 4}" text-anchor="middle"
+            fill="${isActive ? "#ffffff" : "var(--fg-muted)"}" font-size="10.5" font-weight="700">${escHtml(e.label)}</text>
+        </g>`;
+    }).join("");
+
+    const ambientDots = flow.edges.map((e) =>
+      `<circle class="ambient-dot" data-edge="${escHtml(e.id)}" r="3" fill="var(--wire)" opacity="0.55" />`
+    ).join("");
+
+    const packetMarkup = `
+      ${ambientDots}
+      <circle id="packet-trail" r="4.8" fill="var(--acc1)" opacity="0.32" />
+      <circle id="packet-dot" r="6.2" fill="var(--acc1)" filter="url(#glow)" />
+    `;
+
+    svgEl.innerHTML = defs + edgesMarkup + nodesMarkup + labelsMarkup + packetMarkup;
+
+    svgEl.querySelectorAll(".node-group").forEach((g) => {
+      g.addEventListener("click", () => {
+        selectedNodeId = g.getAttribute("data-node");
+        const stepIdx = flow.steps.findIndex((s) => s.node === selectedNodeId);
+        if (stepIdx >= 0) currentStepIdx = stepIdx;
+        renderAllPanel();
+      });
+    });
+
+    updatePacketPosition();
+  }
+
+  function updatePacketPosition() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    const pathEl = svgEl.querySelector('#edge-' + CSS.escape(step.edge));
+    const dot = svgEl.querySelector("#packet-dot");
+    const trail = svgEl.querySelector("#packet-trail");
+    if (pathEl && dot && trail) {
+      const len = pathEl.getTotalLength();
+      const p1 = pathEl.getPointAtLength(len * packetPhase);
+      const p0 = pathEl.getPointAtLength(len * Math.max(0, packetPhase - 0.08));
+      dot.setAttribute("cx", p1.x.toFixed(1));
+      dot.setAttribute("cy", p1.y.toFixed(1));
+      trail.setAttribute("cx", p0.x.toFixed(1));
+      trail.setAttribute("cy", p0.y.toFixed(1));
+    }
+    svgEl.querySelectorAll(".ambient-dot").forEach((ad, idx) => {
+      const eid = ad.getAttribute("data-edge");
+      if (eid === step.edge) {
+        ad.setAttribute("opacity", "0");
+        return;
+      }
+      const ep = svgEl.querySelector('#edge-' + CSS.escape(eid));
+      if (!ep) return;
+      const len = ep.getTotalLength();
+      const ph = (packetPhase * 0.75 + idx * 0.19) % 1;
+      const pt = ep.getPointAtLength(len * ph);
+      ad.setAttribute("cx", pt.x.toFixed(1));
+      ad.setAttribute("cy", pt.y.toFixed(1));
+      ad.setAttribute("opacity", "0.55");
+    });
+  }
+
+  function renderNarration() {
+    const flow = FLOWS[currentFlowKey];
+    stepCounterEl.textContent = UI.stepFmt.replace("{i}", currentStepIdx + 1).replace("{n}", flow.steps.length);
+    narrEl.innerHTML = flow.steps.map((s, idx) => `
+      <div class="narr-item ${idx === currentStepIdx ? "active" : ""}" data-idx="${idx}">
+        <div class="narr-top">
+          <span class="narr-step-tag">${escHtml(s.tag)}</span>
+          <span class="narr-file mono">${escHtml(s.file)}</span>
+        </div>
+        <div class="narr-title">${escHtml(s.title)}</div>
+        <div class="narr-desc">${escHtml(s.desc)}</div>
+      </div>`).join("");
+
+    narrEl.querySelectorAll(".narr-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        currentStepIdx = Number(el.getAttribute("data-idx"));
+        selectedNodeId = flow.steps[currentStepIdx].node;
+        packetPhase = 0;
+        renderAllPanel();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const flow = FLOWS[currentFlowKey];
+    const node = flow.nodes.find((n) => n.id === selectedNodeId) || flow.nodes[0];
+    inspectorEl.innerHTML = `
+      <div class="inspector-k">
+        <span>${escHtml(UI.inspectorLabel)}</span>
+        <span>${escHtml(node.sub)}</span>
+      </div>
+      <div class="inspector-title">${escHtml(node.title)}</div>
+      <div class="inspector-body">${escHtml(node.role)}</div>
+      <div class="file-chips">
+        ${node.files.map((f) => `<span class="file-chip mono">${escHtml(f)}</span>`).join("")}
+      </div>`;
+  }
+
+  function renderAllPanel() {
+    renderFlowSvg();
+    renderNarration();
+    renderInspector();
+  }
+
+  function startLoop() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (!isPlaying) return;
+      const flow = FLOWS[currentFlowKey];
+      currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+      selectedNodeId = flow.steps[currentStepIdx].node;
+      packetPhase = 0;
+      renderAllPanel();
+    }, 3400);
+  }
+
+  function tickPacket(now) {
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    if (isPlaying) {
+      packetPhase = (packetPhase + dt * 0.55) % 1;
+      updatePacketPosition();
+    }
+    requestAnimationFrame(tickPacket);
+  }
+
+  document.querySelectorAll(".seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFlowKey = btn.getAttribute("data-flow");
+      currentStepIdx = 0;
+      selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+      packetPhase = 0;
+      renderAllPanel();
+    });
+  });
+
+  btnPlay.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? UI.pause : UI.play;
+    statusIndicator.innerHTML = isPlaying
+      ? '<span class="pulse"></span> ' + escHtml(UI.liveRunning)
+      : '● ' + escHtml(UI.livePaused);
+  });
+
+  document.getElementById("btn-prev-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx - 1 + flow.steps.length) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  document.getElementById("btn-next-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  if (DATA.adaptive.kind === "learning") {
+    const renderMetrics = (key) => {
+      const rows = DATA.adaptive.metrics[key] || [];
+      const barsEl = document.getElementById("metric-bars");
+      if (!barsEl) return;
+      barsEl.innerHTML = rows.map((r) => `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escHtml(r.label)}</span>
+            <span class="mono" style="color:${escHtml(r.color)};">${escHtml(r.text)}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.min(100, Math.max(0, Number(r.val) || 0))}%;background:${escHtml(r.color)};"></div>
+          </div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".metric-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metric-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMetrics(btn.getAttribute("data-metric"));
+      });
+    });
+    renderMetrics(DATA.adaptive.defaultTab);
+  } else {
+    document.querySelectorAll(".journey-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        document.querySelectorAll(".journey-row").forEach((r) => r.classList.remove("active"));
+        row.classList.add("active");
+      });
+    });
+    const renderBoundaries = (key) => {
+      const items = DATA.adaptive.boundaries[key] || [];
+      const listEl = document.getElementById("bound-list");
+      if (!listEl) return;
+      listEl.innerHTML = items.map((it) => `
+        <div class="bound-item">
+          <div class="bound-item-head">
+            <span class="bound-item-title">${escHtml(it.title)}</span>
+            <span class="pill ${escHtml(it.badgeClass)}" style="margin:0;padding:2px 8px;font-size:11px;">${escHtml(it.badge)}</span>
+          </div>
+          <div class="bound-item-desc">${escHtml(it.desc)}</div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".bound-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bound-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBoundaries(btn.getAttribute("data-bound"));
+      });
+    });
+    renderBoundaries(DATA.adaptive.defaultTab);
+  }
+
+  const btnGems = document.getElementById("btn-toggle-gems");
+  btnGems.addEventListener("click", () => {
+    const cards = Array.from(document.querySelectorAll("details.gem-card"));
+    const allOpen = cards.every((c) => c.open);
+    cards.forEach((c) => { c.open = !allOpen; });
+    btnGems.textContent = allOpen ? UI.expandAll : UI.collapseAll;
+  });
+
+  const btnTheme = document.getElementById("btn-theme");
+  btnTheme.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    btnTheme.textContent = next === "light" ? UI.themeToDark : UI.themeToLight;
+  });
+
+  renderAllPanel();
+  startLoop();
+  requestAnimationFrame(tickPacket);
+})();
+</script>
+</body>
+</html>

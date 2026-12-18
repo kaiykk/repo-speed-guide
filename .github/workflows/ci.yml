@@ -19,7 +19,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run unit & security tests
         run: python3 -m unittest discover -s tests -v
-      - name: Rebuild and audit golden examples
+      - name: Rebuild and strictly audit all bundled example guides
         run: |
-          python3 scripts/build_guide.py -i examples/tadpole.guide.json -o /tmp/tadpole.html --strict-warnings
-          python3 scripts/build_guide.py -i examples/recruitops.guide.json -o /tmp/recruitops.html --strict-warnings
+          for f in examples/*.guide.json; do
+            base="$(basename "$f" .guide.json)"
+            python3 scripts/build_guide.py -i "$f" -o "/tmp/${base}.html" --strict-warnings
+          done

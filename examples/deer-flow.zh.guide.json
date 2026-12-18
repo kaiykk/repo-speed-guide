@@ -1,0 +1,587 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "repo_slug": "bytedance/deer-flow",
+    "repo_name": "DeerFlow 2.x",
+    "commit": "d204b6612da8",
+    "version": "v2.3.0-dev",
+    "mode": "product",
+    "lang": "zh",
+    "badge_letter": "F",
+    "brand_title": "DeerFlow 2.x 速成解读",
+    "page_title": "DeerFlow 2.x — 3 分钟仓库速成可视化解读",
+    "hero_title": "DeerFlow 2.x：字节开源的长程 SuperAgent Harness——虚路径沙盒、并行子 Agent 与缓存友好中间件栈",
+    "hero_lead": "一句话看懂：**DeerFlow 2.x** 是字节跳动从零重写（与 v1 零共享代码）的开源 **SuperAgent 运行时**。它给任意主流大模型配齐了**按线程隔离的虚拟文件系统、可热换的 Docker/K8s/云端沙盒、带确定性验收回执的并行子 Agent、按需加载的 Markdown 技能、前缀缓存友好上下文工程与跨会话记忆（DeerMem）**，同时支持 Next.js Web 面板、终端 TUI、嵌入式 Python SDK 以及飞书/Slack/Telegram 等多通道 IM 机器人。",
+    "theme_default": "light",
+    "pills": [
+      { "text": "长程 SuperAgent Harness · 全栈产品", "tone": "green" },
+      { "text": "Python 3.12 · LangGraph · Next.js 16 · Docker/K8s", "tone": "blue" },
+      { "text": "86.6k ★ · 4,986 文件 · 7 种沙盒后端", "tone": "purple" },
+      { "text": "bytedance/deer-flow · v2.3.0-dev", "tone": "neutral" }
+    ]
+  },
+  "example": {
+    "label": "举个最直观的真实场景：丢给它一份销售表，让它深度分析并出高管报告与图表",
+    "steps": [
+      {
+        "title": "① 上传文件并触发 `/data-analysis` 技能",
+        "body": "在 Web 工作台或飞书群上传 `q1-sales.xlsx`，发一句：“用 `/data-analysis` 对比各区流失率、跑 SQL 统计并输出高管报告与图表”。"
+      },
+      {
+        "title": "② 懒启沙盒 + 并行子 Agent + 确定性验收",
+        "body": "中间件自动建 `/mnt/user-data/*` 虚目录并懒拉 Docker 沙盒；Lead Agent 通过 `task()` 派发多个隔离副手跑 DuckDB/Python，并用校验器验证产物非空且格式合法。"
+      },
+      {
+        "title": "③ 流式交付可预览产物 + 跨会话记住偏好",
+        "body": "SSE 实时展示子任务卡片与 Diff，最终在侧栏直接预览/下载报告；后台 `MemoryMiddleware` 异步把你的分析偏好存入 `DeerMem`。"
+      }
+    ]
+  },
+  "quick_facts": [
+    {
+      "k": "它真正解决什么痛点",
+      "v": "把开源 Manus 级长程任务工程化落地",
+      "d": "一次把“沙盒隔离 + 并行子 Agent + 上下文防爆 + 技能懒加载 + 多端接入”全配齐，开箱即自托管。"
+    },
+    {
+      "k": "最适合谁来深读",
+      "v": "做复杂长程 Agent 的工程团队",
+      "d": "学习如何围绕 LLM 前缀缓存设计 20 层中间件、如何做虚拟路径跨云沙盒抽象的绝佳范本。"
+    },
+    {
+      "k": "部署与硬件门槛",
+      "v": "推荐 8 vCPU / 16 GB + Docker",
+      "d": "支持全栈 Docker Compose / K8s Helm，也可用 `deerflow-harness[tui]` 纯终端嵌入式单跑。"
+    },
+    {
+      "k": "架构干净度",
+      "v": "CI AST 硬锁 Harness 与 App 单向边界",
+      "d": "可独立发布的 `deerflow-harness` 永不反向导入 Web Gateway，扩展靠零依赖 `extension-api`。"
+    }
+  ],
+  "live_panel": {
+    "title": "活的系统运转面板：看透并行子 Agent 沙盒链与前缀缓存中间件栈",
+    "subtitle": "绕开 4,986 个文件的前端模板与翻译——切换两条核心运转主链，点击模块直达真实源码。",
+    "flows": [
+      {
+        "id": "subagent",
+        "tab_label": "场景 1：Lead Agent → 并行子 Agent 委派 → 虚路径沙盒执行 → 产物交付",
+        "canvas_title": "deerflow :: lead_subagent_sandbox_flow",
+        "summary_pill": "网关内嵌 RunManager → 隔离副手并行干活 → 确定性校验产物回执",
+        "nodes": [
+          {
+            "id": "gw",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. Gateway 与内嵌运行器",
+            "sub": "FastAPI · LangGraph SSE 兼容",
+            "role": "Nginx (:2026) 将 /api/langgraph/* 路由给 Gateway 内嵌的 RunManager + StreamBridge，无需单起 LangGraph Server 即可兼容全套 SDK。",
+            "files": ["backend/app/gateway/routers/thread_runs.py", "backend/packages/harness/deerflow/runtime/runs/manager.py"]
+          },
+          {
+            "id": "lead",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. Lead Agent 装配器",
+            "sub": "模型容灾 · 工具与技能鉴权",
+            "role": "解析模型推理协议与回退链路，合并内置/MCP 工具，将约 20 层中间件编织成一个基于 ThreadState 的编译态图。",
+            "files": ["backend/packages/harness/deerflow/agents/lead_agent/agent.py", "backend/packages/harness/deerflow/agents/thread_state.py"]
+          },
+          {
+            "id": "task",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. 子 Agent 委派 (`task`)",
+            "sub": "最多 3 路并发 · 隔离/快照模式",
+            "role": "校验子 Agent 类型（general-purpose/bash）与上下文模式（isolated 或 snapshot），限制并发数并向根流发送 task_* 实时进度。",
+            "files": ["backend/packages/harness/deerflow/tools/builtins/task_tool.py", "backend/packages/harness/deerflow/agents/middlewares/subagent_limit_middleware.py"]
+          },
+          {
+            "id": "exec",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 隔离执行与确定性验收",
+            "sub": "独立事件循环 · 校验产物格式",
+            "role": "在独立事件循环与服务端 execution_id 下跑子图，自带循环/预算保护，并以确定性检查（测试通过/JSON/CSV/标题）核验产出。",
+            "files": ["backend/packages/harness/deerflow/subagents/executor.py"]
+          },
+          {
+            "id": "sandbox",
+            "slot": "mid-mid",
+            "accent": "acc1",
+            "title": "5. 虚路径多云沙盒层",
+            "sub": "/mnt/user-data/* · 7 种后端",
+            "role": "所有工具只认 /mnt/user-data/* 与 /mnt/skills 虚路径，底层可无缝切 Local、Docker/K8s AIO、veFaaS、E2B、OpenSandbox、Boxd 与 Tenki。",
+            "files": ["backend/packages/harness/deerflow/sandbox/middleware.py", "backend/packages/harness/deerflow/sandbox/tools.py", "backend/packages/harness/deerflow/community/aio_sandbox/aio_sandbox_provider.py"]
+          },
+          {
+            "id": "artifact",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 产物登记、远程输出回传与 Next.js 三栏实时预览",
+            "sub": "present_files 注册产出 · 释放沙盒自动镜像回线程目录 · 支持 Web / TUI / 飞书等 6 大 IM 交付",
+            "role": "将 /mnt/user-data/outputs 里的报告、代码或图表登记到 ThreadState.artifacts，并通过 Gateway 路由直接提供前端预览与下载。",
+            "files": ["backend/packages/harness/deerflow/tools/builtins/present_file_tool.py", "backend/app/gateway/routers/artifacts.py", "frontend/src/components/workspace/chats/chat-box.tsx"]
+          }
+        ],
+        "edges": [
+          { "id": "f1", "from": "gw", "to": "lead", "label": "SSE 流请求" },
+          { "id": "f2", "from": "lead", "to": "task", "label": "拆分子任务" },
+          { "id": "f3", "from": "task", "to": "exec", "label": "并发限流" },
+          { "id": "f4", "from": "exec", "to": "sandbox", "label": "虚路径调用" },
+          { "id": "f5", "from": "sandbox", "to": "artifact", "label": "验收回传" },
+          { "id": "f6", "from": "artifact", "to": "gw", "label": "实时预览", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "gw",
+            "edge": "f1",
+            "tag": "STEP 1",
+            "file": "gateway/routers/thread_runs.py",
+            "title": "清洗外部不可信字段，内嵌拉起流式运行",
+            "desc": "拒绝外部伪造 system/developer 角色并擦除服务端私有键，零额外部署兼容 LangGraph SDK。"
+          },
+          {
+            "node": "lead",
+            "edge": "f2",
+            "tag": "STEP 2",
+            "file": "lead_agent/agent.py",
+            "title": "按线程装配模型、工具与 20 层中间件栈",
+            "desc": "完成工具/技能鉴权与容灾模型绑定，编译进入长程规划与执行主图。"
+          },
+          {
+            "node": "task",
+            "edge": "f3",
+            "tag": "STEP 3",
+            "file": "tools/builtins/task_tool.py",
+            "title": "通过 `task()` 并行派发最多 3 个子 Agent",
+            "desc": "支持全隔离或携带当前上下文快照（snapshot）交接，实时推送子任务卡片到主界面。"
+          },
+          {
+            "node": "exec",
+            "edge": "f4",
+            "tag": "STEP 4",
+            "file": "subagents/executor.py",
+            "title": "独立运行子图，并用硬规则验收结果",
+            "desc": "不盲信副手口头自报“已完成”，而是核对工具回执、单测结果与 JSON/CSV/Markdown 文件结构。"
+          },
+          {
+            "node": "sandbox",
+            "edge": "f5",
+            "tag": "STEP 5",
+            "file": "sandbox/middleware.py",
+            "title": "懒申请隔离容器，统一映射 `/mnt/user-data/*`",
+            "desc": "按 `(sandbox.id, path)` 串行化文本替换防并发写花，路径穿越和越界访问直接拦截。"
+          },
+          {
+            "node": "artifact",
+            "edge": "f6",
+            "tag": "STEP 6",
+            "file": "gateway/routers/artifacts.py",
+            "title": "镜像远端沙盒产物，三栏工作台直接预览下载",
+            "desc": "沙盒释放前自动同步输出文件回线程目录，Web、TUI 与飞书/Slack 共享同一份交付物。"
+          }
+        ]
+      },
+      {
+        "id": "context",
+        "tab_label": "场景 2：前缀缓存中间件栈、渐进式技能/MCP 与 DeerMem 长期记忆",
+        "canvas_title": "deerflow :: context_skills_and_deermem",
+        "summary_pill": "保字节级静态前缀吃满缓存 → 技能/MCP 懒加载 → 摘要压缩不丢目标 → 异步记记忆",
+        "nodes": [
+          {
+            "id": "guard",
+            "slot": "top-left",
+            "accent": "acc5",
+            "title": "1. 数据、上传与护栏层",
+            "sub": "上传提纲 · Guardrail · HITL",
+            "role": "建线程目录、注入上传文件提纲，在工具执行前过策略护栏、可选人工审批与统一错误信封包装。",
+            "files": ["backend/packages/harness/deerflow/agents/middlewares/uploads_middleware.py", "backend/packages/harness/deerflow/guardrails/middleware.py", "backend/packages/harness/deerflow/approvals/middleware.py"]
+          },
+          {
+            "id": "dynctx",
+            "slot": "top-mid",
+            "accent": "acc1",
+            "title": "2. 前缀缓存友好动态注入",
+            "sub": "静态 System Prompt + 冻结提醒",
+            "role": "保持基础系统提示词字节级不变以吃满厂商 Prefix Cache；日期、记忆与项目文档作为冻结瞬态提醒追加，绝不破坏前缀缓存。",
+            "files": ["backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py", "backend/packages/harness/deerflow/agents/lead_agent/prompt.py"]
+          },
+          {
+            "id": "skills",
+            "slot": "top-right",
+            "accent": "acc4",
+            "title": "3. 渐进式技能与延迟 MCP",
+            "sub": "describe_skill · tool_search",
+            "role": "首轮只放轻量索引；命中 `/skill` 或模型调 `describe_skill` 才读全文，延迟 MCP Schema 仅在 `tool_search` 激活后才进图状态。",
+            "files": ["backend/packages/harness/deerflow/skills/describe.py", "backend/packages/harness/deerflow/agents/middlewares/skill_activation_middleware.py", "backend/packages/harness/deerflow/tools/builtins/tool_search.py"]
+          },
+          {
+            "id": "compact",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 持久上下文与历史摘要",
+            "sub": "先抽目标/账本再压缩旧轮次",
+            "role": "压缩历史前先把活跃 `/goal`、子任务账本与已载技能存入检查点通道，压缩后再以冻结块重注，长任务百轮不迷航。",
+            "files": ["backend/packages/harness/deerflow/agents/middlewares/durable_context_middleware.py", "backend/packages/harness/deerflow/agents/middlewares/summarization_middleware.py"]
+          },
+          {
+            "id": "safety",
+            "slot": "mid-mid",
+            "accent": "acc5",
+            "title": "5. 防死循环、预算与澄清尾层",
+            "sub": "哈希去重 · 预算软着陆 · 追问中断",
+            "role": "用工具调用哈希抓原地打转，触达 Token 上限时剥离 tool_calls 优雅总结；最末层 ClarificationMiddleware 支持干净暂停向用户追问。",
+            "files": ["backend/packages/harness/deerflow/agents/middlewares/loop_detection_middleware.py", "backend/packages/harness/deerflow/agents/middlewares/token_budget_middleware.py", "backend/packages/harness/deerflow/agents/middlewares/clarification_middleware.py"]
+          },
+          {
+            "id": "memory",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 异步跨会话长期记忆（`DeerMem` · SQLite FTS5/BM25 + 分片 Markdown）",
+            "sub": "防抖抽取 · PII 脱敏 · 作用域/持久性写入门禁 · 支持热换 mem0 / Honcho / OpenViking",
+            "role": "每轮结束后防抖抽取高价值长期事实，经写门禁过滤噪音并存为人类可读的分片 Markdown + 本地 FTS5 索引。",
+            "files": ["backend/packages/harness/deerflow/agents/middlewares/memory_middleware.py", "backend/packages/harness/deerflow/agents/memory/backends/deermem/deer_mem.py"]
+          }
+        ],
+        "edges": [
+          { "id": "m1", "from": "guard", "to": "dynctx", "label": "安全预检" },
+          { "id": "m2", "from": "dynctx", "to": "skills", "label": "保前缀缓存" },
+          { "id": "m3", "from": "skills", "to": "compact", "label": "按需载Schema" },
+          { "id": "m4", "from": "compact", "to": "safety", "label": "保目标压缩" },
+          { "id": "m5", "from": "safety", "to": "memory", "label": "防抖异步记" },
+          { "id": "m6", "from": "memory", "to": "dynctx", "label": "下轮召回", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "guard",
+            "edge": "m1",
+            "tag": "STEP 1",
+            "file": "guardrails/middleware.py",
+            "title": "初始化线程目录、上传提纲与工具前护栏",
+            "desc": "先过策略护栏与可选人工审批，并附带离线 SkillScan 扫描防恶意技能写入。"
+          },
+          {
+            "node": "dynctx",
+            "edge": "m2",
+            "tag": "STEP 2",
+            "file": "dynamic_context_middleware.py",
+            "title": "静态系统提示词 + 冻结提醒，死保前缀缓存",
+            "desc": "杜绝每轮把当前时间或记忆插进系统提示词开头导致 KV Prefix Cache 全量失效。"
+          },
+          {
+            "node": "skills",
+            "edge": "m3",
+            "tag": "STEP 3",
+            "file": "tools/builtins/tool_search.py",
+            "title": "渐进加载 Skill 全文与延迟 MCP Schema",
+            "desc": "避免一开场把几十个 MCP 和技能全倒进上下文，只在真正需要时动态提升进状态。"
+          },
+          {
+            "node": "compact",
+            "edge": "m4",
+            "tag": "STEP 4",
+            "file": "durable_context_middleware.py",
+            "title": "先锁目标与账本，再做历史摘要压缩",
+            "desc": "保证多轮压缩后 Agent 依然清清楚楚记得 `/goal`、子任务进展与已加载技能路径。"
+          },
+          {
+            "node": "safety",
+            "edge": "m5",
+            "tag": "STEP 5",
+            "file": "loop_detection_middleware.py",
+            "title": "死循环检测、Token 软着陆与模糊澄清暂停",
+            "desc": "触达预算上限时不直接粗暴报错，而是剥掉工具调用让模型吐出一份完整收尾总结。"
+          },
+          {
+            "node": "memory",
+            "edge": "m6",
+            "tag": "STEP 6",
+            "file": "deermem/deer_mem.py",
+            "title": "防抖脱敏写入 DeerMem，供未来会话召回",
+            "desc": "过作用域与持久性门禁后落盘本地 Markdown + SQLite FTS5，也支持一键切 mem0/Honcho。"
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": {
+    "title": "最值得抄作业的 3 个设计亮点",
+    "subtitle": "默认只露 1~2 句人话精华；展开看它怎么在工程上把长程 SuperAgent 做稳、做省、做可扩展。",
+    "items": [
+      {
+        "title": "从零重写 v2 的单向边界：CI AST 硬锁 Harness 独立性 + 网关内嵌零多余服务",
+        "oneliner": "把可独立发布的 `deerflow-harness`、零依赖 `extension-api` 和 Web/IM 宿主彻底拆开，用 CI 解析 AST 禁止反向导入；同时网关内嵌 `RunManager`，零额外 LangGraph Server 就完全兼容 LangGraph SDK。",
+        "why_title": "🎯 为什么这套拆分极其省心？",
+        "why_body": "`backend/tests/test_harness_boundary.py` 直接扫抽象语法树锁死 `deerflow.*` 永不导入 `app.*`，所以同一套引擎既能跑在 Docker Web 集群里，也能用 `uv pip install deerflow-harness[tui]` 当轻量终端客户端或嵌入式 Python SDK 单跑，不拖泥带水。",
+        "copy_title": "💡 怎么抄到你的 Agent 项目里？",
+        "copy_body": "早早把**Agent 内核库**和**Web/IM 宿主壳**拆成独立包，并用一条 30 行的 AST 单测在 CI 里锁死单向依赖，否则三个月后必然缠成一团剪不开的意大利面。",
+        "source_files": ["backend/packages/harness/deerflow/agents/lead_agent/agent.py", "backend/packages/harness/deerflow/runtime/runs/manager.py", "backend/tests/test_harness_boundary.py"],
+        "doc_refs": ["docs/ARCHITECTURE.md", "backend/docs/ARCHITECTURE.md"]
+      },
+      {
+        "title": "虚路径多云沙盒抽象 + 带确定性验收回执的隔离并行子 Agent",
+        "oneliner": "所有工具只认 `/mnt/user-data/*` 虚路径，底层可无缝切换 7 种本地/容器/云沙盒；子 Agent 跑在独立事件循环里，并用测试/JSON/CSV/标题确定性校验器取代盲信大模型口头汇报。",
+        "why_title": "🎯 它解决什么真实线上灾难？",
+        "why_body": "长程任务最怕两件事：一是换云厂商沙盒就要重写全套文件工具，二是子 Agent 嘴硬说“报告写完了”结果交个空文件。DeerFlow 用统一虚路径与懒启动温池屏蔽 7 种沙盒，并在 `SubagentExecutor` 里用服务端 `execution_id` 防 ID 碰撞、用确定性验收规则验真产物。",
+        "copy_title": "💡 怎么抄到你的系统里？",
+        "copy_body": "给 Agent 工具暴露**逻辑虚路径**而非真实宿主机路径；给每个子 Agent 委派接口加上可选的**确定性验收条件**（文件存在、JSON 合法、测试全绿），验收不过直接打回。",
+        "source_files": ["backend/packages/harness/deerflow/sandbox/sandbox.py", "backend/packages/harness/deerflow/sandbox/middleware.py", "backend/packages/harness/deerflow/subagents/executor.py"],
+        "doc_refs": ["docs/guide/sandbox.md", "docs/guide/subagents.md"]
+      },
+      {
+        "title": "围绕 Prefix Cache 设计的 20 层中间件栈 + 渐进式 Skill/MCP 懒加载",
+        "oneliner": "把静态 System Prompt 锁死字节不变，动态日期/记忆/压缩状态全走冻结增量提醒，技能和 MCP Schema 平时只放目录索引、用到才加载——把长程百轮任务的缓存命中率拉满。",
+        "why_title": "🎯 省钱又防退化的关键细节",
+        "why_body": "很多长程框架每轮动态拼时间、记忆和几十个工具 Schema，导致每次请求都白白穿透厂商的 KV Prefix Cache。DeerFlow 通过 `DynamicContextMiddleware` + `DurableContextMiddleware` + `tool_search` 把“不动的前缀”和“增量动态块”彻底分层，既省 Token 又避免压缩后丢失 `/goal` 目标。",
+        "copy_title": "💡 怎么抄到你的 Agent 里？",
+        "copy_body": "检查你的 Prompt 拼装顺序：**把静态指令与基础工具放最前且逐字节不动**，日期/记忆/压缩摘要作为追加冻结块放后面，冷门技能和 MCP 一律走“先搜索引 → 按需加载全文”。",
+        "source_files": ["backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py", "backend/packages/harness/deerflow/agents/middlewares/durable_context_middleware.py", "backend/packages/harness/deerflow/tools/builtins/tool_search.py"],
+        "doc_refs": ["docs/guide/context.md", "docs/guide/skills-and-tools.md", "docs/guide/memory.md"]
+      }
+    ]
+  },
+  "adaptive_section": {
+    "nav_label": "旅程与边界",
+    "kicker": "END-TO-END USER JOURNEY & HARD BOUNDARIES",
+    "title": "从部署到长程任务交付的 6 步旅程，以及安全与资源硬边界",
+    "subtitle": "左边看真实端到端工作流，右边一眼摸清依赖、沙盒安全边界与部署踩坑点。",
+    "journey": [
+      {
+        "badge": "Step 1",
+        "tone": "purple",
+        "name": "向导初始化与环境体检",
+        "desc": "运行 `make setup` 生成 `config.yaml` 和 `.env`，`make doctor` 体检模型与沙盒配置，首次进 `/setup` 建本地管理员账号。",
+        "chips": ["入口：`Makefile`", "Nginx 默认仅监听 `127.0.0.1:2026`"],
+        "source_files": ["Makefile", "backend/app/gateway/app.py"]
+      },
+      {
+        "badge": "Step 2",
+        "tone": "blue",
+        "name": "开线程、传文件并设定 `/goal` 或 `/skill`",
+        "desc": "上传 PDF/XLSX/CSV 原子暂存并可选转 Markdown，显式挂 `/goal` 目标或 `/data-analysis` 技能。",
+        "chips": ["上传：`backend/app/gateway/routers/uploads.py`", "自动注入文件提纲"],
+        "source_files": ["backend/app/gateway/routers/uploads.py"]
+      },
+      {
+        "badge": "Step 3",
+        "tone": "blue",
+        "name": "Lead Agent 流式规划与上下文治理",
+        "desc": "前端借 `@langchain/langgraph-sdk` 订阅流式规划、待办进度与上下文用量，静默吃满 Prefix Cache。",
+        "chips": ["前端流：`frontend/src/core/threads/hooks.ts`", "零外置 LangGraph 服务"],
+        "source_files": ["frontend/src/core/threads/hooks.ts"]
+      },
+      {
+        "badge": "Step 4",
+        "tone": "green",
+        "name": "懒载技能/MCP + 并行子 Agent 沙盒实操",
+        "desc": "按需拉起 Docker/云沙盒与最多 3 路并行子 Agent 写代码、查网页、跑脚本，支持可选人工审批卡。",
+        "chips": ["子 Agent：`backend/packages/harness/deerflow/subagents/executor.py`", "确定性产物校验"],
+        "source_files": ["backend/packages/harness/deerflow/subagents/executor.py"]
+      },
+      {
+        "badge": "Step 5",
+        "tone": "amber",
+        "name": "模糊澄清、目标自检与产物交付",
+        "desc": "信息不足时干净暂停追问；启用 `/goal` 后自动复核证据直至达标（默认上限 8 轮），在侧栏直接预览下载产物。",
+        "chips": ["澄清：`backend/packages/harness/deerflow/agents/middlewares/clarification_middleware.py`", "产物路由：`artifacts.py`"],
+        "source_files": ["backend/packages/harness/deerflow/agents/middlewares/clarification_middleware.py"]
+      },
+      {
+        "badge": "Step 6",
+        "tone": "amber",
+        "name": "异步记忆沉淀与 TUI / 6 大 IM 同步",
+        "desc": "`MemoryMiddleware` 防抖落盘 `DeerMem`，同一套线程与 Agent 可在 TUI、飞书、Slack、Telegram、钉钉、企微继续对话。",
+        "chips": ["多通道：`backend/app/channels/manager.py`", "TUI：`deerflow/tui/__init__.py`"],
+        "source_files": ["backend/app/channels/manager.py"]
+      }
+    ],
+    "boundaries_title": "外部依赖、沙盒安全护栏与已知限制",
+    "boundaries_note": "全部核对自 `docs/guide/security.md`、`docs/guide/sandbox.md`、`docs/guide/deployment.md` 与 `config.example.yaml`",
+    "boundary_tabs": [
+      {
+        "id": "deps",
+        "label": "🔌 外部依赖与环境",
+        "items": [
+          { "title": "需 100k+ 长上下文与强工具调用模型", "badge": "模型层", "badge_tone": "blue", "desc": "模型中立（OpenAI、Anthropic、DeepSeek、豆包/火山、BytePlus、Ollama），但长程多步规划强依赖强推理与视觉模型。" },
+          { "title": "Python 3.12 (uv) + Node 22 (pnpm) + Nginx + Docker", "badge": "基础栈", "badge_tone": "purple", "desc": "隔离 AIO 沙盒推荐 Docker Compose v2.24+ 或 K8s Helm；多实例部署可选外置 PostgreSQL 与 Redis Streams。" },
+          { "title": "丰富的可选搜索、云沙盒与记忆生态", "badge": "可选扩展", "badge_tone": "green", "desc": "支持 Tavily/InfoQuest/Jina/Firecrawl 搜索抓取、veFaaS/E2B/OpenSandbox/Boxd 云沙盒、mem0/Honcho/OpenViking 记忆与 6 大 IM。" }
+        ]
+      },
+      {
+        "id": "safety",
+        "label": "🛡️ 沙盒与安全护栏",
+        "items": [
+          { "title": "默认仅本机回环 + 清洗外部伪造角色", "badge": "入口防线", "badge_tone": "green", "desc": "Nginx 仅监听 127.0.0.1:2026，Gateway :8001 不外露；外部请求夹带 system/developer 角色直接 HTTP 400 拒收。" },
+          { "title": "容器去权 + 路径穿越硬拦截 + SkillScan", "badge": "隔离防线", "badge_tone": "blue", "desc": "本地模式默认禁 host bash；AIO 容器剥离多余 Linux 权限并拦截 .. / $VAR 穿越；安装技能需过离线+LLM 双重安全扫描。" },
+          { "title": "注意：HITL 人工审批默认关闭", "badge": "关键提示", "badge_tone": "amber", "desc": "虽然内建 ToolApprovalMiddleware，但默认未开启；且 Gateway 管理员账号等价于宿主机执行权限（可注册 stdio MCP）。" }
+        ]
+      },
+      {
+        "id": "limits",
+        "label": "⚠️ 已知局限与部署避坑",
+        "items": [
+          { "title": "内存与 Token 消耗门槛较高", "badge": "资源门槛", "badge_tone": "amber", "desc": "官方推荐至少 8 vCPU / 16 GB 内存（2C4G 跑不动多 Agent 容器）；`token_budget` 默认关闭，长程并发任务建议显式设预算上限。" },
+          { "title": "定位于受信任内网/本机自托管", "badge": "暴露面", "badge_tone": "red", "desc": "公网或局域网开放前必须外挂 IP ACL 与鉴权网关，并严禁使用宿主机 Docker-socket DooD 挂载。" },
+          { "title": "云沙盒视图隔离与 NFS 限制", "badge": "持久化边界", "badge_tone": "neutral", "desc": "拷贝型云沙盒无法与不同技能视图的受限子 Agent 共享容器；`DeerMem` 的 SQLite FTS5 WAL 索引在多实例下须放本地盘而非 NFS。" }
+        ]
+      }
+    ]
+  },
+  "repo_map": {
+    "title": "去噪版「仓库地图」：4,986 个文件一眼切出核心引擎",
+    "subtitle": "绕开多语 README、Shadcn 生成组件与 Helm 打包文件，真正核心全在 `backend/packages/harness/deerflow/`。",
+    "core": {
+      "title": "🔥 核心 Harness 引擎（必看）",
+      "badge": "harness/deerflow",
+      "items": [
+        {
+          "name": "1. Lead Agent、线程状态与内嵌运行器",
+          "role": "编译主图、`ThreadState` 归约器与零外置服务的流式 `RunManager`。",
+          "files": ["backend/packages/harness/deerflow/agents/lead_agent/agent.py", "backend/packages/harness/deerflow/agents/thread_state.py", "backend/packages/harness/deerflow/runtime/runs/manager.py"]
+        },
+        {
+          "name": "2. 并行子 Agent 与虚路径沙盒",
+          "role": "`task()` 委派、确定性产物验收、虚拟路径映射与 Docker/K8s AIO 提供方。",
+          "files": ["backend/packages/harness/deerflow/subagents/executor.py", "backend/packages/harness/deerflow/sandbox/sandbox.py", "backend/packages/harness/deerflow/sandbox/middleware.py", "backend/packages/harness/deerflow/community/aio_sandbox/aio_sandbox_provider.py"]
+        },
+        {
+          "name": "3. 前缀缓存中间件、渐进技能与 DeerMem",
+          "role": "动态提醒注入、持久化压缩、技能/MCP 懒发现与本地 FTS5 记忆引擎。",
+          "files": ["backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py", "backend/packages/harness/deerflow/skills/describe.py", "backend/packages/harness/deerflow/agents/memory/backends/deermem/deer_mem.py"]
+        }
+      ]
+    },
+    "ext": {
+      "title": "🧩 网关、前端、IM 与内置技能",
+      "badge": "按需看",
+      "items": [
+        {
+          "name": "FastAPI 网关与 6 大 IM 通道",
+          "role": "LangGraph 兼容 SSE 路由、文件上传/产物下载与飞书/Slack/Telegram 桥接。",
+          "files": ["backend/app/gateway/app.py", "backend/app/gateway/routers/thread_runs.py", "backend/app/channels/manager.py"]
+        },
+        {
+          "name": "Next.js 16 三栏工作台与 TUI",
+          "role": "流式聊天、子任务与产物预览界面，以及纯终端 `deerflow` TUI。",
+          "files": ["frontend/src/core/threads/hooks.ts", "frontend/src/components/workspace/chats/chat-box.tsx", "backend/packages/harness/deerflow/tui/__init__.py"]
+        },
+        {
+          "name": "内置公共技能包",
+          "role": "数据分析、视频生成等开箱即用的 `SKILL.md` 技能目录。",
+          "files": ["skills/public/data-analysis/SKILL.md", "skills/public/video-generation/SKILL.md"]
+        }
+      ]
+    },
+    "skip": {
+      "title": "🧹 直接跳过",
+      "badge": "生成与运维",
+      "items": [
+        {
+          "name": "`frontend/src/components/ui/` 与 `ai-elements/`",
+          "role": "自动生成的 Shadcn 与 Vercel AI Elements 基础组件。"
+        },
+        {
+          "name": "多语言 README 翻译与容器编排",
+          "role": "`README_{zh,ja,fr,ru,pt,ko}.md`、`deploy/helm/`、`docker/` 胶水配置。"
+        },
+        {
+          "name": "3,000 行全量配置参考",
+          "role": "`backend/docs/CONFIGURATION.md` 仅在查具体配置项时当字典翻。"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "title": "同类产品对比：DeerFlow 2.x vs OpenClaw vs Manus 等闭源产品 vs 裸 LangGraph",
+    "subtitle": "一眼看清 DeerFlow 2.x 在“自托管 Manus 级通用 SuperAgent”赛道上的位置。",
+    "columns": ["产品 / 方案", "核心定位", "沙盒与多 Agent 能力", "扩展与自托管", "什么情况选它"],
+    "rows": [
+      {
+        "name": "DeerFlow 2.x（本仓库）",
+        "tag": "开源自托管 SuperAgent Harness",
+        "highlight": true,
+        "cells": [
+          "面向研究、编程、创作的**全功能长程 Agent 工作台**（Web + TUI + IM）",
+          "**7 种可换沙盒** + 虚路径 + 并行子 Agent 确定性验收 + 缓存友好中间件",
+          "MIT 全开源、`extension-api` 扩展、模型中立且支持企业多用户",
+          "团队或开发者想要一个代码透明、可私有化部署的开源 Manus 替代品"
+        ]
+      },
+      {
+        "name": "OpenClaw",
+        "tag": "个人常驻多通道 AI 助理",
+        "cells": [
+          "以 20+ 聊天软件与手机/电脑伴生设备为核心的日常私人助手",
+          "强在跨通道配对与伴生设备节点控制，较轻于结构化并行研究子图验收",
+          "极丰富社区技能与通道生态，主打个人日常随身体验",
+          "想在 WhatsApp/Telegram/手机上随时差遣一个个人数字分身"
+        ]
+      },
+      {
+        "name": "Manus 等闭源 SuperAgent",
+        "tag": "托管 SaaS 通用智能体",
+        "cells": [
+          "云端开箱即用的商业通用长程任务平台",
+          "托管云微虚拟机体验流畅，但沙盒、提示词与记忆全黑盒不可改",
+          "零运维，但数据出境、模型与账单强绑定单一厂商",
+          "普通终端用户只想零部署立刻跑几个调研/PPT 任务"
+        ]
+      },
+      {
+        "name": "裸 LangGraph",
+        "tag": "底层有状态图编排库",
+        "cells": [
+          "Python/TS 底层状态机开发框架（DeerFlow 本身基于它构建）",
+          "灵活性最高，但沙盒、子 Agent 验收、压缩中间件、UI 与 IM 全要从零写",
+          "完全代码掌控，但做到生产级工作台的研发成本极高",
+          "要为特定垂直业务从零定制极精简的专用状态机"
+        ]
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "30 分钟速成读码路线：顺着这 5 步吃透 DeerFlow 2.x",
+    "subtitle": "跳过前端组件库与配置字典，这 5 个核心文件就能讲清整套长程 Harness。",
+    "steps": [
+      {
+        "label": "拓扑结构与 CI 边界红线",
+        "files": ["docs/ARCHITECTURE.md", "backend/tests/test_harness_boundary.py"],
+        "desc": "先锁死 Nginx → Gateway → 内嵌 Harness 的拓扑，以及禁止反向导入的 AST 守卫。",
+        "time": "约 5 分钟"
+      },
+      {
+        "label": "Lead Agent 与 20 层中间件拼装",
+        "files": ["backend/packages/harness/deerflow/agents/lead_agent/agent.py", "backend/packages/harness/deerflow/agents/thread_state.py"],
+        "desc": "看模型解析、工具鉴权与全部中间件如何编织进一个编译好的 LangGraph。",
+        "time": "约 7 分钟"
+      },
+      {
+        "label": "并行子 Agent 与确定性验收",
+        "files": ["backend/packages/harness/deerflow/tools/builtins/task_tool.py", "backend/packages/harness/deerflow/subagents/executor.py"],
+        "desc": "学独立事件循环、上下文 `snapshot` 交接与硬核产物验收回执。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "虚路径沙盒与 AIO 容器生命周期",
+        "files": ["backend/packages/harness/deerflow/sandbox/sandbox.py", "backend/packages/harness/deerflow/sandbox/middleware.py"],
+        "desc": "看懒启动沙盒、`/mnt/user-data/*` 虚路径映射与故障隔离机制。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "前缀缓存注入、懒技能与 DeerMem",
+        "files": ["backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py", "backend/packages/harness/deerflow/skills/describe.py", "backend/packages/harness/deerflow/agents/memory/backends/deermem/deer_mem.py"],
+        "desc": "吃透保缓存上下文工程、技能懒加载与本地 SQLite FTS5 长期记忆。",
+        "time": "约 6 分钟"
+      }
+    ],
+    "quickstart": {
+      "title": "⚡ Docker 一键全栈或纯终端 TUI 启动",
+      "intros": [
+        "推荐 Docker 全栈启动（Nginx `:2026` + Gateway `:8001` + 前端 `:3000`），或纯终端无服务直跑："
+      ],
+      "cmd": "git clone https://github.com/bytedance/deer-flow.git\ncd deer-flow\nmake setup && make docker-init && make docker-start\nmake doctor   # 打开 http://localhost:2026\n\n# 或纯终端 TUI（免起 Docker / Web 服务）：\nuv pip install 'deerflow-harness[tui]'\ndeerflow",
+      "note": "全栈 Docker 多 Agent 并发建议 8 vCPU / 16 GB 内存；单人轻体验直接跑 `deerflow` TUI 最省事。"
+    }
+  }
+}

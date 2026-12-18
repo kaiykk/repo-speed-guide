@@ -1,0 +1,570 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "repo_slug": "hindsightai/hindsight",
+    "repo_name": "Hindsight",
+    "commit": "b671bd3c3088",
+    "version": "v1.3.2",
+    "mode": "learning",
+    "lang": "en",
+    "badge_letter": "H",
+    "brand_title": "Hindsight Speed-Guide",
+    "page_title": "Hindsight — 3-Minute Visual Repo Guide",
+    "hero_title": "Hindsight: Biomimetic Agent Memory in One PostgreSQL DB — Where an 0.8B Decision Model Judges and the LLM Only Writes",
+    "hero_lead": "In one sentence: **Hindsight** is an open-source, PostgreSQL-native memory engine built so AI agents actually *learn* over time instead of retrieving flat chat chunks. It splits memory into **facts → evidence-backed observations → living mental-model pages**, runs **4 parallel retrieval arms** (semantic, BM25, graph, temporal) inside a single database, and offloads micro-judgments to an open **0.8B System-1 decision model**—hitting **94.6% on LongMemEval-S** and **64.1% on 10M-token BEAM**.",
+    "theme_default": "light",
+    "pills": [
+      { "text": "Agent Memory Engine + Open Benchmarks", "tone": "blue" },
+      { "text": "PostgreSQL + pgvector · Zero Graph DB", "tone": "green" },
+      { "text": "74.6k ★ · 5,932 Files · 0.8B Decision Model", "tone": "purple" },
+      { "text": "hindsightai/hindsight · v1.3.2", "tone": "neutral" }
+    ]
+  },
+  "example": {
+    "label": "Concrete Scenario: How Hindsight Learns When a User Changes Their Mind",
+    "steps": [
+      {
+        "title": "1. Retain contradictory updates over weeks",
+        "body": "Week 1: *“User loves React’s component model.”* → Week 3: *“User switched to Vue and won’t use React anymore.”* Then ask `reflect()` which tutorial to recommend."
+      },
+      {
+        "title": "2. Epistemic consolidation & 4-arm recall",
+        "body": "Instead of overwriting, the consolidator refines one observation preserving both timeline and `proof_count`; `reflect()` searches Pages → Observations → Raw Facts via 4 SQL arms + reranking."
+      },
+      {
+        "title": "3. Grounded answer with full provenance",
+        "body": "Recommends **Vue** (noting prior React context, avoiding React suggestions) with strict `based_on` citation IDs verified against retrieved memory units."
+      }
+    ]
+  },
+  "quick_facts": [
+    {
+      "k": "Core Problem Solved",
+      "v": "Belief evolution, not flat chunk RAG",
+      "d": "Handles contradictions, dual timestamps (occurred vs mentioned), and multi-hop recall up to 10M tokens."
+    },
+    {
+      "k": "Who Should Study It",
+      "v": "Memory / RAG / Agent architects",
+      "d": "A masterclass in single-DB hybrid search, RRF pitfalls, and splitting judgment from generation."
+    },
+    {
+      "k": "Deployment Footprint",
+      "v": "One PostgreSQL DB (or embedded pg0)",
+      "d": "No Neo4j or separate vector DB needed; ships Docker all-in-one, FastAPI, FastMCP, and 4 SDKs."
+    },
+    {
+      "k": "Why It Stands Out",
+      "v": "Open weights + brutal honesty",
+      "d": "Ships open 0.8B/114M/112M memory models plus open benchmarks showing where RRF and rerankers fail."
+    }
+  ],
+  "live_panel": {
+    "title": "Live Architecture Panel: Follow a Memory from Retain to Reflect",
+    "subtitle": "Skip the 5,932-file maze — switch between the core read/write path and the background consolidation + single-DB search loop.",
+    "flows": [
+      {
+        "id": "core",
+        "tab_label": "Flow 1: Retain → Graph Storage → 4-Arm Recall → Reflect",
+        "canvas_title": "hindsight :: retain_recall_reflect_loop",
+        "summary_pill": "4-layer epistemic stack: Raw Facts → Observations → Living Pages",
+        "nodes": [
+          {
+            "id": "ingress",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. HTTP & MCP Ingress",
+            "sub": "FastAPI · Per-Bank FastMCP",
+            "role": "Exposes REST routes and per-bank MCP servers (/mcp/{bank_id}/) with admission control, cancellation middleware, and Memory Defense PII/secret checks.",
+            "files": ["hindsight-api-slim/hindsight_api/api/http.py", "hindsight-api-slim/hindsight_api/api/mcp.py"]
+          },
+          {
+            "id": "engine",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. MemoryEngine Core",
+            "sub": "Bank Isolation · Config Tree",
+            "role": "Dispatches retain, recall, reflect, and pages under strict memory-bank isolation with Global → Tenant → Bank hierarchical config resolution.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memory_engine.py", "hindsight-api-slim/hindsight_api/config.py"]
+          },
+          {
+            "id": "retain",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. Retain & Fact Extract",
+            "sub": "World vs Experience · Dual Time",
+            "role": "Chunks text/multimodal inputs, splits world vs agent-experience facts by speaker perspective, attaches occurred vs mentioned timestamps, and checkpoints crashes.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/retain/orchestrator.py", "hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py"]
+          },
+          {
+            "id": "graph",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. Entity & 4-Edge Store",
+            "sub": "PG + pgvector · 4 Link Types",
+            "role": "Resolves canonical entities with inverse-sqrt degree damping and writes entity, temporal, semantic kNN, and causal edges into a single PostgreSQL database.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/entity_resolver.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/links.py"]
+          },
+          {
+            "id": "recall",
+            "slot": "mid-mid",
+            "accent": "acc1",
+            "title": "5. 4-Arm Recall & Rerank",
+            "sub": "RRF · Decision Rerank · Budget",
+            "role": "Runs Semantic, BM25, Graph, and Temporal search in parallel, fuses with RRF or interleave, reranks with cross-encoder or 0.8B decision model, and packs by token budget.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/search/retrieval.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py", "hindsight-api-slim/hindsight_api/engine/search/reranking.py"]
+          },
+          {
+            "id": "reflect",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. Agentic Reflect & Provenance (Pages → Observations → Raw Facts)",
+            "sub": "Top-down lookup · Freshness checks · Disposition & hard directives · Verified citations",
+            "role": "Executes a bounded reasoning loop walking standing Mental Models/Pages first, then freshness-checked Observations, then Raw Facts—validating every cited ID against retrieved rows.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/reflect/agent.py", "hindsight-api-slim/hindsight_api/engine/reflect/tools.py"]
+          }
+        ],
+        "edges": [
+          { "id": "h1", "from": "ingress", "to": "engine", "label": "Bank Request" },
+          { "id": "h2", "from": "engine", "to": "retain", "label": "Write Path" },
+          { "id": "h3", "from": "retain", "to": "graph", "label": "Typed Facts" },
+          { "id": "h4", "from": "graph", "to": "recall", "label": "4-Arm Read" },
+          { "id": "h5", "from": "recall", "to": "reflect", "label": "Token-Packed" },
+          { "id": "h6", "from": "reflect", "to": "ingress", "label": "Cited Reply", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "ingress",
+            "edge": "h1",
+            "tag": "STEP 1",
+            "file": "api/http.py & mcp.py",
+            "title": "Agent sends retain/recall/reflect via REST or MCP",
+            "desc": "Per-bank FastMCP or FastAPI validates auth, admission limits, and Memory Defense rules before handing off to MemoryEngine."
+          },
+          {
+            "node": "engine",
+            "edge": "h2",
+            "tag": "STEP 2",
+            "file": "engine/memory_engine.py",
+            "title": "Resolve hierarchical bank config & isolate tenant",
+            "desc": "StaticConfigProxy enforces that bank-overridable settings (model, disposition, directives) are always resolved per bank."
+          },
+          {
+            "node": "retain",
+            "edge": "h3",
+            "tag": "STEP 3",
+            "file": "retain/fact_extraction.py",
+            "title": "Extract speaker-scoped facts with dual timestamps",
+            "desc": "Separates world facts from agent experience and records both when an event occurred and when it was mentioned."
+          },
+          {
+            "node": "graph",
+            "edge": "h4",
+            "tag": "STEP 4",
+            "file": "memories/pg/links.py",
+            "title": "Disambiguate entities & persist 4 edge types in PG",
+            "desc": "Writes dense vectors alongside entity, temporal, semantic kNN, and causal links inside one ACID PostgreSQL store."
+          },
+          {
+            "node": "recall",
+            "edge": "h5",
+            "tag": "STEP 5",
+            "file": "search/retrieval.py",
+            "title": "Run 4 parallel arms, fuse, rerank & pack by tokens",
+            "desc": "Combines dense HNSW, IDF-filtered BM25, single-CTE graph expansion, and bucket-spread temporal hits up to max_tokens."
+          },
+          {
+            "node": "reflect",
+            "edge": "h6",
+            "tag": "STEP 6",
+            "file": "reflect/agent.py",
+            "title": "Walk Pages → Observations → Facts & verify IDs",
+            "desc": "Reasons with bank disposition and hard directives, returning grounded text plus strict based_on provenance IDs."
+          }
+        ]
+      },
+      {
+        "id": "consolidate",
+        "tab_label": "Flow 2: 0.8B Decision Triage, Living Pages & AMB Evals",
+        "canvas_title": "hindsight :: consolidation_and_eval_loop",
+        "summary_pill": "System-1 0.8B model triages chatter/restates before calling an LLM",
+        "nodes": [
+          {
+            "id": "worker",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. Async Worker Poller",
+            "sub": "SKIP LOCKED · Backpressure",
+            "role": "PostgreSQL-backed distributed worker claiming async retain, consolidation, and page-refresh jobs via FOR UPDATE SKIP LOCKED with conflict backoff.",
+            "files": ["hindsight-api-slim/hindsight_api/worker/poller.py"]
+          },
+          {
+            "id": "triage",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. 0.8B Decision Triage",
+            "sub": "hs-decide-1-flash · 167 ms",
+            "role": "Settles restatements (attaches proof) and chatter (skips) in ~167 ms with zero LLM cost; routes only novel or conflicting facts to the LLM.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/decision_model.py", "hindsight-api-slim/hindsight_api/engine/consolidation/triage.py"]
+          },
+          {
+            "id": "consolidator",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. Observation Synthesis",
+            "sub": "Refine Conflicts · Proof Count",
+            "role": "Merges novel facts into single-facet observations, reconciles contradictions while preserving history, and deduplicates cosine >= 0.97 twins.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/consolidation.py"]
+          },
+          {
+            "id": "pages",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. Living Wiki Pages",
+            "sub": "Delta Refresh · FUSE Mount",
+            "role": "Projects observations (never other pages) into standing markdown mental models via watermarked delta edits—mountable via hindsight fs mount.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memories/base.py", "hindsight-docs/docs/developer/pages.mdx"]
+          },
+          {
+            "id": "sqlarms",
+            "slot": "mid-mid",
+            "accent": "acc1",
+            "title": "5. Single-CTE SQL Arms",
+            "sub": "Partial HNSW · IDF BM25 · Graph",
+            "role": "Queries pg_stats for lowest-DF BM25 terms, reuses dense seeds for 3-signal graph expansion (entity+semantic+causal), and spreads temporal buckets.",
+            "files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py", "hindsight-api-slim/hindsight_api/engine/search/bm25_term_selection.py"]
+          },
+          {
+            "id": "evals",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 3-Tier Quality Loop: Stub Tests + Real-LLM System Evals + Open AMB",
+            "sub": "LongMemEval-S 94.6% · LoCoMo 92.0% · BEAM 10M 64.1% · Coding-Agent Corrections -65%",
+            "role": "Combines deterministic stub-LLM blackbox tests, real-LLM trap/judge evals, and the pinned Agent Memory Benchmark (AMB) runner across 6 benchmarks.",
+            "files": ["hindsight-system-tests/README.md", "hindsight-system-evals/README.md", "hindsight-system-evals/hindsight_system_evals/amb.py"]
+          }
+        ],
+        "edges": [
+          { "id": "c1", "from": "worker", "to": "triage", "label": "Claim Batch" },
+          { "id": "c2", "from": "triage", "to": "consolidator", "label": "Novel/Conflict" },
+          { "id": "c3", "from": "consolidator", "to": "pages", "label": "Watermark Delta" },
+          { "id": "c4", "from": "pages", "to": "sqlarms", "label": "Indexed Views" },
+          { "id": "c5", "from": "sqlarms", "to": "evals", "label": "Score & Judge" },
+          { "id": "c6", "from": "evals", "to": "worker", "label": "Guard Regressions", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "worker",
+            "edge": "c1",
+            "tag": "STEP 1",
+            "file": "worker/poller.py",
+            "title": "Distributed worker claims async jobs via SKIP LOCKED",
+            "desc": "No external queue required—PostgreSQL row locks coordinate background retain, consolidation, and page-refresh jobs."
+          },
+          {
+            "node": "triage",
+            "edge": "c2",
+            "tag": "STEP 2",
+            "file": "consolidation/triage.py",
+            "title": "0.8B decision model filters chatter & restatements",
+            "desc": "Typed System-1 decisions settle ~40% of facts in 167 ms without invoking an LLM, attaching proof links directly."
+          },
+          {
+            "node": "consolidator",
+            "edge": "c3",
+            "tag": "STEP 3",
+            "file": "consolidation/consolidator.py",
+            "title": "Refine beliefs & reconcile conflicts with history",
+            "desc": "Updates observations with proof_count and JSONB history while Python—not the LLM—compares mentioned_at timestamps."
+          },
+          {
+            "node": "pages",
+            "edge": "c4",
+            "tag": "STEP 4",
+            "file": "engine/memories/base.py",
+            "title": "Incrementally update standing Mental Model pages",
+            "desc": "Decision model skips unchanged pages (0 LLM calls); changed pages apply surgical delta edits from observations only."
+          },
+          {
+            "node": "sqlarms",
+            "edge": "c5",
+            "tag": "STEP 5",
+            "file": "memories/pg/link_expansion.py",
+            "title": "Execute IDF-aware BM25 + 3-signal graph in one CTE",
+            "desc": "Entity overlap uses tanh(count*0.5) so hub entities like 'user' never drown out causal or semantic neighbors."
+          },
+          {
+            "node": "evals",
+            "edge": "c6",
+            "tag": "STEP 6",
+            "file": "hindsight_system_evals/amb.py",
+            "title": "Verify against trap evals & open AMB leaderboards",
+            "desc": "Tracks real pass rates across LongMemEval, LoCoMo, BEAM 10M, and real coding-agent sdebench tasks."
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": {
+    "title": "Top 3 Design Highlights Worth Stealing",
+    "subtitle": "Collapsed to 1–2 plain sentences by default. Click any card to inspect the underlying mechanism, measured ROI, and exact source files.",
+    "items": [
+      {
+        "title": "“The LLM Writes, the 0.8B Decision Model Judges” — System-1 Triage Cuts Cost up to 19×",
+        "oneliner": "Most memory-engine tokens are wasted on repetitive yes/no micro-judgments. Hindsight routes triage, reranking, reflect-sufficiency, and page-dirty checks to an open 0.8B typed decision model (167 ms median), reserving LLMs strictly for prose synthesis.",
+        "why_title": "🎯 Why This Architecture Wins",
+        "why_body": "Across consolidation, reflect, and pages, pairing `hs-decide-1-flash` with `gemini-3.8-flash` cuts cost **2.5×** and reflect input tokens from **45K → 7.5K** (4.6× cheaper) while gaining +2.2 quality points. Better yet, pairing it with a weak LLM (`glm-5.3-flash`) lifts consolidation accuracy from **36 → 84** (**87.1 overall at $7.72/1k**, within 2 pts of `gemini-3.8-flash` alone at **$147/1k**).",
+        "copy_title": "💡 Pattern to Steal for Your Agent",
+        "copy_body": "Audit every LLM call in your pipeline and split **binary/typed classification** (*skip? relevant? enough evidence?*) from **free-form writing**. Put a fast calibrated small model (with graceful LLM fallback) in front of every expensive synthesis loop.",
+        "source_files": ["hindsight-api-slim/hindsight_api/engine/decision_model.py", "hindsight-api-slim/hindsight_api/engine/consolidation/triage.py", "hindsight-api-slim/hindsight_api/engine/search/decision_reranker.py"],
+        "doc_refs": ["hindsight-docs/docs/developer/decision-models.mdx", "hindsight-docs/blog/2026-11-03-hindsight-models.md"]
+      },
+      {
+        "title": "4-Layer Epistemic Separation: Facts → Observations → Living Pages (Never Overwrite Conflicts)",
+        "oneliner": "Instead of stuffing chat chunks into one flat vector table, Hindsight separates speaker perspective (`world` vs `experience`), dual timelines (`occurred` vs `mentioned`), evidence-backed observations, and watermarked living wiki pages.",
+        "why_title": "🎯 How It Prevents Memory Drift",
+        "why_body": "Contradictions *refine* existing observations while keeping prior states and `proof_count` intact; timestamp comparisons run in Python rather than trusting small LLMs to do date math. Standing Pages project **only from observations** (never citing other pages), eliminating recursive hallucination loops while giving `reflect()` O(1) reads for settled knowledge.",
+        "copy_title": "💡 Pattern to Steal for Your Agent",
+        "copy_body": "Never mutate or delete old beliefs in place. Maintain an append-only raw-fact ledger, synthesize derived beliefs with explicit `source_memory_ids` + watermarks, and walk queries top-down from summaries to ground-truth facts.",
+        "source_files": ["hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py", "hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py", "hindsight-api-slim/hindsight_api/engine/memories/base.py"],
+        "doc_refs": ["hindsight-docs/docs/developer/observations.mdx", "hindsight-docs/docs/developer/pages.mdx"]
+      },
+      {
+        "title": "Single-DB 4-Arm Retrieval Hardened Against Real Production Failure Modes",
+        "oneliner": "All four recall arms—semantic HNSW, IDF-filtered BM25, 3-signal graph expansion, and bucket-spread temporal search—run inside one PostgreSQL DB with bounded multiplicative boosts and token-budget packing instead of fragile top-k.",
+        "why_title": "🎯 Subtle Failure Modes Fixed in Code",
+        "why_body": "① BM25 queries `pg_stats.most_common_elems` to drop high-DF stopwords that cause 60s+ `ts_rank_cd` stalls; ② Graph entity overlap applies `tanh(count * 0.5)` + `LATERAL` fanout caps so hub entities (`user`) can’t drown causal links; ③ Consolidation swaps RRF for round-robin `interleave_fusion` so semantic #1 twins don’t vanish; ④ Rerank boosts are bounded multiplicatively (`[-23%, +27%]`).",
+        "copy_title": "💡 Pattern to Steal for Your Agent",
+        "copy_body": "Stop packing retrieval by arbitrary `top_k=10`—pack greedily to `max_tokens` (skipping oversized items). And before spinning up Neo4j + Qdrant + Elasticsearch, notice how far partial HNSW indexes + one PostgreSQL CTE actually go.",
+        "source_files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py", "hindsight-api-slim/hindsight_api/engine/search/reranking.py"],
+        "doc_refs": ["hindsight-docs/docs/developer/retrieval.md", "hindsight-docs/docs/developer/storage.md"]
+      }
+    ]
+  },
+  "adaptive_section": {
+    "nav_label": "Benchmarks",
+    "kicker": "ARCHITECTURE EVOLUTION & EMPIRICAL BENCHMARKS",
+    "title": "How Hindsight’s 6-Layer Stack Evolved — And What the Benchmarks Actually Prove",
+    "subtitle": "Left: the 6 architectural pillars from typed facts to open decision models. Right: verified leaderboard & coding-agent numbers from the repo.",
+    "stages": [
+      { "badge": "Layer 1", "tone": "blue", "name": "Typed Fact Extraction & Dual Timelines (`retain`)", "desc": "Separates speaker perspective (`world` vs `experience`) and tracks `occurred_start/end` separately from `mentioned_at`." },
+      { "badge": "Layer 2", "tone": "blue", "name": "Single-DB 4-Edge Knowledge Graph (`PostgresMemories`)", "desc": "Stores dense vectors + entity, temporal, semantic kNN, and causal links in one ACID PostgreSQL DB (or embedded `pg0` / Oracle 23ai)." },
+      { "badge": "Layer 3", "tone": "blue", "name": "4-Arm Parallel Recall & Token-Budget Packing (`TEMPR`)", "desc": "Combines partial-HNSW semantic, IDF-aware BM25, single-CTE graph expansion, and bucket-spread temporal search." },
+      { "badge": "Layer 4", "tone": "purple", "name": "Async Belief Consolidation (`observations`)", "desc": "Folds raw facts into deduplicated single-facet beliefs with `proof_count`, JSONB history, and cosine >= 0.97 twin merging." },
+      { "badge": "Layer 5", "tone": "amber", "name": "Agentic Reflect & Living Wiki Pages (`reflect` / `pages`)", "desc": "Top-down reasoning with disposition traits, hard directives, delta-refreshed pages, and FUSE markdown mount (`hindsight fs mount`)." },
+      { "badge": "Layer 6", "tone": "green", "name": "Open 0.8B Decision Models & AMB Evals (`hs-decide-1-flash`)", "desc": "Decouples System-1 triage/reranking from generative LLMs, validated on blackbox system evals and open AMB benchmarks." }
+    ],
+    "metrics_title": "Verified Benchmark Results (From Repo Docs & Blogs)",
+    "metrics_note": "Direct numbers from `HomeBenchmarks.tsx`, `blog/2026-04-02-beam-sota.md`, `blog/2026-11-03-hindsight-models.md` & `coding-agents/README.md`",
+    "metric_tabs": [
+      {
+        "id": "leaderboards",
+        "label": "Memory Accuracy (AMB)",
+        "bars": [
+          { "label": "LongMemEval-S — Hindsight ★ (+20.6 pts vs next best 74.0%)", "value": 94.6, "text": "94.6%", "tone": "green" },
+          { "label": "LoCoMo — Hindsight ★ (+11.7 pts vs cognee 80.3%)", "value": 92.0, "text": "92.0%", "tone": "blue" },
+          { "label": "PersonaMem — Hindsight (+2.2 pts vs 84.4%)", "value": 86.6, "text": "86.6%", "tone": "purple" },
+          { "label": "LifeBench — Hindsight (+10.5 pts vs 61.0%)", "value": 71.5, "text": "71.5%", "tone": "amber" }
+        ]
+      },
+      {
+        "id": "beam10m",
+        "label": "BEAM 10M-Token Scale",
+        "bars": [
+          { "label": "Hindsight (1M tokens — higher than 500K!)", "value": 73.9, "text": "73.9%", "tone": "blue" },
+          { "label": "Hindsight (10M tokens) ★ SOTA", "value": 64.1, "text": "64.1%", "tone": "green" },
+          { "label": "Honcho (10M tokens — runner-up)", "value": 40.6, "text": "40.6%", "tone": "amber" },
+          { "label": "LIGHT Baseline (10M tokens)", "value": 26.6, "text": "26.6%", "tone": "neutral" },
+          { "label": "Naive RAG Baseline (10M tokens)", "value": 24.9, "text": "24.9%", "tone": "red" }
+        ]
+      },
+      {
+        "id": "decision",
+        "label": "0.8B Decision Model ROI",
+        "bars": [
+          { "label": "gemini-3.8-flash alone ($147 / 1k cases)", "value": 89.0, "text": "89.0 · $147/1k", "tone": "neutral" },
+          { "label": "glm-5.3-flash + hs-decide-1-flash ★ (19× cheaper!)", "value": 87.1, "text": "87.1 · $7.72/1k", "tone": "green" },
+          { "label": "glm-5.3-flash alone (consolidation 36 → 84 with triage)", "value": 73.8, "text": "73.8", "tone": "amber" },
+          { "label": "Recall Eval (19 frozen cases): Decision Model vs MiniLM CE", "value": 100.0, "text": "19/19 vs 6/19", "tone": "purple" }
+        ]
+      },
+      {
+        "id": "sdebench",
+        "label": "Coding Agents (sdebench)",
+        "bars": [
+          { "label": "Codex CLI — Human corrections reduced (1.34 → 0.47/task)", "value": 65.0, "text": "-65% corrections", "tone": "green" },
+          { "label": "Claude Code — Human corrections reduced (0.85 → 0.36/task)", "value": 58.0, "text": "-58% corrections", "tone": "blue" },
+          { "label": "Codex CLI — Cost per task reduced ($0.577 → $0.276)", "value": 52.0, "text": "-52% cost", "tone": "purple" },
+          { "label": "opencode — Human corrections reduced (1.20 → 0.80/task)", "value": 33.0, "text": "-33% corrections", "tone": "amber" }
+        ]
+      }
+    ],
+    "insights": [
+      { "lead": "Counter-intuitive #1: ", "body": "**Plain RRF (10/19) beats a local MiniLM cross-encoder (6/19)** on date-sensitive recall because classic cross-encoders are blind to memory timestamps—while a date-aware decision model hits **19/19**." },
+      { "lead": "Counter-intuitive #2: ", "body": "**Listwise ranking wins Recall@1 (0.94 vs 0.87) yet tanks end-to-end answers (0.59 vs 0.79)**—sharp #1 selection wrecks tail calibration when dozens of memories feed the generator, so pointwise `Noul` judgments win by +20 pts." },
+      { "lead": "Counter-intuitive #3: ", "body": "On real coding repos (`sdebench`), strong agents already solve ~60/61 tasks *without* memory—**memory’s real ROI is cutting human corrections up to 65% and token spend up to 52%**." }
+    ]
+  },
+  "repo_map": {
+    "title": "Denoised Repo Map: Navigating 5,932 Files Without Getting Lost",
+    "subtitle": "Most files live in generated SDKs, docs, UI, and 60+ integrations. The true memory engine fits in one clean directory tree.",
+    "core": {
+      "title": "🔥 Core Memory Engine (Must Read)",
+      "badge": "hindsight_api",
+      "items": [
+        {
+          "name": "1. Central Orchestrator & Retain Pipeline",
+          "role": "Coordinates bank isolation, hierarchical config, fact extraction, dual timestamps, and crash checkpoints.",
+          "files": ["hindsight-api-slim/hindsight_api/engine/memory_engine.py", "hindsight-api-slim/hindsight_api/engine/retain/orchestrator.py", "hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py"]
+        },
+        {
+          "name": "2. 4-Arm Retrieval, Fusion & Decision Reranking",
+          "role": "Parallel SQL arms, RRF vs interleave fusion, bounded multiplicative boosts, and 0.8B decision-model triage.",
+          "files": ["hindsight-api-slim/hindsight_api/engine/search/retrieval.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py", "hindsight-api-slim/hindsight_api/engine/search/decision_reranker.py", "hindsight-api-slim/hindsight_api/engine/decision_model.py"]
+        },
+        {
+          "name": "3. Single-DB PostgreSQL + Graph Storage",
+          "role": "Partial HNSW indexes, single-CTE 3-signal graph expansion, entity resolution, and 4 link builders.",
+          "files": ["hindsight-api-slim/hindsight_api/engine/memories/base.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/entity_resolver.py"]
+        },
+        {
+          "name": "4. Consolidation & Hierarchical Reflect",
+          "role": "Observation triage, contradiction refinement, watermarked Pages, and disposition-aware Reflect loop.",
+          "files": ["hindsight-api-slim/hindsight_api/engine/consolidation/triage.py", "hindsight-api-slim/hindsight_api/engine/consolidation/consolidator.py", "hindsight-api-slim/hindsight_api/engine/reflect/agent.py"]
+        }
+      ]
+    },
+    "ext": {
+      "title": "🧩 Protocol Surfaces & Evals",
+      "badge": "Read As Needed",
+      "items": [
+        {
+          "name": "HTTP REST, FastMCP & Async Worker",
+          "role": "FastAPI endpoints, per-bank MCP tools, SKIP LOCKED worker poller, and extension hooks.",
+          "files": ["hindsight-api-slim/hindsight_api/api/http.py", "hindsight-api-slim/hindsight_api/api/mcp.py", "hindsight-api-slim/hindsight_api/worker/poller.py"]
+        },
+        {
+          "name": "Blackbox Evals & AMB Benchmark Runner",
+          "role": "Stub-server stories, real-LLM trap/judge evals, and pinned AMB benchmark harness.",
+          "files": ["hindsight-system-tests/README.md", "hindsight-system-evals/README.md", "hindsight-system-evals/hindsight_system_evals/amb.py"]
+        },
+        {
+          "name": "Rust CLI & Local Embedded Daemon",
+          "role": "CLI with `hindsight fs mount` (projects living Pages as markdown files) and local daemon.",
+          "files": ["hindsight-cli/", "hindsight-embed/"]
+        }
+      ]
+    },
+    "skip": {
+      "title": "🧹 Skip on First Read",
+      "badge": "70%+ of Files",
+      "items": [
+        {
+          "name": "`hindsight-api-slim/tests/` (~500 files)",
+          "role": "Extensive unit & integration test suite — great for verifying edge cases later, noisy on day one."
+        },
+        {
+          "name": "`hindsight-clients/` & `hindsight-control-plane/`",
+          "role": "Auto-generated OpenAPI SDKs (Python/TS/Rust/Go) and the Next.js admin UI."
+        },
+        {
+          "name": "`hindsight-integrations/` & `hindsight-docs/`",
+          "role": "60+ agent/framework glue plugins and Docusaurus website build files."
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "title": "Competitive Landscape: Hindsight vs Mem0 vs Zep/Graphiti vs Naive RAG",
+    "subtitle": "Where Hindsight wins decisively—and when a simpler memory layer is still the right call.",
+    "columns": ["System", "Storage Footprint", "Memory Model & Retrieval", "Trade-offs / Cost", "When to Pick It"],
+    "rows": [
+      {
+        "name": "Hindsight (This Repo)",
+        "tag": "Biomimetic single-DB memory engine",
+        "highlight": true,
+        "cells": [
+          "**Single PostgreSQL + pgvector** (or embedded `pg0` / Oracle 23ai); zero separate graph DB",
+          "**4 epistemic layers** + 4 parallel SQL arms + 0.8B System-1 triage + token-budget packing",
+          "Richer write/consolidation pipeline to operate; overkill if you only store static docs",
+          "Long-horizon agents with changing beliefs, temporal multi-hop queries, or 1M–10M token histories"
+        ]
+      },
+      {
+        "name": "Mem0",
+        "tag": "Lightweight managed/OSS memory API",
+        "cells": [
+          "Vector DB + optional separate graph DB (Neo4j / Kuzu) when graph mode is enabled",
+          "Extracted atomic user/session memories; vector lookup + LLM conflict update/delete",
+          "In-place updates can lose belief history; weaker at 10M-token multi-hop consolidation",
+          "Fastest drop-in DX for simple per-user preferences and short-to-medium chat assistants"
+        ]
+      },
+      {
+        "name": "Zep / Graphiti",
+        "tag": "Bi-temporal knowledge graph engine",
+        "cells": [
+          "Graph-database centered (**Neo4j / FalkorDB**) alongside vector embeddings",
+          "Strong bi-temporal episodic + semantic entity graph with explicit edge invalidation",
+          "Heavier graph-DB ops footprint; lacks built-in living wiki Pages & 0.8B triage models",
+          "Teams already running Neo4j who want pure bi-temporal entity-graph invalidation semantics"
+        ]
+      },
+      {
+        "name": "Naive Vector RAG",
+        "tag": "Stateless chunk index",
+        "cells": [
+          "Any single vector store; minimal operational complexity",
+          "Single cosine-similarity search with fixed `top_k` text chunks",
+          "Returns conflicting chunks side-by-side; collapses on temporal/multi-hop (**24.9%** on BEAM 10M)",
+          "Static knowledge-base Q&A where documents rarely contradict each other"
+        ]
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "30-Minute Speed-Reading Roadmap: The 5 Entry Points That Matter",
+    "subtitle": "Skip 98% of the 5,932 files — reading these 5 core seams gives you 90% of Hindsight’s engineering gold.",
+    "steps": [
+      {
+        "label": "4-arm recall & dual fusion",
+        "files": ["hindsight-api-slim/hindsight_api/engine/search/retrieval.py", "hindsight-api-slim/hindsight_api/engine/search/fusion.py"],
+        "desc": "See how 4 retrieval arms run in parallel and why consolidation needs `interleave_fusion` instead of RRF.",
+        "time": "~5 min"
+      },
+      {
+        "label": "Single-DB SQL & graph CTE",
+        "files": ["hindsight-api-slim/hindsight_api/engine/memories/pg/recall.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/link_expansion.py"],
+        "desc": "Study partial HNSW `UNION ALL`, `pg_stats` IDF BM25, and single-CTE 3-signal graph expansion with hub damping.",
+        "time": "~7 min"
+      },
+      {
+        "label": "Dual-time fact extraction & links",
+        "files": ["hindsight-api-slim/hindsight_api/engine/retain/fact_extraction.py", "hindsight-api-slim/hindsight_api/engine/memories/pg/links.py"],
+        "desc": "Understand speaker-perspective splitting (`world` vs `experience`), dual timestamps, and bounded temporal linking.",
+        "time": "~6 min"
+      },
+      {
+        "label": "System-1 0.8B triage & consolidation",
+        "files": ["hindsight-api-slim/hindsight_api/engine/consolidation/triage.py", "hindsight-api-slim/hindsight_api/engine/decision_model.py"],
+        "desc": "Learn how typed 167 ms decision questions eliminate ~40% of consolidation LLM calls with graceful fallback.",
+        "time": "~6 min"
+      },
+      {
+        "label": "Hierarchical Reflect & real evals",
+        "files": ["hindsight-api-slim/hindsight_api/engine/reflect/agent.py", "hindsight-system-evals/README.md"],
+        "desc": "Walk the Pages → Observations → Facts ladder, citation verification, and the frozen trap/AMB evaluation harness.",
+        "time": "~6 min"
+      }
+    ],
+    "quickstart": {
+      "title": "⚡ Run Locally in 30 Seconds",
+      "intros": [
+        "All-in-one Docker container (API `:8888`, UI `:9999`, per-bank MCP, embedded `pg0`):",
+        "Or connect directly to Claude Code / Codex / OpenCode in one command:"
+      ],
+      "cmd": "export OPENAI_API_KEY=your_api_key_here\ndocker run -it --pull always --name hindsight -p 8888:8888 -p 9999:9999 \\\n  -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \\\n  -v hindsight-data:/home/hindsight/.pg0 \\\n  images.hindsight.ai/hindsight:latest\n\n# Or wire into coding agents:\nnpx @vectorize-io/hindsight-coding-agents install all",
+      "note": "Prefer pure Python without Docker? Run `pip install hindsight-api && hindsight-api`."
+    }
+  }
+}
