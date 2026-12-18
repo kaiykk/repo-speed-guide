@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>repo-speed-guide — Live Interactive Demos</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7fb; --bg-elev: #ffffff; --bg-soft: #eef1f8; --border: #dfe4ee;
+    --fg: #151c2c; --fg-muted: #52607a; --fg-subtle: #7a879e;
+    --acc1: #2563eb; --acc1-soft: #eaf1ff; --acc2: #0f9d7a; --acc2-soft: #e6f7f2;
+    --acc4: #7c3aed; --acc4-soft: #f2ebff; --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0b101b; --bg-elev: #111827; --bg-soft: #172133; --border: #233149;
+    --fg: #eef3fb; --fg-muted: #9eb0cc; --fg-subtle: #6f82a3;
+    --acc1: #60a5fa; --acc1-soft: rgba(96,165,250,0.14); --acc2: #34d399; --acc2-soft: rgba(52,211,153,0.14);
+    --acc4: #a78bfa; --acc4-soft: rgba(167,139,250,0.15); --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 48px 24px 80px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+  .badge {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--acc1), var(--acc2));
+    color: #fff; display: grid; place-items: center; font-weight: 800;
+  }
+  .btn {
+    border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg);
+    padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
+  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+  .hero {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px;
+    padding: 32px; box-shadow: var(--shadow); margin-bottom: 28px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero p { margin: 0 0 18px; color: var(--fg-muted); font-size: 15.5px; max-width: 780px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--acc1); }
+  .pill {
+    display: inline-flex; width: fit-content; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+  }
+  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
+  .card h2 { margin: 0; font-size: 19px; }
+  .card p { margin: 0; color: var(--fg-muted); font-size: 13.8px; flex: 1; }
+  .card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+  .card-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .foot { margin-top: 32px; text-align: center; font-size: 12.5px; color: var(--fg-subtle); }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="badge">G</span><span>repo-speed-guide · Live Demos</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="theme-btn" type="button">Dark Mode</button>
+      <a class="btn" href="https://github.com/kaiykk/repo-speed-guide">GitHub Repo →</a>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>Understand any unfamiliar GitHub repo in 3 minutes.</h1>
+    <p>
+      Open either 100% offline, single-file interactive guide below — generated directly by <code>scripts/build_guide.py</code> from a single JSON spec, with zero external CDN dependencies.
+      <br />下方两个示例均为 <code>repo-speed-guide</code> 确定性生成的 100% 离线单文件交互导览页，点击即可直接在线体验（含动态架构面板、亮/暗主题切换与折叠 3 大设计亮点）。
+    </p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <span class="pill pill-blue">Learning / Research Mode · 学习演进型</span>
+      <h2>shakewingo/Tadpole</h2>
+      <img src="assets/preview-light.png" alt="Tadpole light infographic preview" />
+      <p>
+        From-scratch 3,500-LOC Python agent + $140 post-training experiments (SFT / Expert Iteration / GRPO).
+        Features an 11-stage evolution timeline, interactive benchmark bars, and counter-intuitive findings.
+      </p>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="demos/tadpole.html">Open Live Demo →</a>
+        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/tadpole.guide.json">View JSON</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="pill pill-green">Product / Tool Mode · 产品工具型</span>
+      <h2>849879772/recruitops-agent</h2>
+      <img src="assets/preview-dark.png" alt="RecruitOps dark panel preview" />
+      <p>
+        Local desktop campus-recruiting agent workbench (Electron + FastAPI + Codex/MCP + PostgreSQL + 64 crawlers).
+        Features a 6-step user journey and a 3-tab Dependencies / Safety / Hard Limits explorer.
+      </p>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="demos/recruitops.html">Open Live Demo →</a>
+        <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/recruitops.guide.json">View JSON</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    MIT Licensed · Built with zero-dependency Python 3 standard library · <a href="https://github.com/kaiykk/repo-speed-guide">kaiykk/repo-speed-guide</a>
+  </div>
+</div>
+<script>
+document.getElementById("theme-btn").addEventListener("click", function () {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  const next = cur === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  this.textContent = next === "light" ? "Dark Mode" : "Light Mode";
+});
+</script>
+</body>
+</html>

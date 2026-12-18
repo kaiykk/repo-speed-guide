@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kaiykk/repo-speed-guide/blob/main/schema/repo-guide.schema.json",
+  "title": "RepoSpeedGuide",
+  "description": "Structured specification for generating an offline, interactive 3-minute repository visual guide HTML.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "meta",
+    "example",
+    "quick_facts",
+    "live_panel",
+    "highlights",
+    "adaptive_section",
+    "repo_map",
+    "comparison",
+    "roadmap"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo_slug",
+        "repo_name",
+        "commit",
+        "mode",
+        "badge_letter",
+        "brand_title",
+        "hero_title",
+        "hero_lead",
+        "pills"
+      ],
+      "properties": {
+        "repo_slug": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "repo_name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "commit": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "version": { "type": "string", "maxLength": 40 },
+        "mode": { "type": "string", "enum": ["learning", "product"] },
+        "badge_letter": { "type": "string", "minLength": 1, "maxLength": 2 },
+        "brand_title": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "page_title": { "type": "string", "maxLength": 100 },
+        "hero_title": { "type": "string", "minLength": 6, "maxLength": 120 },
+        "hero_lead": { "type": "string", "minLength": 20, "maxLength": 500 },
+        "theme_default": { "type": "string", "enum": ["light", "dark"], "default": "light" },
+        "lang": { "type": "string", "enum": ["zh", "en"], "default": "zh" },
+        "pills": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "tone"],
+            "properties": {
+              "text": { "type": "string", "minLength": 2, "maxLength": 60 },
+              "tone": { "type": "string", "enum": ["blue", "green", "amber", "purple", "red", "neutral"] }
+            }
+          }
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "steps"],
+      "properties": {
+        "label": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "body"],
+            "properties": {
+              "title": { "type": "string", "minLength": 3, "maxLength": 48 },
+              "body": { "type": "string", "minLength": 10, "maxLength": 240 }
+            }
+          }
+        }
+      }
+    },
+    "quick_facts": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["k", "v", "d"],
+        "properties": {
+          "k": { "type": "string", "minLength": 2, "maxLength": 32 },
+          "v": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "d": { "type": "string", "minLength": 8, "maxLength": 140 }
+        }
+      }
+    },
+    "live_panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "subtitle", "flows"],
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 70 },
+        "subtitle": { "type": "string", "minLength": 10, "maxLength": 160 },
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "tab_label", "canvas_title", "summary_pill", "nodes", "edges", "steps"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9_-]{2,24}$" },
+              "tab_label": { "type": "string", "minLength": 4, "maxLength": 64 },
+              "canvas_title": { "type": "string", "minLength": 4, "maxLength": 64 },
+              "summary_pill": { "type": "string", "minLength": 4, "maxLength": 72 },
+              "nodes": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "title", "sub", "accent", "role", "files"],
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[a-z0-9_-]{2,24}$" },
+                    "slot": {
+                      "type": "string",
+                      "enum": ["top-left", "top-mid", "top-right", "mid-right", "mid-mid", "mid-left", "bottom-wide"]
+                    },
+                    "x": { "type": "number" },
+                    "y": { "type": "number" },
+                    "w": { "type": "number" },
+                    "h": { "type": "number" },
+                    "title": { "type": "string", "minLength": 2, "maxLength": 56 },
+                    "sub": { "type": "string", "minLength": 2, "maxLength": 72 },
+                    "accent": { "type": "string", "enum": ["acc1", "acc2", "acc3", "acc4", "acc5"] },
+                    "role": { "type": "string", "minLength": 10, "maxLength": 260 },
+                    "files": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 5,
+                      "items": { "type": "string", "minLength": 1, "maxLength": 140 }
+                    }
+                  }
+                }
+              },
+              "edges": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 9,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "from", "to", "label"],
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[a-z0-9_-]{2,24}$" },
+                    "from": { "type": "string" },
+                    "to": { "type": "string" },
+                    "label": { "type": "string", "minLength": 1, "maxLength": 20 },
+                    "dashed": { "type": "boolean" },
+                    "path": { "type": "string" },
+                    "lx": { "type": "number" },
+                    "ly": { "type": "number" }
+                  }
+                }
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["node", "edge", "tag", "file", "title", "desc"],
+                  "properties": {
+                    "node": { "type": "string" },
+                    "edge": { "type": "string" },
+                    "tag": { "type": "string", "minLength": 2, "maxLength": 16 },
+                    "file": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "title": { "type": "string", "minLength": 4, "maxLength": 56 },
+                    "desc": { "type": "string", "minLength": 10, "maxLength": 220 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "highlights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "subtitle", "items"],
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 70 },
+        "subtitle": { "type": "string", "minLength": 8, "maxLength": 160 },
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "oneliner", "why_title", "why_body", "copy_title", "copy_body", "source_files"],
+            "properties": {
+              "title": { "type": "string", "minLength": 6, "maxLength": 76 },
+              "oneliner": { "type": "string", "minLength": 20, "maxLength": 240 },
+              "why_title": { "type": "string", "minLength": 3, "maxLength": 36 },
+              "why_body": { "type": "string", "minLength": 20, "maxLength": 360 },
+              "copy_title": { "type": "string", "minLength": 3, "maxLength": 36 },
+              "copy_body": { "type": "string", "minLength": 20, "maxLength": 360 },
+              "source_files": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": { "type": "string", "minLength": 1, "maxLength": 140 }
+              },
+              "doc_refs": {
+                "type": "array",
+                "maxItems": 3,
+                "items": { "type": "string", "minLength": 1, "maxLength": 140 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "adaptive_section": {
+      "type": "object",
+      "description": "Use learning fields when meta.mode=='learning', or product fields when meta.mode=='product'.",
+      "required": ["nav_label", "kicker", "title", "subtitle"],
+      "properties": {
+        "nav_label": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "kicker": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 72 },
+        "subtitle": { "type": "string", "minLength": 8, "maxLength": 160 },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["badge", "tone", "name", "desc"],
+            "properties": {
+              "badge": { "type": "string" },
+              "tone": { "type": "string", "enum": ["blue", "green", "amber", "purple", "neutral"] },
+              "name": { "type": "string" },
+              "desc": { "type": "string" },
+              "deferred": { "type": "boolean" }
+            }
+          }
+        },
+        "metrics_title": { "type": "string" },
+        "metrics_note": { "type": "string" },
+        "metric_tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "bars"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "bars": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["label", "value", "text", "tone"],
+                  "properties": {
+                    "label": { "type": "string" },
+                    "value": { "type": "number", "minimum": 0, "maximum": 100 },
+                    "text": { "type": "string" },
+                    "tone": { "type": "string", "enum": ["blue", "green", "amber", "purple", "red", "neutral"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "insights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["lead", "body"],
+            "properties": {
+              "lead": { "type": "string" },
+              "body": { "type": "string" }
+            }
+          }
+        },
+        "journey": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["badge", "tone", "name", "desc"],
+            "properties": {
+              "badge": { "type": "string" },
+              "tone": { "type": "string", "enum": ["blue", "green", "amber", "purple", "neutral"] },
+              "name": { "type": "string" },
+              "desc": { "type": "string" },
+              "chips": { "type": "array", "items": { "type": "string" } },
+              "source_files": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "boundaries_title": { "type": "string" },
+        "boundaries_note": { "type": "string" },
+        "boundary_tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "items"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["title", "badge", "badge_tone", "desc"],
+                  "properties": {
+                    "title": { "type": "string" },
+                    "badge": { "type": "string" },
+                    "badge_tone": { "type": "string", "enum": ["blue", "green", "amber", "purple", "red", "neutral"] },
+                    "desc": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repo_map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "subtitle", "core", "ext", "skip"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "core": { "$ref": "#/$defs/map_column" },
+        "ext": { "$ref": "#/$defs/map_column" },
+        "skip": { "$ref": "#/$defs/map_column" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "subtitle", "columns", "rows"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "columns": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": { "type": "string" }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "tag", "cells"],
+            "properties": {
+              "name": { "type": "string" },
+              "tag": { "type": "string" },
+              "highlight": { "type": "boolean" },
+              "cells": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "roadmap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "subtitle", "steps", "quickstart"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "files", "desc", "time"],
+            "properties": {
+              "label": { "type": "string" },
+              "files": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string" } },
+              "desc": { "type": "string" },
+              "time": { "type": "string" }
+            }
+          }
+        },
+        "quickstart": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "intros", "cmd", "note"],
+          "properties": {
+            "title": { "type": "string" },
+            "intros": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "type": "string" } },
+            "cmd": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "map_column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "badge", "items"],
+      "properties": {
+        "title": { "type": "string", "maxLength": 36 },
+        "badge": { "type": "string", "maxLength": 18 },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "role"],
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "files": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

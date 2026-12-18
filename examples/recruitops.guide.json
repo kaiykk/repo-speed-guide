@@ -1,0 +1,596 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "repo_slug": "849879772/recruitops-agent",
+    "repo_name": "RecruitOps",
+    "commit": "1584307eef66",
+    "version": "v0.1.7",
+    "mode": "product",
+    "badge_letter": "R",
+    "brand_title": "RecruitOps 仓库速成解读",
+    "page_title": "RecruitOps 秋招工作台 — 3 分钟产品与架构速成解读",
+    "hero_title": "RecruitOps：把「找校招岗、简历打分、网申闪填、查进度、收邮件」合成一台本地 AI 秋招工作台",
+    "hero_lead": "一句话看懂：它不是一个陪你聊天的求职问答机器人，而是**一款解压就能跑的 Windows 桌面软件**。底层用 **PostgreSQL 管全量数据、Python 跑 60+ 家招聘官网爬虫、Electron 内置浏览器保登录并做简历闪填、IMAP 同步招聘邮箱**，上面架着一个**受 51 个强类型 MCP 工具和人工审批门禁严格约束的 Codex 求职助理**，帮你把秋招里最耗神的杂活收拢进同一块看板。",
+    "theme_default": "light",
+    "pills": [
+      { "text": "产品应用 + 本地桌面 Agent 工作台", "tone": "green" },
+      { "text": "Electron + FastAPI + Codex/MCP + PostgreSQL 16", "tone": "blue" },
+      { "text": "60+ 官网爬虫 · 51 个类型化 MCP 工具 · 1,012 文件", "tone": "purple" },
+      { "text": "849879772/recruitops-agent · v0.1.7", "tone": "neutral" }
+    ]
+  },
+  "example": {
+    "label": "举个最直观的真实场景：秋招一天用它怎么省时间？",
+    "steps": [
+      {
+        "title": "① 你上传简历 + 对助理发一句话",
+        "body": "上传文字版 PDF 简历定好岗位关键词，在「求职助理」发一句：*“完成一次全量岗位抓取并评分”*。"
+      },
+      {
+        "title": "② 后台确定性流水线 + 内置浏览器协同",
+        "body": "先从 OfferBiu 同步公司入口 → 只扫标题初筛（排除实习/社招）→ 补全候选 JD → 调 DeepSeek 按简历打分；你看中后在内置浏览器点**简历闪填**、手动过验证码提交。"
+      },
+      {
+        "title": "③ 进度自动追踪，但关键写入由你拍板",
+        "body": "只读 IMAP 同步笔面试邮件 + 内置浏览器复核官网进度（只升不降防误降级）；有明确时间的自动进日程，模糊关联的邮件留给你点确认。"
+      }
+    ]
+  },
+  "quick_facts": [
+    {
+      "k": "它真正解决什么痛点",
+      "v": "秋招信息碎片化 + 重复体力活",
+      "d": "告别几十个官网标签页、手动建 Excel 追进度、一遍遍填网申表、翻邮箱漏笔试的崩溃体验。"
+    },
+    {
+      "k": "最适合谁来看",
+      "v": "做垂直业务 Agent 的产品/工程师",
+      "d": "想看“如何把大模型、爬虫、桌面浏览器、数据库、审批流揉成一个靠谱本地产品”的极佳范本。"
+    },
+    {
+      "k": "上手与运行门槛",
+      "v": "Windows 解压即用 · 绑定 DeepSeek",
+      "d": "普通用户下 704 MB 便携包免装环境；需自备 DeepSeek 官方 API Key 与邮箱 IMAP 授权码。"
+    },
+    {
+      "k": "值不值得深挖",
+      "v": "工程克制感极强，反幻觉做得很细",
+      "d": "亮点不在炫酷 Demo，而在“防 AI 乱改进度、防爬虫假成功、防中断丢进度”的扎实边界设计。"
+    }
+  ],
+  "live_panel": {
+    "title": "活的系统运转面板：看清它两大核心闭环怎么协作",
+    "subtitle": "先别扎进 1,012 个文件里——在下面切换两条核心业务流，跟着发光数据包和右侧白话旁白，点击任意模块查对应源码。",
+    "flows": [
+      {
+        "id": "crawl",
+        "tab_label": "场景 1：自然语言触发「抓岗 → 筛标题 → 补 JD → 评分」流水线",
+        "canvas_title": "recruitops :: daily_crawl_and_score",
+        "summary_pill": "大脑只发令，脏活累活全走确定性 Python 子进程 + 检查点",
+        "nodes": [
+          {
+            "id": "ui",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. 桌面工作台 & BFF",
+            "sub": "Electron 界面 / FastAPI 协议桥",
+            "role": "用户在本地 Web 工作台发送自然语言指令或配置每日定时任务；FastAPI 只负责把对话事件、进度计数和 SSE 流桥接给桌面，不自己另写一套大模型循环。",
+            "files": ["apps/web/app.js", "apps/api/codex_bff.py", "apps/api/daily_progress.py"]
+          },
+          {
+            "id": "codex",
+            "slot": "top-mid",
+            "accent": "acc4",
+            "title": "2. Codex 助理大脑",
+            "sub": "stdio JSONL · 5 份业务 Skill",
+            "role": "固定版本 @openai/codex 作为唯一对话与工具调度器（接 DeepSeek Responses API），读入 .agents/skills/ 业务规矩，把用户一句话翻译成 1 次高阶 MCP 调用。",
+            "files": ["packages/codex_runtime/supervisor.py", ".agents/skills/crawler-operations/SKILL.md"]
+          },
+          {
+            "id": "mcp",
+            "slot": "top-right",
+            "accent": "acc2",
+            "title": "3. 类型化 MCP 网关",
+            "sub": "43/51 工具 · 返回 run_id",
+            "role": "全系统唯一的工具注册中心（MCP v29），用 Pydantic 严查参数。调用 daily_recruitment_sync 后立刻返回任务编号，禁止模型逐公司循环调工具，且彻底封禁 Shell 与任意文件写。",
+            "files": ["packages/mcp/server.py", "packages/mcp/task_tools.py"]
+          },
+          {
+            "id": "crawler",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 标题先行抓取子进程",
+            "sub": "OfferBiu + 64 官网适配器",
+            "role": "先同步 OfferBiu 可抓入口并剔除公众号/问卷/登录页；在可杀子进程里跑 64 个官网适配器，先扫标题并用简历关键词过滤（排除实习/社招），只对命中岗位抓完整 JD。",
+            "files": ["packages/pipeline/daily.py", "packages/recruitment_core/crawlers/", "packages/matching/title_policy.py"]
+          },
+          {
+            "id": "score",
+            "slot": "mid-mid",
+            "accent": "acc4",
+            "title": "5. DeepSeek 严格评分",
+            "sub": "JSON Schema · 拒截断/重试",
+            "role": "只对确认 2027 届且 JD 完整的岗位调 DeepSeek /responses 接口，开启服务端 json_schema 约束输出分项得分、优势与不足；拒收截断/缺项输出，且按版本指纹复用未变结果。",
+            "files": ["packages/matching/service.py", "packages/matching/client.py", "packages/matching/jd_quality.py"]
+          },
+          {
+            "id": "db",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 本地 PostgreSQL 16 + 分批检查点（.data/）",
+            "sub": "分批提交不丢进度 · 6 小时自动续段 · 局部失败不误下架旧岗位 · 看板实时展示",
+            "role": "所有公司来源、岗位、JD 抓取凭证、评分结果与任务断点均落盘到本地 PostgreSQL 16；进程意外中断或关机重启后，可凭冻结范围与检查点无缝续跑。",
+            "files": ["packages/pipeline/company_checkpoint.py", "packages/repositories/", "migrations/"]
+          }
+        ],
+        "edges": [
+          { "id": "c1", "from": "ui", "to": "codex", "label": "自然语言指令" },
+          { "id": "c2", "from": "codex", "to": "mcp", "label": "调1次高阶工具" },
+          { "id": "c3", "from": "mcp", "to": "crawler", "label": "拉起流水线" },
+          { "id": "c4", "from": "crawler", "to": "score", "label": "命中完整JD" },
+          { "id": "c5", "from": "score", "to": "db", "label": "分批落盘+断点" },
+          { "id": "c6", "from": "crawler", "to": "db", "label": "保存抓取状态", "dashed": true },
+          { "id": "c7", "from": "db", "to": "ui", "label": "进度/高分看板", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "ui",
+            "edge": "c1",
+            "tag": "STEP 1",
+            "file": "apps/api/codex_bff.py",
+            "title": "用户在工作台发一句“全量抓取并评分”",
+            "desc": "FastAPI BFF 将本轮消息连同 thread_id 发给本地 Codex App Server，前端开始订阅实时进度卡片。"
+          },
+          {
+            "node": "codex",
+            "edge": "c2",
+            "tag": "STEP 2",
+            "file": "codex_runtime/supervisor.py",
+            "title": "Codex 读懂意图，只调 1 个高阶工具",
+            "desc": "按 crawler-operations 技能约束，大模型直接调用 daily_recruitment_sync(mode='full')，绝不自己循环几百次逐家公司爬。"
+          },
+          {
+            "node": "mcp",
+            "edge": "c3",
+            "tag": "STEP 3",
+            "file": "packages/mcp/server.py",
+            "title": "MCP 网关立即回传 run_id，后台异步接管",
+            "desc": "校验参数并创建持久化任务会话，后台立即启动确定性 Python 流水线；对话不会卡死超时。"
+          },
+          {
+            "node": "crawler",
+            "edge": "c4",
+            "tag": "STEP 4",
+            "file": "packages/pipeline/daily.py",
+            "title": "OfferBiu 同步 + 标题初筛 + 按需补全 JD",
+            "desc": "排除问卷/公众号等无效入口，在子进程里先扫标题过滤掉社招和实习，只给命中的 27 届岗位抓官方详情并留存文本哈希凭证。"
+          },
+          {
+            "node": "score",
+            "edge": "c5",
+            "tag": "STEP 5",
+            "file": "packages/matching/service.py",
+            "title": "DeepSeek JSON Schema 严格打分与优劣势分析",
+            "desc": "对照候选人简历事实给出四项维度分和证据；若遇截断或字段缺失自动有限重试，绝不编造分数覆盖旧结果。"
+          },
+          {
+            "node": "db",
+            "edge": "c7",
+            "tag": "STEP 6",
+            "file": "company_checkpoint.py",
+            "title": "分批写入 PostgreSQL，看板实时高亮高分岗",
+            "desc": "每批结果与断点落盘到本地 .data/，部分公司失败独立保留供重试，不误删旧岗位；工作台自动按匹配分置顶展示。"
+          }
+        ]
+      },
+      {
+        "id": "track",
+        "tab_label": "场景 2：内置浏览器闪填 + 官网进度复核 + 邮箱同步审批流",
+        "canvas_title": "recruitops :: browser_mail_approval_loop",
+        "summary_pill": "人机分工：闪填不代交 · 截图先遮罩 · 模糊关联必须人点确认",
+        "nodes": [
+          {
+            "id": "browser",
+            "slot": "top-left",
+            "accent": "acc1",
+            "title": "1. 内置招聘浏览器",
+            "sub": "Electron · 站点隔离保登录",
+            "role": "在软件内直接打开各公司官网，为不同站点加密保存独立 Cookie（最长 7 天）；登录、滑块与验证码始终由用户本人完成。",
+            "files": ["apps/desktop/src/browser-service.ts", "apps/desktop/src/recruitment-session-store.ts"]
+          },
+          {
+            "id": "filler",
+            "slot": "top-mid",
+            "accent": "acc2",
+            "title": "2. 隔离帧简历闪填",
+            "sub": "自动填表 + 读回校验 · 不代交",
+            "role": "扫描当前页面与允许的子帧，自动填写文本、单多选、下拉、重复经历与附件并做读回验证；填完由你复核并手动点最终提交，再登记投递记录。",
+            "files": ["apps/desktop/src/filler-service.ts", "packages/desktop_filler/"]
+          },
+          {
+            "id": "vision",
+            "slot": "top-right",
+            "accent": "acc4",
+            "title": "3. 官网进度复核",
+            "sub": "DOM 文本 + 隐私遮罩截图",
+            "role": "只复核未挂且有官方链接的投递；先查页面文本与卡片，必要时在隔离世界里遮挡输入框和联系信息后截图给视觉模型核验，遇登录失效直接停手提示。",
+            "files": ["apps/desktop/src/review-vision.ts", "apps/desktop/src/review-readiness.ts"]
+          },
+          {
+            "id": "mail",
+            "slot": "mid-right",
+            "accent": "acc3",
+            "title": "4. 只读 IMAP 邮箱引擎",
+            "sub": "同步邮件 + 识别笔面试/拒信",
+            "role": "通过只读 IMAP + 授权码同步招聘邮件，冻结内容摘要并调 DeepSeek 识别测评、笔试、面试、Offer 与拒信；已处理邮件记录幂等状态不重复触发。",
+            "files": ["packages/recruitment_mail/sync.py", "packages/recruitment_mail/model_analysis.py"]
+          },
+          {
+            "id": "gate",
+            "slot": "mid-mid",
+            "accent": "acc5",
+            "title": "5. 状态机 & 审批门禁",
+            "sub": "只升不降 · 模糊关联人确认",
+            "role": "硬规则保障已确认的高阶段（笔试/面试）不被低优先级文案降级；多岗位测评或模糊归属邮件仅生成提案，必须用户在 UI 点确认，模型无权自批。",
+            "files": ["packages/approval/executor.py", "packages/recruitment_mail/binding.py"]
+          },
+          {
+            "id": "board",
+            "slot": "bottom-wide",
+            "accent": "acc2",
+            "title": "6. 投递看板 + 日程/待办中心 + 完整审计证据链",
+            "sub": "明确时间进日程 · 截止日建提醒 · 未定时间进待办 · 每次变更留来源与证据历史",
+            "role": "所有阶段变更、官网截图摘要、邮件对应关系与日程待办统一入库，支持按分页流畅查看投递进度与冲突提醒，避免漏掉任何一场笔面试。",
+            "files": ["apps/api/schedule_items.py", "packages/recruitment_mail/scheduling.py", "packages/approval/persistence.py"]
+          }
+        ],
+        "edges": [
+          { "id": "r1", "from": "browser", "to": "filler", "label": "登录后扫描" },
+          { "id": "r2", "from": "filler", "to": "vision", "label": "登记进度页" },
+          { "id": "r3", "from": "vision", "to": "gate", "label": "官网证据" },
+          { "id": "r4", "from": "mail", "to": "gate", "label": "邮件解析事件" },
+          { "id": "r5", "from": "gate", "to": "board", "label": "审批通过入库" },
+          { "id": "r6", "from": "board", "to": "browser", "label": "一键重开官网", "dashed": true }
+        ],
+        "steps": [
+          {
+            "node": "browser",
+            "edge": "r1",
+            "tag": "STEP 1",
+            "file": "browser-service.ts",
+            "title": "内置浏览器打开官网，人工登录并隔离保活",
+            "desc": "每个公司官网拥有独立加密会话存储，登录与验证码由你手动完成，后续复核无需频繁重新扫码。"
+          },
+          {
+            "node": "filler",
+            "edge": "r2",
+            "tag": "STEP 2",
+            "file": "filler-service.ts",
+            "title": "点「简历闪填」自动填表，自查后手动提交",
+            "desc": "隔离世界引擎逐项填充并读回验证，绝不瞎填不支持的自定义控件，也绝不代替你点击最终提交按钮。"
+          },
+          {
+            "node": "vision",
+            "edge": "r3",
+            "tag": "STEP 3",
+            "file": "review-vision.ts",
+            "title": "批量复核官网进度，必要时遮罩隐私后截图识别",
+            "desc": "跳过“仅邮件更新”和已挂岗位；若页面文本不明确，先遮挡输入框与联系信息再交给视觉模型核验，绝不把别的岗位状态套错。"
+          },
+          {
+            "node": "mail",
+            "edge": "r4",
+            "tag": "STEP 4",
+            "file": "recruitment_mail/sync.py",
+            "title": "只读 IMAP 同步邮箱，提取笔试/面试/拒信事件",
+            "desc": "逐封冻结邮件摘要防重跑，识别时间与岗位意图；读取邮件本身绝不产生静默改状态副作用。"
+          },
+          {
+            "node": "gate",
+            "edge": "r5",
+            "tag": "STEP 5",
+            "file": "packages/approval/executor.py",
+            "title": "只升不降状态机把关 + 模糊邮件人工确认",
+            "desc": "官网若仅写“筛选中”不会覆盖已确认的面试阶段；遇到未指明岗位的公司级测评邮件，列出候选投递由你在 UI 勾选关联。"
+          },
+          {
+            "node": "board",
+            "edge": "r6",
+            "tag": "STEP 6",
+            "file": "apps/api/schedule_items.py",
+            "title": "更新投递看板，并按时间明确度分流日程与待办",
+            "desc": "有确切时间的自动进日程、只有截止日的记提醒、时间待定的进待办，所有状态变更都保留完整证据历史。"
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": {
+    "title": "最值得抄作业的 3 个产品 & Agent 设计亮点",
+    "subtitle": "先看 1~2 句人话精华；对哪条最感兴趣，点开卡片看它具体怎么落地、以及你能直接抄走什么模式。",
+    "items": [
+      {
+        "title": "把 AI 关进“高阶 MCP 工具 + 确定性长任务”的笼子，绝不让大模型即兴编排几百次抓取",
+        "oneliner": "没有手搓脆弱的聊天 Agent 循环，而是直接拿 Codex App Server 当唯一对话内核，把 51 个能力封装成类型化 MCP 工具（日常暴露精简 43 个），并把全量抓岗/评分合并成 1 个异步高阶命令——AI 只负责发令和查进度，脏活全由可断点续跑的 Python 流水线扛。",
+        "why_title": "🎯 它解决了什么行业痛点？",
+        "why_body": "很多业务 Agent 爱让大模型自己循环调几十次工具，结果又慢又贵还容易中途失忆。RecruitOps 划死了职责红线：**精确查询走 PostgreSQL、批量采集走可杀子进程（支持 6 小时分段续跑与检查点恢复）、大模型只做路由/简历解析/打分/邮件理解**，并把高危 Shell 与任意文件写彻底封禁。",
+        "copy_title": "💡 怎么抄到你的 Agent 产品里？",
+        "copy_body": "面对重型批处理，采用**「1 次工具调用启动 → 立即返回 run_id → 后端分批持久化检查点 → 模型按需轮询进度」**模式；同时区分 `agent`（精简业务面）与 `full`（诊断运维面）两套 MCP 工具视图，避免内部管理接口干扰模型选工具。",
+        "source_files": ["packages/mcp/server.py", "packages/codex_runtime/supervisor.py", "packages/pipeline/daily.py"],
+        "doc_refs": ["docs/ARCHITECTURE.md", "docs/CODEX_RUNTIME.md"]
+      },
+      {
+        "title": "“只升不降 + 审批权物理隔离 + 隐私遮罩复核”的反幻觉业务状态机",
+        "oneliner": "秋招最怕 AI 把已进面试的岗位误改回“已投递”，或乱配对一封同名公司的拒信。RecruitOps 用单调递增状态机、fail-closed 证据门禁和“模型只能提案、人类才能批准”的硬隔离，把 AI 幻觉关在业务数据写入门外。",
+        "why_title": "🎯 它具体是怎么兜底的？",
+        "why_body": "① **状态只升不降**：已被邮件/人工/可靠官网确认的笔面试阶段，不会被低优先级或模糊页面降级；② **无审批工具给模型**：邮件归属不清时，模型只能调 `recruitment_mail_binding_propose` 提提案，必须由用户在 UI 点确认，执行时再复核邮件摘要与版本号；③ **截图先脱敏**：官网视觉复核前，隔离世界脚本自动给输入框和联系信息打可逆遮罩，遇登录/验证码立刻停手。",
+        "copy_title": "💡 怎么抄到你的产品里？",
+        "copy_body": "凡是碰用户核心账本（求职进度、订单、日程、财务）的 AI 应用，直接复用**「读/提案交给模型，批准/写入只走独立 UI 通道 + 摘要校验 + 证据不足宁可不动」**这套原则，用户体验比“全自动但偶尔搞砸一次”高出几个档次。",
+        "source_files": ["packages/approval/executor.py", "packages/recruitment_mail/binding.py", "apps/desktop/src/review-vision.ts"],
+        "doc_refs": [".agents/skills/application-status/SKILL.md"]
+      },
+      {
+        "title": "面向非技术用户的工程甜点：“标题先行省成本 + 站点隔离只闪填不代交 + 便携全家桶”",
+        "oneliner": "在采集端先扫标题再用简历关键词过滤，只对命中岗位抓完整 JD 和调模型打分；在投递端内置站点隔离浏览器做简历闪填但绝不代点最终提交；在分发端把 Python/Node/PG 16/Chromium 全打进一个便携 ZIP，解压双击 EXE 即用。",
+        "why_title": "🎯 为什么这个产品取舍非常老道？",
+        "why_body": "① **Title-First 两级漏斗 + 24h 凭证缓存**：60+ 家官网岗位动辄上万，先用规则砍掉社招/实习和无关方向，只给高相关岗位抓详情并用 DeepSeek 官方 `json_schema` 严格校验打分（拒绝截断/空输出），成本和耗时大幅下降；② **不碰红线**：闪填引擎在隔离帧里做写后读回校验，密码、滑块和最终提交永远交给人。",
+        "copy_title": "💡 怎么抄到你的工具产品里？",
+        "copy_body": "面向大众的本地 AI 工具别让用户配 Docker/Python，优先做**单目录便携包 + `.data/` 状态集中存放**；同时用“低成本确定性规则初筛 → 高成本 LLM 精算”的漏斗结构控制账单。",
+        "source_files": ["packages/matching/title_policy.py", "packages/desktop_filler/", "apps/desktop/src/filler-service.ts"],
+        "doc_refs": ["docs/crawling_process.md", "docs/DEEPSEEK_ONLY_SCHEMA_20260925.md"]
+      }
+    ]
+  },
+  "adaptive_section": {
+    "nav_label": "旅程与边界",
+    "kicker": "END-TO-END JOURNEY & HARD BOUNDARIES",
+    "title": "真实用户怎么从 0 用到尾？它有哪些硬依赖和“明确不做”？",
+    "subtitle": "看懂一个产品型仓库最快的方法：左边走一遍真实用户 6 步旅程，右边一眼扫清它绑定的外部服务、隐私底线与踩坑边界。",
+    "journey": [
+      {
+        "badge": "Step 1",
+        "tone": "purple",
+        "name": "解压启动 + 首次 4 项配置（约 5 分钟）",
+        "desc": "解压到短路径如 `D:\\RecruitOps`，双击唯一入口 EXE；依次填 DeepSeek 官方 Key、上传文字版简历生成关键词、选 OfferBiu 行业大类、配邮箱 IMAP 授权码。",
+        "chips": ["后台组件：`apps/api/configuration.py`", "注意：扫描版 PDF 需先转文字版"],
+        "source_files": ["apps/api/configuration.py"]
+      },
+      {
+        "badge": "Step 2",
+        "tone": "blue",
+        "name": "一句话全量抓岗 + 标题筛选 + 匹配打分",
+        "desc": "在求职助理发“完成一次全量岗位抓取并评分”；先从 OfferBiu 同步可抓官网，按标题筛掉非 27 届正式岗与无关方向，再补全 JD 并按简历生成分项得分与优劣势。",
+        "chips": ["后台组件：`packages/pipeline/daily.py`", "长任务支持断点恢复"],
+        "source_files": ["packages/pipeline/daily.py"]
+      },
+      {
+        "badge": "Step 3",
+        "tone": "blue",
+        "name": "在「27 届校招」看板挑高匹配岗位",
+        "desc": "按公司、岗位类型、招聘平台和匹配分筛选，高分岗位优先置顶；点开即看完整 JD、匹配摘要、个人优势和待补足项，一键在内置浏览器打开官网。",
+        "chips": ["前端工作台：`apps/web/app.js`", "已入库岗位不因改关键词被隐藏"],
+        "source_files": ["apps/web/app.js"]
+      },
+      {
+        "badge": "Step 4",
+        "tone": "green",
+        "name": "内置浏览器保登录 + 简历闪填 + 手动提交",
+        "desc": "在内置浏览器手动登录和过验证码（站点隔离保存 Cookie 最长 7 天），点「简历闪填」自动填充文本框/下拉/经历/附件，自查后手动提交并登记投递记录。",
+        "chips": ["闪填引擎：`apps/desktop/src/filler-service.ts`", "严禁代点最终提交"],
+        "source_files": ["apps/desktop/src/filler-service.ts"]
+      },
+      {
+        "badge": "Step 5",
+        "tone": "amber",
+        "name": "官网进度复核 + 只读 IMAP 招聘邮件解析",
+        "desc": "一键批量复核未挂岗位的官网状态（DOM 文本 + 隐私遮罩截图复核）；只读同步邮箱识别测评/笔试/面试/拒信，多岗位共享测评或模糊邮件交由用户点确认。",
+        "chips": ["邮箱管线：`packages/recruitment_mail/`", "状态只升不降"],
+        "source_files": ["packages/recruitment_mail/"]
+      },
+      {
+        "badge": "Step 6",
+        "tone": "amber",
+        "name": "统一日程/待办 + 每日定时自动巡检",
+        "desc": "明确日期的笔面试进日程、有截止无开始时间的记截止提醒、时间待定的进待办；可配多个每日定时任务，失败可点「让助理解释」排障。",
+        "chips": ["定时调度：`packages/automation/worker.py`", "需保持桌面软件开启"],
+        "source_files": ["packages/automation/worker.py"]
+      }
+    ],
+    "boundaries_title": "外部依赖、安全底线与明确硬限制",
+    "boundaries_note": "全部核对自 `README.md`、`RELEASE_v0.1.7.md` 与 `DEEPSEEK_ONLY_SCHEMA`",
+    "boundary_tabs": [
+      {
+        "id": "deps",
+        "label": "🔌 外部服务与环境依赖",
+        "items": [
+          { "title": "仅支持 DeepSeek 官方 Responses API", "badge": "强绑定", "badge_tone": "amber", "desc": "地址锁定 https://api.deepseek.com，模型限 deepseek-flash / deepseek-v4-pro，依赖官方 Responses 的 json_schema 约束；不再支持第三方 OpenAI 兼容代理。" },
+          { "title": "桌面版仅限 Windows 10 / 11（64 位）", "badge": "平台限制", "badge_tone": "blue", "desc": "便携包约 704.5 MiB（建议 8 GB 内存 + 3 GB 磁盘），内置 Python、Node.js、PostgreSQL 16、Chromium 与 Codex CLI；macOS/Linux 仅支持开发者源码/Docker 跑 Web 服务端。" },
+          { "title": "邮箱需开启 IMAP + 授权码（只读）", "badge": "外部服务", "badge_tone": "purple", "desc": "网易 163 内置预设，其他支持应用专用密码的 IMAP 邮箱可自定义；仅支持 OAuth2 且关闭应用密码的 Gmail / Outlook 当前暂不支持。" },
+          { "title": "OfferBiu 为当前唯一活跃公司发现源", "badge": "数据入口", "badge_tone": "green", "desc": "日常自动发现仅走 OfferBiu 2027 校招快照，旧 OC/腾讯文档来源已退役；已入库的历史岗位 provenance 完整保留。" }
+        ]
+      },
+      {
+        "id": "safety",
+        "label": "🛡️ 安全与隐私红线",
+        "items": [
+          { "title": "全部个人数据留在本地 .data/，不上云", "badge": "隐私优先", "badge_tone": "green", "desc": "API Key、邮箱授权码、简历、PostgreSQL 数据库与招聘站登录 Cookie 全部存在本机目录，默认被 .gitignore 严密排除。" },
+          { "title": "登录、验证码、滑块与最终提交永远由人完成", "badge": "Fail-Closed", "badge_tone": "blue", "desc": "系统绝不尝试破解验证码或绕过网站访问限制，内置浏览器简历闪填完成后也绝不代替用户点击最终提交。" },
+          { "title": "模型无权“自我批准”业务写入", "badge": "权限隔离", "badge_tone": "purple", "desc": "Codex 助理默认禁用 Shell、任意文件写和未知 MCP 服务器；模糊邮件关联等高风险写入必须通过独立 UI 由用户批准并复核摘要。" },
+          { "title": "官网视觉复核前自动打可逆隐私遮罩", "badge": "截图脱敏", "badge_tone": "amber", "desc": "向视觉模型发送页面截图前，隔离世界脚本会先遮挡输入框与可识别联系信息，截完立刻恢复页面原貌，并定期清理超 12 小时的诊断截图。" }
+        ]
+      },
+      {
+        "id": "limits",
+        "label": "⚠️ 已知硬限制与避坑",
+        "items": [
+          { "title": "关闭软件或关机后，定时任务不会后台运行", "badge": "本地架构代价", "badge_tone": "amber", "desc": "所有调度跑在本机桌面进程内，错过计划时间点不会假装执行成功；但重启后长任务可从检查点继续。" },
+          { "title": "不承诺 100% 官网兼容或 AI 零误判", "badge": "真实世界边界", "badge_tone": "red", "desc": "招聘官网随时改版、风控或登录过期都可能导致局部抓取/复核失败；系统策略是诚实报告 partial 与失败原因，宁可保留原状态也不瞎猜。" },
+          { "title": "升级覆盖必须保留原绝对路径并完整备份 .data/", "badge": "运维避坑", "badge_tone": "blue", "desc": "不要只替换 EXE、不要从压缩包里直接点开、也不要在运行时复制数据库；跨路径复制 .data/ 会破坏便携版隔离与恢复路径。" },
+          { "title": "当前聚焦 27 届校招正式岗（不含社招/实习）", "badge": "产品聚焦", "badge_tone": "neutral", "desc": "默认过滤社招和实习岗位，且要求上传带文字层的 PDF/TXT/MD 简历（扫描版图片 PDF 暂不支持内置 OCR）。" }
+        ]
+      }
+    ]
+  },
+  "repo_map": {
+    "title": "去噪版「仓库地图」：1,012 个文件怎么一眼分清主次？",
+    "subtitle": "这仓库 45%+ 是测试与运维脚本。把噪音折到右边后，真正决定产品价值的核心只落在 4 个业务块里。",
+    "core": {
+      "title": "🔥 核心业务发动机（必看）",
+      "badge": "4 大核心块",
+      "items": [
+        {
+          "name": "1. 桌面壳 + 内置浏览器 + 简历闪填",
+          "role": "管 Electron 窗口、站点隔离 Cookie、官网隐私遮罩截图复核，以及自带无外链的隔离帧简历闪填引擎。",
+          "files": ["apps/desktop/src/main.ts", "apps/desktop/src/filler-service.ts", "apps/desktop/src/review-vision.ts", "packages/desktop_filler/"]
+        },
+        {
+          "name": "2. 求职助理大脑（FastAPI BFF + Codex + MCP + 5 技能）",
+          "role": "FastAPI 把本地界面桥接到 Codex App Server；通过 51 个强类型 MCP 工具和 5 份领域 SKILL.md 约束行为边界。",
+          "files": ["apps/api/codex_bff.py", "packages/codex_runtime/", "packages/mcp/server.py", ".agents/skills/"]
+        },
+        {
+          "name": "3. 岗位发现、60+ 官网爬虫与 DeepSeek 评分流水线",
+          "role": "OfferBiu 来源发现、64 个招聘官网适配器、标题先行过滤、子进程隔离抓取、断点恢复与 JSON Schema 简历评分。",
+          "files": ["packages/pipeline/daily.py", "packages/recruitment_core/crawlers/", "packages/matching/"]
+        },
+        {
+          "name": "4. 招聘邮箱、人工审批门禁与本地定时任务",
+          "role": "只读 IMAP 同步与邮件事件解析、提案/审批执行器（防 AI 越权写库）、日程待办与每日定时巡检。",
+          "files": ["packages/recruitment_mail/", "packages/approval/", "packages/automation/"]
+        }
+      ]
+    },
+    "ext": {
+      "title": "🧩 外围配套",
+      "badge": "按需了解",
+      "items": [
+        {
+          "name": "原生 Web 工作台（无重前端框架）",
+          "role": "纯原生 HTML/CSS/JS 构建的岗位、投递、邮箱、公司来源与配置页面，由 FastAPI 托管并嵌入桌面。",
+          "files": ["apps/web/index.html", "apps/web/app.js"]
+        },
+        {
+          "name": "PostgreSQL 迁移与数据仓储",
+          "role": "26 个带校验和的有序 SQL 迁移文件、阶段历史与任务检查点表。",
+          "files": ["migrations/", "packages/repositories/"]
+        },
+        {
+          "name": "可选 Edge 桥接 & 打包部署脚本",
+          "role": "WebSocket HMAC 鉴权的浏览器扩展桥接，以及 Windows 便携包构建与增量热更新脚本。",
+          "files": ["extension/", "scripts/desktop/"]
+        }
+      ]
+    },
+    "skip": {
+      "title": "🧹 直接跳过",
+      "badge": "约 50%+ 文件",
+      "items": [
+        {
+          "name": "`tests/` 测试集群（394 文件）",
+          "role": "含 4,700+ 项离线单测、契约测试与合成页面回归，验证稳定性用，初看项目完全可跳过。"
+        },
+        {
+          "name": "`evals/` 冻结评测集（30 文件）",
+          "role": "爬虫与解析器的确定性评测样本，只在改爬虫/提示词回归时才需要翻。"
+        },
+        {
+          "name": "历史发版与开发容器配置",
+          "role": "`docs/RELEASE_*.md`、`docker-compose.yml`、旧快照一次性迁移脚本等。"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "title": "同类产品/方案对比：RecruitOps 到底占了哪个生态位？",
+    "subtitle": "把 RecruitOps 放进求职工具和自动化 Agent 的真实坐标里，一眼看懂它的优势和代价。",
+    "columns": ["产品 / 方案类型", "覆盖的求职环节", "数据隐私与可控性", "主要局限 / 代价", "什么情况选它"],
+    "rows": [
+      {
+        "name": "RecruitOps（本仓库）",
+        "tag": "本地全链路秋招 Agent 工作台",
+        "highlight": true,
+        "cells": [
+          "**全链路闭环**：发现公司 → 抓岗评分 → 简历闪填 → 官网复核 → 邮件解析 → 日程看板",
+          "**极高**：简历/Cookie/邮箱全留本地 `.data/`；不代提交，状态只升不降 + 人工审批",
+          "仅支持 Windows 桌面便携版；强绑定 DeepSeek 官方 API；需保持软件运行定时任务",
+          "海投 27 届校招、看重隐私、希望一站管完岗位+网申+邮件的同学或 Agent 开发者"
+        ]
+      },
+      {
+        "name": "Simplify / 职徒 / 超级简历插件",
+        "tag": "纯浏览器网申填表插件",
+        "cells": [
+          "聚焦**网申自动填表**（部分带基础岗位收藏与简单投递记录）",
+          "中等：简历与字段多托管在云端服务器，通常需注册登录厂商账号",
+          "不管 60+ 官网定时抓岗、不按个人简历批量打分、不读邮箱自动推进日程",
+          "已有固定找岗渠道，只想要最轻量的浏览器自动填表"
+        ]
+      },
+      {
+        "name": "牛客 / OfferShow + 飞书表格",
+        "tag": "信息聚合站 + 手工看板",
+        "cells": [
+          "聚焦**校招信息入口 + 人工记录进度**",
+          "较高（自己填表），但无本地自动同步与统一证据沉淀",
+          "全靠手动筛岗位、手动填网申、手动翻邮箱改表格，投递超 50 家后维护成本爆炸",
+          "只精投少量目标大厂，不值得配 API Key 和邮箱授权码"
+        ]
+      },
+      {
+        "name": "通用 Computer Use / Browser Agent",
+        "tag": "通用视觉操作浏览器代理",
+        "cells": [
+          "理论上能点任何网页，靠大模型看截图一步步摸索操作",
+          "较低可控性：容易误点提交、在复杂反爬/登录页死循环，且无本地结构化账本",
+          "Token 费用极高、速度慢、长任务稳定性远不如 60+ 专用适配器 + 结构化数据库",
+          "做一次性、跨未知网站的探索任务，而不是高频重复的秋招流水线"
+        ]
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "如果你想偷师它的工程架构，30 分钟只看这 5 个入口",
+    "subtitle": "绕开 98% 的适配器与测试文件，顺着这 5 个点看一遍，就能吃透一套生产级本地业务 Agent 的骨架。",
+    "steps": [
+      {
+        "label": "全局架构与业务边界",
+        "files": ["docs/ARCHITECTURE.md", ".agents/skills/*/SKILL.md"],
+        "desc": "先花 6 分钟建立全局边界感：看它如何用 5 份简短 Skill 文件定死业务规矩（如“仅邮件更新不得瞎搜链接”“绝不伪造分数”）。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "Codex 嵌入式内核与 MCP",
+        "files": ["packages/mcp/server.py", "packages/codex_runtime/supervisor.py"],
+        "desc": "学它如何把 Codex CLI 当无头子进程（stdio JSONL）嵌入本地应用，并划分 43/51 个读/写 MCP 工具边界。",
+        "time": "约 7 分钟"
+      },
+      {
+        "label": "标题先行漏斗与断点续跑",
+        "files": ["packages/pipeline/daily.py", "packages/matching/title_policy.py"],
+        "desc": "看懂“标题先行过滤 + 子进程隔离抓取 + 6 小时分段检查点续跑 + JSON Schema 评分防截断”怎么串联。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "提案审批分离与只升不降状态机",
+        "files": ["packages/approval/executor.py", "packages/recruitment_mail/binding.py"],
+        "desc": "最值得业务 Agent 抄作业的一段：提案与审批分离、只升不降状态机与邮件摘要防篡改校验。",
+        "time": "约 6 分钟"
+      },
+      {
+        "label": "隔离帧闪填与隐私遮罩视觉复核",
+        "files": ["apps/desktop/src/filler-service.ts", "apps/desktop/src/review-vision.ts"],
+        "desc": "看 Electron 内置浏览器如何在隔离世界里做表单闪填读回校验，以及视觉复核前的可逆隐私遮罩。",
+        "time": "约 5 分钟"
+      }
+    ],
+    "quickstart": {
+      "title": "⚡ 两种上手方式",
+      "intros": [
+        "**① 普通求职者（Windows 10/11）**：无需装环境，去 Releases 下载 `RecruitOps-v0.1.7.zip`（~704 MB），完整解压到 `D:\\RecruitOps`，双击 `RecruitOps-Desktop-Preview.exe` 即可。",
+        "**② 开发者本地起服务端（macOS/Linux/Win）**："
+      ],
+      "cmd": "git clone https://github.com/849879772/recruitops-agent.git\ncd recruitops-agent\ncp .env.example .env\ncp config/companies.example.yaml config/companies.yaml\ncp config/candidate_profile.example.yaml config/candidate_profile.yaml\ndocker compose up -d --build\n# 打开 http://127.0.0.1:8010",
+      "note": "提示：如果你只是为了学习它的架构设计，看完本页 + 上述 5 个文件已经足够，无需重装整套运行环境。"
+    }
+  }
+}

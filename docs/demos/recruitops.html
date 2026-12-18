@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RecruitOps 秋招工作台 — 3 分钟产品与架构速成解读</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #eef1f8;
+    --bg-panel: #f9fafd;
+    --border: #dfe4ee;
+    --border-strong: #c8d1e2;
+    --fg: #151c2c;
+    --fg-muted: #52607a;
+    --fg-subtle: #7a879e;
+    --acc1: #2563eb;
+    --acc1-soft: #eaf1ff;
+    --acc2: #0f9d7a;
+    --acc2-soft: #e6f7f2;
+    --acc3: #d97706;
+    --acc3-soft: #fef4e6;
+    --acc4: #7c3aed;
+    --acc4-soft: #f2ebff;
+    --acc5: #dc2626;
+    --acc5-soft: #feeceb;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --canvas-bg: #fcfdff;
+    --canvas-grid: rgba(37, 99, 235, 0.06);
+    --wire: #b9c5dc;
+    --code-bg: #eef2f9;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b101b;
+    --bg-elev: #111827;
+    --bg-soft: #172133;
+    --bg-panel: #0f1624;
+    --border: #233149;
+    --border-strong: #324464;
+    --fg: #eef3fb;
+    --fg-muted: #9eb0cc;
+    --fg-subtle: #6f82a3;
+    --acc1: #60a5fa;
+    --acc1-soft: rgba(96, 165, 250, 0.14);
+    --acc2: #34d399;
+    --acc2-soft: rgba(52, 211, 153, 0.14);
+    --acc3: #fbbf24;
+    --acc3-soft: rgba(251, 191, 36, 0.14);
+    --acc4: #a78bfa;
+    --acc4-soft: rgba(167, 139, 250, 0.15);
+    --acc5: #f87171;
+    --acc5-soft: rgba(248, 113, 113, 0.15);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+    --canvas-bg: #0a0f1a;
+    --canvas-grid: rgba(96, 165, 250, 0.07);
+    --wire: #304463;
+    --code-bg: #172236;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  a { color: var(--acc1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--acc2), var(--acc1));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-links a { color: var(--fg-muted); font-size: 13px; padding: 5px 10px; border-radius: 7px; font-weight: 500; }
+  .nav-links a:hover { background: var(--bg-soft); color: var(--fg); text-decoration: none; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
+  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
+  .section { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow-sm); }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .section-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--acc1); text-transform: uppercase; margin-bottom: 4px; }
+  .section-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .section-sub { margin: 4px 0 0; color: var(--fg-muted); font-size: 13.5px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
+  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .pill-red { background: var(--acc5-soft); color: var(--acc5); }
+  .pill-neutral { background: var(--bg-soft); color: var(--fg-muted); border-color: var(--border); }
+
+  .hero {
+    background:
+      radial-gradient(900px 260px at 90% -10%, var(--acc2-soft), transparent 60%),
+      radial-gradient(650px 240px at 8% 110%, var(--acc1-soft), transparent 60%),
+      var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.28; font-weight: 800; letter-spacing: -0.025em; }
+  .hero-lead { font-size: 16px; color: var(--fg-muted); max-width: 940px; margin: 0 0 22px; }
+  .hero-lead strong { color: var(--fg); }
+
+  .example-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
+  .example-label { font-size: 12px; font-weight: 700; color: var(--acc2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .example-flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1.15fr; gap: 12px; align-items: center; }
+  .ex-step { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
+  .ex-step-title { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); margin-bottom: 4px; }
+  .ex-arrow { color: var(--acc1); font-weight: 800; font-size: 18px; text-align: center; }
+
+  .fact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .fact-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+  .fact-k { font-size: 12px; color: var(--fg-subtle); font-weight: 600; margin-bottom: 4px; }
+  .fact-v { font-size: 14px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+  .fact-d { font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; }
+
+  .panel-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg-tabs { display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; flex-wrap: wrap; }
+  .seg-tab { border: none; background: transparent; color: var(--fg-muted); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .seg-tab.active { background: var(--bg-elev); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .panel-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.98fr); gap: 16px; align-items: start; }
+  .canvas-frame {
+    background: radial-gradient(circle at 1px 1px, var(--canvas-grid) 1px, transparent 0) 0 0 / 20px 20px, var(--canvas-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-muted); }
+  .canvas-dots { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-r { background: #f87171; }
+  .dot-y { background: #fbbf24; }
+  .dot-g { background: #34d399; }
+  .status-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--acc2); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); animation: pulse-ring 1.6s infinite; }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc2) 55%, transparent); }
+    70% { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .svg-wrap { padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
+  svg#live-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .node-group { cursor: pointer; }
+  .node-box { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
+  .node-group:hover .node-box { stroke: var(--acc1); stroke-width: 2.2; }
+  .canvas-hint { padding: 8px 14px; border-top: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-subtle); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  .side-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .side-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .step-counter { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--acc1-soft); color: var(--acc1); }
+  .narration-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .narr-item { border: 1px solid var(--border); background: var(--bg-elev); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: all 0.2s ease; opacity: 0.72; }
+  .narr-item:hover { opacity: 0.96; border-color: var(--border-strong); }
+  .narr-item.active { opacity: 1; border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 55%, var(--bg-elev)); box-shadow: 0 3px 12px color-mix(in srgb, var(--acc1) 14%, transparent); padding: 10px 12px; }
+  .narr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .narr-step-tag { font-size: 11px; font-weight: 800; color: var(--acc1); }
+  .narr-file { font-size: 10.5px; color: var(--fg-subtle); background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+  .narr-title { font-size: 12.8px; font-weight: 700; }
+  .narr-desc { display: none; margin-top: 4px; font-size: 12.2px; color: var(--fg-muted); line-height: 1.5; }
+  .narr-item.active .narr-desc { display: block; }
+
+  .inspector-box { border-top: 1px solid var(--border); background: var(--bg-elev); padding: 13px 15px; }
+  .inspector-k { font-size: 11.5px; font-weight: 700; color: var(--acc4); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .inspector-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+  .inspector-body { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 8px; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .file-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--fg); }
+
+  .gem-list { display: flex; flex-direction: column; gap: 12px; }
+  details.gem-card { border: 1px solid var(--border); background: var(--bg-panel); border-radius: 14px; overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  details.gem-card[open] { border-color: var(--acc1); background: var(--bg-elev); box-shadow: var(--shadow-sm); }
+  details.gem-card summary { list-style: none; cursor: pointer; padding: 16px 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
+  details.gem-card summary::-webkit-details-marker { display: none; }
+  .gem-num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .gem-num-1 { background: var(--acc1-soft); color: var(--acc1); }
+  .gem-num-2 { background: var(--acc2-soft); color: var(--acc2); }
+  .gem-num-3 { background: var(--acc4-soft); color: var(--acc4); }
+  .gem-title { font-size: 15.5px; font-weight: 800; margin: 0 0 4px; }
+  .gem-oneliner { font-size: 13.5px; color: var(--fg-muted); margin: 0; }
+  .gem-toggle { font-size: 12px; font-weight: 700; color: var(--acc1); background: var(--acc1-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+  details.gem-card[open] .gem-toggle::after { content: " 收起"; }
+  details.gem-card:not([open]) .gem-toggle::after { content: " 展开深挖"; }
+  .gem-detail { padding: 14px 20px 18px 68px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gem-subcard { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .gem-subcard h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--fg); }
+  .gem-subcard p { margin: 0; color: var(--fg-muted); font-size: 13px; }
+  .gem-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-muted); }
+
+  .evo-results-grid, .product-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
+  .timeline, .journey-list { display: flex; flex-direction: column; gap: 9px; }
+  .stage-row, .journey-row { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: start; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+  .stage-row.deferred { opacity: 0.65; border-style: dashed; }
+  .journey-row { cursor: pointer; transition: all 0.15s ease; }
+  .journey-row:hover { border-color: var(--border-strong); }
+  .journey-row.active { border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 45%, var(--bg-elev)); }
+  .stage-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; text-align: center; }
+  .st-blue { background: var(--acc1-soft); color: var(--acc1); }
+  .st-green { background: var(--acc2-soft); color: var(--acc2); }
+  .st-amber { background: var(--acc3-soft); color: var(--acc3); }
+  .st-purple { background: var(--acc4-soft); color: var(--acc4); }
+  .st-red { background: var(--acc5-soft); color: var(--acc5); }
+  .st-neutral { background: var(--bg-soft); color: var(--fg-subtle); }
+  .stage-name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .stage-desc { font-size: 12.5px; color: var(--fg-muted); }
+  .journey-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--fg-subtle); }
+  .journey-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
+
+  .chart-card, .boundary-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .metric-tabs, .bound-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .metric-tab, .bound-tab { border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg-muted); padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .metric-tab.active, .bound-tab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
+  .bars, .bound-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 8px; }
+  .bar-track { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .insight-list { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .insight-item { font-size: 12.5px; color: var(--fg-muted); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+  .insight-item strong { color: var(--fg); }
+  .bound-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .bound-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .bound-item-title { font-size: 13px; font-weight: 700; }
+  .bound-item-desc { font-size: 12.3px; color: var(--fg-muted); }
+
+  .map-layers { display: grid; grid-template-columns: 1.38fr 0.84fr 0.78fr; gap: 14px; }
+  .layer-col { border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px; }
+  .layer-col.core { border-top: 3px solid var(--acc1); }
+  .layer-col.ext { border-top: 3px solid var(--acc3); }
+  .layer-col.skip { border-top: 3px solid var(--fg-subtle); opacity: 0.86; }
+  .layer-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .layer-title .pill { white-space: nowrap; flex-shrink: 0; }
+  .mod-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mod-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .mod-role { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 6px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table.comp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 740px; }
+  .comp-table th, .comp-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .comp-table th { background: var(--bg-soft); font-weight: 700; font-size: 12.5px; color: var(--fg); }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr.highlight-row td { background: color-mix(in srgb, var(--acc1-soft) 52%, var(--bg-elev)); }
+  .comp-name { font-weight: 800; font-size: 13.5px; margin-bottom: 2px; }
+  .comp-tag { font-size: 11.5px; color: var(--fg-subtle); }
+
+  .roadmap-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 18px; }
+  .read-list { display: flex; flex-direction: column; gap: 10px; }
+  .read-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; }
+  .read-idx { width: 28px; height: 28px; border-radius: 50%; background: var(--acc1); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .read-time { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); background: var(--bg-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .quickrun-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+  pre.cmd { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); border: 1px solid var(--border); font-size: 11.8px; overflow-x: auto; line-height: 1.55; color: var(--fg); }
+  .footer-note { text-align: center; font-size: 12px; color: var(--fg-subtle); padding-top: 8px; }
+
+  @media (max-width: 960px) {
+    .example-flow { grid-template-columns: 1fr; }
+    .ex-arrow { transform: rotate(90deg); }
+    .fact-grid { grid-template-columns: repeat(2, 1fr); }
+    .live-grid, .evo-results-grid, .product-grid, .map-layers, .roadmap-grid { grid-template-columns: 1fr; }
+    .gem-detail { grid-template-columns: 1fr; padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <span class="brand-badge">R</span>
+      <span>RecruitOps 仓库速成解读</span>
+    </div>
+    <div class="nav-links">
+      <a href="#overview">30秒速览</a>
+      <a href="#live-panel">活架构面板</a>
+      <a href="#highlights">3大亮点</a>
+      <a href="#adaptive">旅程与边界</a>
+      <a href="#repomap">仓库地图</a>
+      <a href="#compare">同类对比</a>
+      <a href="#roadmap">30分钟读码</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="btn-theme" type="button">切换暗色面板</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section class="hero" id="overview">
+    <div class="pills">
+      <span class="pill pill-green">产品应用 + 本地桌面 Agent 工作台</span>
+      <span class="pill pill-blue">Electron + FastAPI + Codex/MCP + PostgreSQL 16</span>
+      <span class="pill pill-purple">60+ 官网爬虫 · 51 个类型化 MCP 工具 · 1,012 文件</span>
+      <span class="pill pill-neutral">849879772/recruitops-agent · v0.1.7</span>
+    </div>
+    <h1>RecruitOps：把「找校招岗、简历打分、网申闪填、查进度、收邮件」合成一台本地 AI 秋招工作台</h1>
+    <p class="hero-lead">一句话看懂：它不是一个陪你聊天的求职问答机器人，而是<strong>一款解压就能跑的 Windows 桌面软件</strong>。底层用 <strong>PostgreSQL 管全量数据、Python 跑 60+ 家招聘官网爬虫、Electron 内置浏览器保登录并做简历闪填、IMAP 同步招聘邮箱</strong>，上面架着一个<strong>受 51 个强类型 MCP 工具和人工审批门禁严格约束的 Codex 求职助理</strong>，帮你把秋招里最耗神的杂活收拢进同一块看板。</p>
+
+    <div class="example-box">
+      <div class="example-label">● 举个最直观的真实场景：秋招一天用它怎么省时间？</div>
+      <div class="example-flow">
+        <div class="ex-step">
+          <div class="ex-step-title">① 你上传简历 + 对助理发一句话</div>
+          上传文字版 PDF 简历定好岗位关键词，在「求职助理」发一句：<em>“完成一次全量岗位抓取并评分”</em>。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">② 后台确定性流水线 + 内置浏览器协同</div>
+          先从 OfferBiu 同步公司入口 → 只扫标题初筛（排除实习/社招）→ 补全候选 JD → 调 DeepSeek 按简历打分；你看中后在内置浏览器点<strong>简历闪填</strong>、手动过验证码提交。
+        </div>
+        <div class="ex-arrow">→</div>
+        <div class="ex-step">
+          <div class="ex-step-title">③ 进度自动追踪，但关键写入由你拍板</div>
+          只读 IMAP 同步笔面试邮件 + 内置浏览器复核官网进度（只升不降防误降级）；有明确时间的自动进日程，模糊关联的邮件留给你点确认。
+        </div>
+      </div>
+    </div>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="fact-k">它真正解决什么痛点</div>
+        <div class="fact-v">秋招信息碎片化 + 重复体力活</div>
+        <div class="fact-d">告别几十个官网标签页、手动建 Excel 追进度、一遍遍填网申表、翻邮箱漏笔试的崩溃体验。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">最适合谁来看</div>
+        <div class="fact-v">做垂直业务 Agent 的产品/工程师</div>
+        <div class="fact-d">想看“如何把大模型、爬虫、桌面浏览器、数据库、审批流揉成一个靠谱本地产品”的极佳范本。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">上手与运行门槛</div>
+        <div class="fact-v">Windows 解压即用 · 绑定 DeepSeek</div>
+        <div class="fact-d">普通用户下 704 MB 便携包免装环境；需自备 DeepSeek 官方 API Key 与邮箱 IMAP 授权码。</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-k">值不值得深挖</div>
+        <div class="fact-v">工程克制感极强，反幻觉做得很细</div>
+        <div class="fact-d">亮点不在炫酷 Demo，而在“防 AI 乱改进度、防爬虫假成功、防中断丢进度”的扎实边界设计。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="live-panel">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
+        <h2 class="section-title">活的系统运转面板：看清它两大核心闭环怎么协作</h2>
+        <p class="section-sub">先别扎进 1,012 个文件里——在下面切换两条核心业务流，跟着发光数据包和右侧白话旁白，点击任意模块查对应源码。</p>
+      </div>
+      <div class="panel-controls">
+        <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
+        <button class="btn btn-primary" id="btn-play" type="button">⏸ 暂停动画</button>
+        <button class="btn" id="btn-next-step" type="button">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="panel-toolbar">
+      <div class="seg-tabs" role="tablist">
+        <button class="seg-tab active" data-flow="crawl" type="button">场景 1：自然语言触发「抓岗 → 筛标题 → 补 JD → 评分」流水线</button>
+        <button class="seg-tab" data-flow="track" type="button">场景 2：内置浏览器闪填 + 官网进度复核 + 邮箱同步审批流</button>
+      </div>
+      <span class="pill pill-neutral" id="flow-summary-pill">大脑只发令，脏活累活全走确定性 Python 子进程 + 检查点</span>
+    </div>
+
+    <div class="live-grid">
+      <div class="canvas-frame">
+        <div class="canvas-bar">
+          <div class="canvas-dots">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span class="mono" id="canvas-title" style="margin-left:6px;">recruitops :: daily_crawl_and_score</span>
+          </div>
+          <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="live-svg" viewBox="0 0 820 465" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 点击画布中任意模块方框，可在右侧底部查看对应职责与仓库真实路径</span>
+          <span class="mono">6 模块全景 · 零代码墙</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="side-head">
+          <span>实时运行旁白（白话同步）</span>
+          <span class="step-counter" id="step-counter">第 1 / 6 步</span>
+        </div>
+        <div class="narration-list" id="narration-list"></div>
+        <div class="inspector-box" id="inspector-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="highlights">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
+        <h2 class="section-title">最值得抄作业的 3 个产品 &amp; Agent 设计亮点</h2>
+        <p class="section-sub">先看 1~2 句人话精华；对哪条最感兴趣，点开卡片看它具体怎么落地、以及你能直接抄走什么模式。</p>
+      </div>
+      <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
+    </div>
+
+    <div class="gem-list">
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-1">01</span>
+          <div>
+            <h3 class="gem-title">把 AI 关进“高阶 MCP 工具 + 确定性长任务”的笼子，绝不让大模型即兴编排几百次抓取</h3>
+            <p class="gem-oneliner">没有手搓脆弱的聊天 Agent 循环，而是直接拿 Codex App Server 当唯一对话内核，把 51 个能力封装成类型化 MCP 工具（日常暴露精简 43 个），并把全量抓岗/评分合并成 1 个异步高阶命令——AI 只负责发令和查进度，脏活全由可断点续跑的 Python 流水线扛。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 它解决了什么行业痛点？</h4>
+            <p>很多业务 Agent 爱让大模型自己循环调几十次工具，结果又慢又贵还容易中途失忆。RecruitOps 划死了职责红线：<strong>精确查询走 PostgreSQL、批量采集走可杀子进程（支持 6 小时分段续跑与检查点恢复）、大模型只做路由/简历解析/打分/邮件理解</strong>，并把高危 Shell 与任意文件写彻底封禁。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的 Agent 产品里？</h4>
+            <p>面对重型批处理，采用<strong>「1 次工具调用启动 → 立即返回 run_id → 后端分批持久化检查点 → 模型按需轮询进度」</strong>模式；同时区分 <code>agent</code>（精简业务面）与 <code>full</code>（诊断运维面）两套 MCP 工具视图，避免内部管理接口干扰模型选工具。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>packages/mcp/server.py</code> · <code>packages/codex_runtime/supervisor.py</code> · <code>packages/pipeline/daily.py</code></span>
+            <span>关联文档：<code>docs/ARCHITECTURE.md</code> · <code>docs/CODEX_RUNTIME.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-2">02</span>
+          <div>
+            <h3 class="gem-title">“只升不降 + 审批权物理隔离 + 隐私遮罩复核”的反幻觉业务状态机</h3>
+            <p class="gem-oneliner">秋招最怕 AI 把已进面试的岗位误改回“已投递”，或乱配对一封同名公司的拒信。RecruitOps 用单调递增状态机、fail-closed 证据门禁和“模型只能提案、人类才能批准”的硬隔离，把 AI 幻觉关在业务数据写入门外。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 它具体是怎么兜底的？</h4>
+            <p>① <strong>状态只升不降</strong>：已被邮件/人工/可靠官网确认的笔面试阶段，不会被低优先级或模糊页面降级；② <strong>无审批工具给模型</strong>：邮件归属不清时，模型只能调 <code>recruitment_mail_binding_propose</code> 提提案，必须由用户在 UI 点确认，执行时再复核邮件摘要与版本号；③ <strong>截图先脱敏</strong>：官网视觉复核前，隔离世界脚本自动给输入框和联系信息打可逆遮罩，遇登录/验证码立刻停手。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的产品里？</h4>
+            <p>凡是碰用户核心账本（求职进度、订单、日程、财务）的 AI 应用，直接复用<strong>「读/提案交给模型，批准/写入只走独立 UI 通道 + 摘要校验 + 证据不足宁可不动」</strong>这套原则，用户体验比“全自动但偶尔搞砸一次”高出几个档次。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>packages/approval/executor.py</code> · <code>packages/recruitment_mail/binding.py</code> · <code>apps/desktop/src/review-vision.ts</code></span>
+            <span>关联文档：<code>.agents/skills/application-status/SKILL.md</code></span>
+          </div>
+        </div>
+      </details>
+      <details class="gem-card">
+        <summary>
+          <span class="gem-num gem-num-3">03</span>
+          <div>
+            <h3 class="gem-title">面向非技术用户的工程甜点：“标题先行省成本 + 站点隔离只闪填不代交 + 便携全家桶”</h3>
+            <p class="gem-oneliner">在采集端先扫标题再用简历关键词过滤，只对命中岗位抓完整 JD 和调模型打分；在投递端内置站点隔离浏览器做简历闪填但绝不代点最终提交；在分发端把 Python/Node/PG 16/Chromium 全打进一个便携 ZIP，解压双击 EXE 即用。</p>
+          </div>
+          <span class="gem-toggle"></span>
+        </summary>
+        <div class="gem-detail">
+          <div class="gem-subcard">
+            <h4>🎯 为什么这个产品取舍非常老道？</h4>
+            <p>① <strong>Title-First 两级漏斗 + 24h 凭证缓存</strong>：60+ 家官网岗位动辄上万，先用规则砍掉社招/实习和无关方向，只给高相关岗位抓详情并用 DeepSeek 官方 <code>json_schema</code> 严格校验打分（拒绝截断/空输出），成本和耗时大幅下降；② <strong>不碰红线</strong>：闪填引擎在隔离帧里做写后读回校验，密码、滑块和最终提交永远交给人。</p>
+          </div>
+          <div class="gem-subcard">
+            <h4>💡 怎么抄到你的工具产品里？</h4>
+            <p>面向大众的本地 AI 工具别让用户配 Docker/Python，优先做<strong>单目录便携包 + <code>.data/</code> 状态集中存放</strong>；同时用“低成本确定性规则初筛 → 高成本 LLM 精算”的漏斗结构控制账单。</p>
+          </div>
+          <div class="gem-footer">
+            <span>关键源码入口：<code>packages/matching/title_policy.py</code> · <code>packages/desktop_filler/</code> · <code>apps/desktop/src/filler-service.ts</code></span>
+            <span>关联文档：<code>docs/crawling_process.md</code> · <code>docs/DEEPSEEK_ONLY_SCHEMA_20260925.md</code></span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="adaptive">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">END-TO-END JOURNEY &amp; HARD BOUNDARIES</div>
+        <h2 class="section-title">真实用户怎么从 0 用到尾？它有哪些硬依赖和“明确不做”？</h2>
+        <p class="section-sub">看懂一个产品型仓库最快的方法：左边走一遍真实用户 6 步旅程，右边一眼扫清它绑定的外部服务、隐私底线与踩坑边界。</p>
+      </div>
+    </div>
+
+    <div class="product-grid">
+      <div class="journey-list" id="journey-list">
+        <div class="journey-row active" data-step="0">
+          <span class="stage-badge st-purple">Step 1</span>
+          <div>
+            <div class="stage-name">解压启动 + 首次 4 项配置（约 5 分钟）</div>
+            <div class="stage-desc">解压到短路径如 <code>D:\RecruitOps</code>，双击唯一入口 EXE；依次填 DeepSeek 官方 Key、上传文字版简历生成关键词、选 OfferBiu 行业大类、配邮箱 IMAP 授权码。</div>
+            <div class="journey-meta"><span class="journey-chip">后台组件：<code>apps/api/configuration.py</code></span><span class="journey-chip">注意：扫描版 PDF 需先转文字版</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="1">
+          <span class="stage-badge st-blue">Step 2</span>
+          <div>
+            <div class="stage-name">一句话全量抓岗 + 标题筛选 + 匹配打分</div>
+            <div class="stage-desc">在求职助理发“完成一次全量岗位抓取并评分”；先从 OfferBiu 同步可抓官网，按标题筛掉非 27 届正式岗与无关方向，再补全 JD 并按简历生成分项得分与优劣势。</div>
+            <div class="journey-meta"><span class="journey-chip">后台组件：<code>packages/pipeline/daily.py</code></span><span class="journey-chip">长任务支持断点恢复</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="2">
+          <span class="stage-badge st-blue">Step 3</span>
+          <div>
+            <div class="stage-name">在「27 届校招」看板挑高匹配岗位</div>
+            <div class="stage-desc">按公司、岗位类型、招聘平台和匹配分筛选，高分岗位优先置顶；点开即看完整 JD、匹配摘要、个人优势和待补足项，一键在内置浏览器打开官网。</div>
+            <div class="journey-meta"><span class="journey-chip">前端工作台：<code>apps/web/app.js</code></span><span class="journey-chip">已入库岗位不因改关键词被隐藏</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="3">
+          <span class="stage-badge st-green">Step 4</span>
+          <div>
+            <div class="stage-name">内置浏览器保登录 + 简历闪填 + 手动提交</div>
+            <div class="stage-desc">在内置浏览器手动登录和过验证码（站点隔离保存 Cookie 最长 7 天），点「简历闪填」自动填充文本框/下拉/经历/附件，自查后手动提交并登记投递记录。</div>
+            <div class="journey-meta"><span class="journey-chip">闪填引擎：<code>apps/desktop/src/filler-service.ts</code></span><span class="journey-chip">严禁代点最终提交</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="4">
+          <span class="stage-badge st-amber">Step 5</span>
+          <div>
+            <div class="stage-name">官网进度复核 + 只读 IMAP 招聘邮件解析</div>
+            <div class="stage-desc">一键批量复核未挂岗位的官网状态（DOM 文本 + 隐私遮罩截图复核）；只读同步邮箱识别测评/笔试/面试/拒信，多岗位共享测评或模糊邮件交由用户点确认。</div>
+            <div class="journey-meta"><span class="journey-chip">邮箱管线：<code>packages/recruitment_mail/</code></span><span class="journey-chip">状态只升不降</span></div>
+          </div>
+        </div>
+        <div class="journey-row" data-step="5">
+          <span class="stage-badge st-amber">Step 6</span>
+          <div>
+            <div class="stage-name">统一日程/待办 + 每日定时自动巡检</div>
+            <div class="stage-desc">明确日期的笔面试进日程、有截止无开始时间的记截止提醒、时间待定的进待办；可配多个每日定时任务，失败可点「让助理解释」排障。</div>
+            <div class="journey-meta"><span class="journey-chip">定时调度：<code>packages/automation/worker.py</code></span><span class="journey-chip">需保持桌面软件开启</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boundary-card">
+        <div>
+          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">外部依赖、安全底线与明确硬限制</div>
+          <div style="font-size:12px;color:var(--fg-muted);">全部核对自 <code>README.md</code>、<code>RELEASE_v0.1.7.md</code> 与 <code>DEEPSEEK_ONLY_SCHEMA</code></div>
+        </div>
+
+        <div class="bound-tabs" id="bound-tabs">
+          <button class="bound-tab active" data-bound="deps" type="button">🔌 外部服务与环境依赖</button>
+          <button class="bound-tab" data-bound="safety" type="button">🛡️ 安全与隐私红线</button>
+          <button class="bound-tab" data-bound="limits" type="button">⚠️ 已知硬限制与避坑</button>
+        </div>
+
+        <div class="bound-list" id="bound-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="repomap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">DENOISED REPO MAP</div>
+        <h2 class="section-title">去噪版「仓库地图」：1,012 个文件怎么一眼分清主次？</h2>
+        <p class="section-sub">这仓库 45%+ 是测试与运维脚本。把噪音折到右边后，真正决定产品价值的核心只落在 4 个业务块里。</p>
+      </div>
+    </div>
+
+    <div class="map-layers">
+      <div class="layer-col core">
+        <div class="layer-title">
+          <span>🔥 核心业务发动机（必看）</span>
+          <span class="pill pill-blue" style="margin:0;">4 大核心块</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">1. 桌面壳 + 内置浏览器 + 简历闪填</div>
+          <div class="mod-role">管 Electron 窗口、站点隔离 Cookie、官网隐私遮罩截图复核，以及自带无外链的隔离帧简历闪填引擎。</div>
+          <div class="file-chips"><span class="file-chip mono">apps/desktop/src/main.ts</span><span class="file-chip mono">apps/desktop/src/filler-service.ts</span><span class="file-chip mono">apps/desktop/src/review-vision.ts</span><span class="file-chip mono">packages/desktop_filler/</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">2. 求职助理大脑（FastAPI BFF + Codex + MCP + 5 技能）</div>
+          <div class="mod-role">FastAPI 把本地界面桥接到 Codex App Server；通过 51 个强类型 MCP 工具和 5 份领域 SKILL.md 约束行为边界。</div>
+          <div class="file-chips"><span class="file-chip mono">apps/api/codex_bff.py</span><span class="file-chip mono">packages/codex_runtime/</span><span class="file-chip mono">packages/mcp/server.py</span><span class="file-chip mono">.agents/skills/</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">3. 岗位发现、60+ 官网爬虫与 DeepSeek 评分流水线</div>
+          <div class="mod-role">OfferBiu 来源发现、64 个招聘官网适配器、标题先行过滤、子进程隔离抓取、断点恢复与 JSON Schema 简历评分。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/pipeline/daily.py</span><span class="file-chip mono">packages/recruitment_core/crawlers/</span><span class="file-chip mono">packages/matching/</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">4. 招聘邮箱、人工审批门禁与本地定时任务</div>
+          <div class="mod-role">只读 IMAP 同步与邮件事件解析、提案/审批执行器（防 AI 越权写库）、日程待办与每日定时巡检。</div>
+          <div class="file-chips"><span class="file-chip mono">packages/recruitment_mail/</span><span class="file-chip mono">packages/approval/</span><span class="file-chip mono">packages/automation/</span></div>
+        </div>
+      </div>
+      <div class="layer-col ext">
+        <div class="layer-title">
+          <span>🧩 外围配套</span>
+          <span class="pill pill-amber" style="margin:0;">按需了解</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">原生 Web 工作台（无重前端框架）</div>
+          <div class="mod-role">纯原生 HTML/CSS/JS 构建的岗位、投递、邮箱、公司来源与配置页面，由 FastAPI 托管并嵌入桌面。</div>
+          <div class="file-chips"><span class="file-chip mono">apps/web/index.html</span><span class="file-chip mono">apps/web/app.js</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">PostgreSQL 迁移与数据仓储</div>
+          <div class="mod-role">26 个带校验和的有序 SQL 迁移文件、阶段历史与任务检查点表。</div>
+          <div class="file-chips"><span class="file-chip mono">migrations/</span><span class="file-chip mono">packages/repositories/</span></div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">可选 Edge 桥接 &amp; 打包部署脚本</div>
+          <div class="mod-role">WebSocket HMAC 鉴权的浏览器扩展桥接，以及 Windows 便携包构建与增量热更新脚本。</div>
+          <div class="file-chips"><span class="file-chip mono">extension/</span><span class="file-chip mono">scripts/desktop/</span></div>
+        </div>
+      </div>
+      <div class="layer-col skip">
+        <div class="layer-title">
+          <span>🧹 直接跳过</span>
+          <span class="pill pill-neutral" style="margin:0;">约 50%+ 文件</span>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>tests/</code> 测试集群（394 文件）</div>
+          <div class="mod-role">含 4,700+ 项离线单测、契约测试与合成页面回归，验证稳定性用，初看项目完全可跳过。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name"><code>evals/</code> 冻结评测集（30 文件）</div>
+          <div class="mod-role">爬虫与解析器的确定性评测样本，只在改爬虫/提示词回归时才需要翻。</div>
+        </div>
+        <div class="mod-item">
+          <div class="mod-name">历史发版与开发容器配置</div>
+          <div class="mod-role"><code>docs/RELEASE_*.md</code>、<code>docker-compose.yml</code>、旧快照一次性迁移脚本等。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
+        <h2 class="section-title">同类产品/方案对比：RecruitOps 到底占了哪个生态位？</h2>
+        <p class="section-sub">把 RecruitOps 放进求职工具和自动化 Agent 的真实坐标里，一眼看懂它的优势和代价。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:20%;">产品 / 方案类型</th>
+            <th style="width:24%;">覆盖的求职环节</th>
+            <th style="width:21%;">数据隐私与可控性</th>
+            <th style="width:18%;">主要局限 / 代价</th>
+            <th style="width:17%;">什么情况选它</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td>
+              <div class="comp-name">RecruitOps（本仓库）</div>
+              <div class="comp-tag">本地全链路秋招 Agent 工作台</div>
+            </td>
+            <td><strong>全链路闭环</strong>：发现公司 → 抓岗评分 → 简历闪填 → 官网复核 → 邮件解析 → 日程看板</td>
+            <td><strong>极高</strong>：简历/Cookie/邮箱全留本地 <code>.data/</code>；不代提交，状态只升不降 + 人工审批</td>
+            <td>仅支持 Windows 桌面便携版；强绑定 DeepSeek 官方 API；需保持软件运行定时任务</td>
+            <td>海投 27 届校招、看重隐私、希望一站管完岗位+网申+邮件的同学或 Agent 开发者</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">Simplify / 职徒 / 超级简历插件</div>
+              <div class="comp-tag">纯浏览器网申填表插件</div>
+            </td>
+            <td>聚焦<strong>网申自动填表</strong>（部分带基础岗位收藏与简单投递记录）</td>
+            <td>中等：简历与字段多托管在云端服务器，通常需注册登录厂商账号</td>
+            <td>不管 60+ 官网定时抓岗、不按个人简历批量打分、不读邮箱自动推进日程</td>
+            <td>已有固定找岗渠道，只想要最轻量的浏览器自动填表</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">牛客 / OfferShow + 飞书表格</div>
+              <div class="comp-tag">信息聚合站 + 手工看板</div>
+            </td>
+            <td>聚焦<strong>校招信息入口 + 人工记录进度</strong></td>
+            <td>较高（自己填表），但无本地自动同步与统一证据沉淀</td>
+            <td>全靠手动筛岗位、手动填网申、手动翻邮箱改表格，投递超 50 家后维护成本爆炸</td>
+            <td>只精投少量目标大厂，不值得配 API Key 和邮箱授权码</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="comp-name">通用 Computer Use / Browser Agent</div>
+              <div class="comp-tag">通用视觉操作浏览器代理</div>
+            </td>
+            <td>理论上能点任何网页，靠大模型看截图一步步摸索操作</td>
+            <td>较低可控性：容易误点提交、在复杂反爬/登录页死循环，且无本地结构化账本</td>
+            <td>Token 费用极高、速度慢、长任务稳定性远不如 60+ 专用适配器 + 结构化数据库</td>
+            <td>做一次性、跨未知网站的探索任务，而不是高频重复的秋招流水线</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
+        <h2 class="section-title">如果你想偷师它的工程架构，30 分钟只看这 5 个入口</h2>
+        <p class="section-sub">绕开 98% 的适配器与测试文件，顺着这 5 个点看一遍，就能吃透一套生产级本地业务 Agent 的骨架。</p>
+      </div>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="read-list">
+        <div class="read-step">
+          <span class="read-idx">1</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">docs/ARCHITECTURE.md</code> + <code class="mono">.agents/skills/*/SKILL.md</code>（全局架构与业务边界）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">先花 6 分钟建立全局边界感：看它如何用 5 份简短 Skill 文件定死业务规矩（如“仅邮件更新不得瞎搜链接”“绝不伪造分数”）。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">2</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/mcp/server.py</code> + <code class="mono">packages/codex_runtime/supervisor.py</code>（Codex 嵌入式内核与 MCP）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">学它如何把 Codex CLI 当无头子进程（stdio JSONL）嵌入本地应用，并划分 43/51 个读/写 MCP 工具边界。</div>
+          </div>
+          <span class="read-time">约 7 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">3</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/pipeline/daily.py</code> + <code class="mono">packages/matching/title_policy.py</code>（标题先行漏斗与断点续跑）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看懂“标题先行过滤 + 子进程隔离抓取 + 6 小时分段检查点续跑 + JSON Schema 评分防截断”怎么串联。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">4</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/approval/executor.py</code> + <code class="mono">packages/recruitment_mail/binding.py</code>（提案审批分离与只升不降状态机）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">最值得业务 Agent 抄作业的一段：提案与审批分离、只升不降状态机与邮件摘要防篡改校验。</div>
+          </div>
+          <span class="read-time">约 6 分钟</span>
+        </div>
+        <div class="read-step">
+          <span class="read-idx">5</span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;"><code class="mono">apps/desktop/src/filler-service.ts</code> + <code class="mono">apps/desktop/src/review-vision.ts</code>（隔离帧闪填与隐私遮罩视觉复核）</div>
+            <div style="font-size:12.5px;color:var(--fg-muted);">看 Electron 内置浏览器如何在隔离世界里做表单闪填读回校验，以及视觉复核前的可逆隐私遮罩。</div>
+          </div>
+          <span class="read-time">约 5 分钟</span>
+        </div>
+      </div>
+
+      <div class="quickrun-box">
+        <div style="font-size:14px;font-weight:800;">⚡ 两种上手方式</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);"><strong>① 普通求职者（Windows 10/11）</strong>：无需装环境，去 Releases 下载 <code>RecruitOps-v0.1.7.zip</code>（~704 MB），完整解压到 <code>D:\RecruitOps</code>，双击 <code>RecruitOps-Desktop-Preview.exe</code> 即可。</div>
+        <div style="font-size:12.5px;color:var(--fg-muted);"><strong>② 开发者本地起服务端（macOS/Linux/Win）</strong>：</div>
+<pre class="cmd">git clone https://github.com/849879772/recruitops-agent.git
+cd recruitops-agent
+cp .env.example .env
+cp config/companies.example.yaml config/companies.yaml
+cp config/candidate_profile.example.yaml config/candidate_profile.yaml
+docker compose up -d --build
+# 打开 http://127.0.0.1:8010</pre>
+        <div style="font-size:12px;color:var(--fg-subtle);">提示：如果你只是为了学习它的架构设计，看完本页 + 上述 5 个文件已经足够，无需重装整套运行环境。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    repo-speed-guide v1.0 (产品 / 工具型模板) · 全部数据与源码路径核对自 <code>849879772/recruitops-agent</code> · v0.1.7 (commit <code>1584307eef66</code>) · 100% 离线单文件 HTML
+  </div>
+</main>
+
+<script>
+(function () {
+  const DATA = {"flows":{"crawl":{"id":"crawl","tab_label":"场景 1：自然语言触发「抓岗 → 筛标题 → 补 JD → 评分」流水线","title":"recruitops :: daily_crawl_and_score","pill":"大脑只发令，脏活累活全走确定性 Python 子进程 + 检查点","nodes":[{"id":"ui","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 桌面工作台 & BFF","sub":"Electron 界面 / FastAPI 协议桥","role":"用户在本地 Web 工作台发送自然语言指令或配置每日定时任务；FastAPI 只负责把对话事件、进度计数和 SSE 流桥接给桌面，不自己另写一套大模型循环。","files":["apps/web/app.js","apps/api/codex_bff.py","apps/api/daily_progress.py"]},{"id":"codex","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. Codex 助理大脑","sub":"stdio JSONL · 5 份业务 Skill","role":"固定版本 @openai/codex 作为唯一对话与工具调度器（接 DeepSeek Responses API），读入 .agents/skills/ 业务规矩，把用户一句话翻译成 1 次高阶 MCP 调用。","files":["packages/codex_runtime/supervisor.py",".agents/skills/crawler-operations/SKILL.md"]},{"id":"mcp","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 类型化 MCP 网关","sub":"43/51 工具 · 返回 run_id","role":"全系统唯一的工具注册中心（MCP v29），用 Pydantic 严查参数。调用 daily_recruitment_sync 后立刻返回任务编号，禁止模型逐公司循环调工具，且彻底封禁 Shell 与任意文件写。","files":["packages/mcp/server.py","packages/mcp/task_tools.py"]},{"id":"crawler","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 标题先行抓取子进程","sub":"OfferBiu + 64 官网适配器","role":"先同步 OfferBiu 可抓入口并剔除公众号/问卷/登录页；在可杀子进程里跑 64 个官网适配器，先扫标题并用简历关键词过滤（排除实习/社招），只对命中岗位抓完整 JD。","files":["packages/pipeline/daily.py","packages/recruitment_core/crawlers/","packages/matching/title_policy.py"]},{"id":"score","x":312,"y":210,"w":196,"h":80,"accent":"acc4","title":"5. DeepSeek 严格评分","sub":"JSON Schema · 拒截断/重试","role":"只对确认 2027 届且 JD 完整的岗位调 DeepSeek /responses 接口，开启服务端 json_schema 约束输出分项得分、优势与不足；拒收截断/缺项输出，且按版本指纹复用未变结果。","files":["packages/matching/service.py","packages/matching/client.py","packages/matching/jd_quality.py"]},{"id":"db","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 本地 PostgreSQL 16 + 分批检查点（.data/）","sub":"分批提交不丢进度 · 6 小时自动续段 · 局部失败不误下架旧岗位 · 看板实时展示","role":"所有公司来源、岗位、JD 抓取凭证、评分结果与任务断点均落盘到本地 PostgreSQL 16；进程意外中断或关机重启后，可凭冻结范围与检查点无缝续跑。","files":["packages/pipeline/company_checkpoint.py","packages/repositories/","migrations/"]}],"edges":[{"id":"c1","from":"ui","to":"codex","label":"自然语言指令","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"c2","from":"codex","to":"mcp","label":"调1次高阶工具","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"c3","from":"mcp","to":"crawler","label":"拉起流水线","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"c4","from":"crawler","to":"score","label":"命中完整JD","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"c5","from":"score","to":"db","label":"分批落盘+断点","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"c6","from":"crawler","to":"db","label":"保存抓取状态","dashed":true,"path":"M 762 290 L 762 328 L 602 328 L 602 364","lx":682,"ly":328},{"id":"c7","from":"db","to":"ui","label":"进度/高分看板","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"ui","edge":"c1","tag":"STEP 1","file":"apps/api/codex_bff.py","title":"用户在工作台发一句“全量抓取并评分”","desc":"FastAPI BFF 将本轮消息连同 thread_id 发给本地 Codex App Server，前端开始订阅实时进度卡片。"},{"node":"codex","edge":"c2","tag":"STEP 2","file":"codex_runtime/supervisor.py","title":"Codex 读懂意图，只调 1 个高阶工具","desc":"按 crawler-operations 技能约束，大模型直接调用 daily_recruitment_sync(mode='full')，绝不自己循环几百次逐家公司爬。"},{"node":"mcp","edge":"c3","tag":"STEP 3","file":"packages/mcp/server.py","title":"MCP 网关立即回传 run_id，后台异步接管","desc":"校验参数并创建持久化任务会话，后台立即启动确定性 Python 流水线；对话不会卡死超时。"},{"node":"crawler","edge":"c4","tag":"STEP 4","file":"packages/pipeline/daily.py","title":"OfferBiu 同步 + 标题初筛 + 按需补全 JD","desc":"排除问卷/公众号等无效入口，在子进程里先扫标题过滤掉社招和实习，只给命中的 27 届岗位抓官方详情并留存文本哈希凭证。"},{"node":"score","edge":"c5","tag":"STEP 5","file":"packages/matching/service.py","title":"DeepSeek JSON Schema 严格打分与优劣势分析","desc":"对照候选人简历事实给出四项维度分和证据；若遇截断或字段缺失自动有限重试，绝不编造分数覆盖旧结果。"},{"node":"db","edge":"c7","tag":"STEP 6","file":"company_checkpoint.py","title":"分批写入 PostgreSQL，看板实时高亮高分岗","desc":"每批结果与断点落盘到本地 .data/，部分公司失败独立保留供重试，不误删旧岗位；工作台自动按匹配分置顶展示。"}]},"track":{"id":"track","tab_label":"场景 2：内置浏览器闪填 + 官网进度复核 + 邮箱同步审批流","title":"recruitops :: browser_mail_approval_loop","pill":"人机分工：闪填不代交 · 截图先遮罩 · 模糊关联必须人点确认","nodes":[{"id":"browser","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 内置招聘浏览器","sub":"Electron · 站点隔离保登录","role":"在软件内直接打开各公司官网，为不同站点加密保存独立 Cookie（最长 7 天）；登录、滑块与验证码始终由用户本人完成。","files":["apps/desktop/src/browser-service.ts","apps/desktop/src/recruitment-session-store.ts"]},{"id":"filler","x":312,"y":38,"w":196,"h":80,"accent":"acc2","title":"2. 隔离帧简历闪填","sub":"自动填表 + 读回校验 · 不代交","role":"扫描当前页面与允许的子帧，自动填写文本、单多选、下拉、重复经历与附件并做读回验证；填完由你复核并手动点最终提交，再登记投递记录。","files":["apps/desktop/src/filler-service.ts","packages/desktop_filler/"]},{"id":"vision","x":600,"y":38,"w":196,"h":80,"accent":"acc4","title":"3. 官网进度复核","sub":"DOM 文本 + 隐私遮罩截图","role":"只复核未挂且有官方链接的投递；先查页面文本与卡片，必要时在隔离世界里遮挡输入框和联系信息后截图给视觉模型核验，遇登录失效直接停手提示。","files":["apps/desktop/src/review-vision.ts","apps/desktop/src/review-readiness.ts"]},{"id":"mail","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 只读 IMAP 邮箱引擎","sub":"同步邮件 + 识别笔面试/拒信","role":"通过只读 IMAP + 授权码同步招聘邮件，冻结内容摘要并调 DeepSeek 识别测评、笔试、面试、Offer 与拒信；已处理邮件记录幂等状态不重复触发。","files":["packages/recruitment_mail/sync.py","packages/recruitment_mail/model_analysis.py"]},{"id":"gate","x":312,"y":210,"w":196,"h":80,"accent":"acc5","title":"5. 状态机 & 审批门禁","sub":"只升不降 · 模糊关联人确认","role":"硬规则保障已确认的高阶段（笔试/面试）不被低优先级文案降级；多岗位测评或模糊归属邮件仅生成提案，必须用户在 UI 点确认，模型无权自批。","files":["packages/approval/executor.py","packages/recruitment_mail/binding.py"]},{"id":"board","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 投递看板 + 日程/待办中心 + 完整审计证据链","sub":"明确时间进日程 · 截止日建提醒 · 未定时间进待办 · 每次变更留来源与证据历史","role":"所有阶段变更、官网截图摘要、邮件对应关系与日程待办统一入库，支持按分页流畅查看投递进度与冲突提醒，避免漏掉任何一场笔面试。","files":["apps/api/schedule_items.py","packages/recruitment_mail/scheduling.py","packages/approval/persistence.py"]}],"edges":[{"id":"r1","from":"browser","to":"filler","label":"登录后扫描","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"r2","from":"filler","to":"vision","label":"登记进度页","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"r3","from":"vision","to":"gate","label":"官网证据","path":"M 698 118 L 698 164 L 410 164 L 410 210","lx":554,"ly":164},{"id":"r4","from":"mail","to":"gate","label":"邮件解析事件","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"r5","from":"gate","to":"board","label":"审批通过入库","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"r6","from":"board","to":"browser","label":"一键重开官网","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"browser","edge":"r1","tag":"STEP 1","file":"browser-service.ts","title":"内置浏览器打开官网，人工登录并隔离保活","desc":"每个公司官网拥有独立加密会话存储，登录与验证码由你手动完成，后续复核无需频繁重新扫码。"},{"node":"filler","edge":"r2","tag":"STEP 2","file":"filler-service.ts","title":"点「简历闪填」自动填表，自查后手动提交","desc":"隔离世界引擎逐项填充并读回验证，绝不瞎填不支持的自定义控件，也绝不代替你点击最终提交按钮。"},{"node":"vision","edge":"r3","tag":"STEP 3","file":"review-vision.ts","title":"批量复核官网进度，必要时遮罩隐私后截图识别","desc":"跳过“仅邮件更新”和已挂岗位；若页面文本不明确，先遮挡输入框与联系信息再交给视觉模型核验，绝不把别的岗位状态套错。"},{"node":"mail","edge":"r4","tag":"STEP 4","file":"recruitment_mail/sync.py","title":"只读 IMAP 同步邮箱，提取笔试/面试/拒信事件","desc":"逐封冻结邮件摘要防重跑，识别时间与岗位意图；读取邮件本身绝不产生静默改状态副作用。"},{"node":"gate","edge":"r5","tag":"STEP 5","file":"packages/approval/executor.py","title":"只升不降状态机把关 + 模糊邮件人工确认","desc":"官网若仅写“筛选中”不会覆盖已确认的面试阶段；遇到未指明岗位的公司级测评邮件，列出候选投递由你在 UI 勾选关联。"},{"node":"board","edge":"r6","tag":"STEP 6","file":"apps/api/schedule_items.py","title":"更新投递看板，并按时间明确度分流日程与待办","desc":"有确切时间的自动进日程、只有截止日的记提醒、时间待定的进待办，所有状态变更都保留完整证据历史。"}]}},"initialFlow":"crawl","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"仅支持 DeepSeek 官方 Responses API","badge":"强绑定","badgeClass":"pill-amber","desc":"地址锁定 https://api.deepseek.com，模型限 deepseek-flash / deepseek-v4-pro，依赖官方 Responses 的 json_schema 约束；不再支持第三方 OpenAI 兼容代理。"},{"title":"桌面版仅限 Windows 10 / 11（64 位）","badge":"平台限制","badgeClass":"pill-blue","desc":"便携包约 704.5 MiB（建议 8 GB 内存 + 3 GB 磁盘），内置 Python、Node.js、PostgreSQL 16、Chromium 与 Codex CLI；macOS/Linux 仅支持开发者源码/Docker 跑 Web 服务端。"},{"title":"邮箱需开启 IMAP + 授权码（只读）","badge":"外部服务","badgeClass":"pill-purple","desc":"网易 163 内置预设，其他支持应用专用密码的 IMAP 邮箱可自定义；仅支持 OAuth2 且关闭应用密码的 Gmail / Outlook 当前暂不支持。"},{"title":"OfferBiu 为当前唯一活跃公司发现源","badge":"数据入口","badgeClass":"pill-green","desc":"日常自动发现仅走 OfferBiu 2027 校招快照，旧 OC/腾讯文档来源已退役；已入库的历史岗位 provenance 完整保留。"}],"safety":[{"title":"全部个人数据留在本地 .data/，不上云","badge":"隐私优先","badgeClass":"pill-green","desc":"API Key、邮箱授权码、简历、PostgreSQL 数据库与招聘站登录 Cookie 全部存在本机目录，默认被 .gitignore 严密排除。"},{"title":"登录、验证码、滑块与最终提交永远由人完成","badge":"Fail-Closed","badgeClass":"pill-blue","desc":"系统绝不尝试破解验证码或绕过网站访问限制，内置浏览器简历闪填完成后也绝不代替用户点击最终提交。"},{"title":"模型无权“自我批准”业务写入","badge":"权限隔离","badgeClass":"pill-purple","desc":"Codex 助理默认禁用 Shell、任意文件写和未知 MCP 服务器；模糊邮件关联等高风险写入必须通过独立 UI 由用户批准并复核摘要。"},{"title":"官网视觉复核前自动打可逆隐私遮罩","badge":"截图脱敏","badgeClass":"pill-amber","desc":"向视觉模型发送页面截图前，隔离世界脚本会先遮挡输入框与可识别联系信息，截完立刻恢复页面原貌，并定期清理超 12 小时的诊断截图。"}],"limits":[{"title":"关闭软件或关机后，定时任务不会后台运行","badge":"本地架构代价","badgeClass":"pill-amber","desc":"所有调度跑在本机桌面进程内，错过计划时间点不会假装执行成功；但重启后长任务可从检查点继续。"},{"title":"不承诺 100% 官网兼容或 AI 零误判","badge":"真实世界边界","badgeClass":"pill-red","desc":"招聘官网随时改版、风控或登录过期都可能导致局部抓取/复核失败；系统策略是诚实报告 partial 与失败原因，宁可保留原状态也不瞎猜。"},{"title":"升级覆盖必须保留原绝对路径并完整备份 .data/","badge":"运维避坑","badgeClass":"pill-blue","desc":"不要只替换 EXE、不要从压缩包里直接点开、也不要在运行时复制数据库；跨路径复制 .data/ 会破坏便携版隔离与恢复路径。"},{"title":"当前聚焦 27 届校招正式岗（不含社招/实习）","badge":"产品聚焦","badgeClass":"pill-neutral","desc":"默认过滤社招和实习岗位，且要求上传带文字层的 PDF/TXT/MD 简历（扫描版图片 PDF 暂不支持内置 OCR）。"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const FLOWS = DATA.flows;
+  const UI = DATA.ui;
+  let currentFlowKey = DATA.initialFlow;
+  let currentStepIdx = 0;
+  let selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+  let isPlaying = true;
+  let timer = null;
+  let packetPhase = 0;
+  let lastFrame = performance.now();
+
+  const svgEl = document.getElementById("live-svg");
+  const narrEl = document.getElementById("narration-list");
+  const inspectorEl = document.getElementById("inspector-box");
+  const stepCounterEl = document.getElementById("step-counter");
+  const canvasTitleEl = document.getElementById("canvas-title");
+  const flowPillEl = document.getElementById("flow-summary-pill");
+  const btnPlay = document.getElementById("btn-play");
+  const statusIndicator = document.getElementById("status-indicator");
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function accentVar(name) { return "var(--" + name + ")"; }
+  function accentSoftVar(name) { return "var(--" + name + "-soft)"; }
+
+  function visualUnits(str) {
+    let w = 0;
+    for (const ch of String(str)) {
+      w += ch.charCodeAt(0) > 0x2e7f ? 11.2 : 6.4;
+    }
+    return w;
+  }
+
+  function renderFlowSvg() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    canvasTitleEl.textContent = flow.title;
+    flowPillEl.textContent = flow.pill;
+
+    const defs = `
+      <defs>
+        <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--wire)" />
+        </marker>
+        <marker id="arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--acc1)" />
+        </marker>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>`;
+
+    const edgesMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const stroke = isActive ? "var(--acc1)" : "var(--wire)";
+      const width = isActive ? 2.8 : 1.7;
+      const dash = e.dashed ? 'stroke-dasharray="5 5"' : "";
+      const marker = isActive ? "url(#arr-active)" : "url(#arr-idle)";
+      return `<path id="edge-${escHtml(e.id)}" d="${escHtml(e.path)}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash} marker-end="${marker}" />`;
+    }).join("");
+
+    const nodesMarkup = flow.nodes.map((n) => {
+      const isStepActive = step.node === n.id;
+      const isSelected = selectedNodeId === n.id;
+      const stroke = isStepActive ? accentVar(n.accent) : (isSelected ? "var(--acc1)" : "var(--border-strong)");
+      const strokeW = isStepActive ? 2.6 : (isSelected ? 2 : 1.2);
+      const fill = isStepActive ? accentSoftVar(n.accent) : "var(--bg-elev)";
+      const filterAttr = isStepActive ? 'filter="url(#glow)"' : "";
+      return `
+        <g class="node-group" data-node="${escHtml(n.id)}">
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" ${filterAttr} />
+          <rect x="${n.x + 1}" y="${n.y + 12}" width="4" height="${n.h - 24}" rx="2" fill="${accentVar(n.accent)}" />
+          <text x="${n.x + 16}" y="${n.y + 32}" fill="var(--fg)" font-size="14" font-weight="800">${escHtml(n.title)}</text>
+          <text x="${n.x + 16}" y="${n.y + 56}" fill="var(--fg-muted)" font-size="11.5" font-weight="500">${escHtml(n.sub)}</text>
+        </g>`;
+    }).join("");
+
+    const labelsMarkup = flow.edges.map((e) => {
+      const isActive = step.edge === e.id;
+      const w = Math.max(58, Math.round(visualUnits(e.label) + 18));
+      const h = 21;
+      return `
+        <g>
+          <rect x="${e.lx - w / 2}" y="${e.ly - h / 2}" width="${w}" height="${h}" rx="6"
+            fill="${isActive ? "var(--acc1)" : "var(--bg-elev)"}"
+            stroke="${isActive ? "var(--acc1)" : "var(--border)"}" stroke-width="1" />
+          <text x="${e.lx}" y="${e.ly + 4}" text-anchor="middle"
+            fill="${isActive ? "#ffffff" : "var(--fg-muted)"}" font-size="10.5" font-weight="700">${escHtml(e.label)}</text>
+        </g>`;
+    }).join("");
+
+    const ambientDots = flow.edges.map((e) =>
+      `<circle class="ambient-dot" data-edge="${escHtml(e.id)}" r="3" fill="var(--wire)" opacity="0.55" />`
+    ).join("");
+
+    const packetMarkup = `
+      ${ambientDots}
+      <circle id="packet-trail" r="4.8" fill="var(--acc1)" opacity="0.32" />
+      <circle id="packet-dot" r="6.2" fill="var(--acc1)" filter="url(#glow)" />
+    `;
+
+    svgEl.innerHTML = defs + edgesMarkup + nodesMarkup + labelsMarkup + packetMarkup;
+
+    svgEl.querySelectorAll(".node-group").forEach((g) => {
+      g.addEventListener("click", () => {
+        selectedNodeId = g.getAttribute("data-node");
+        const stepIdx = flow.steps.findIndex((s) => s.node === selectedNodeId);
+        if (stepIdx >= 0) currentStepIdx = stepIdx;
+        renderAllPanel();
+      });
+    });
+
+    updatePacketPosition();
+  }
+
+  function updatePacketPosition() {
+    const flow = FLOWS[currentFlowKey];
+    const step = flow.steps[currentStepIdx];
+    const pathEl = svgEl.querySelector('#edge-' + CSS.escape(step.edge));
+    const dot = svgEl.querySelector("#packet-dot");
+    const trail = svgEl.querySelector("#packet-trail");
+    if (pathEl && dot && trail) {
+      const len = pathEl.getTotalLength();
+      const p1 = pathEl.getPointAtLength(len * packetPhase);
+      const p0 = pathEl.getPointAtLength(len * Math.max(0, packetPhase - 0.08));
+      dot.setAttribute("cx", p1.x.toFixed(1));
+      dot.setAttribute("cy", p1.y.toFixed(1));
+      trail.setAttribute("cx", p0.x.toFixed(1));
+      trail.setAttribute("cy", p0.y.toFixed(1));
+    }
+    svgEl.querySelectorAll(".ambient-dot").forEach((ad, idx) => {
+      const eid = ad.getAttribute("data-edge");
+      if (eid === step.edge) {
+        ad.setAttribute("opacity", "0");
+        return;
+      }
+      const ep = svgEl.querySelector('#edge-' + CSS.escape(eid));
+      if (!ep) return;
+      const len = ep.getTotalLength();
+      const ph = (packetPhase * 0.75 + idx * 0.19) % 1;
+      const pt = ep.getPointAtLength(len * ph);
+      ad.setAttribute("cx", pt.x.toFixed(1));
+      ad.setAttribute("cy", pt.y.toFixed(1));
+      ad.setAttribute("opacity", "0.55");
+    });
+  }
+
+  function renderNarration() {
+    const flow = FLOWS[currentFlowKey];
+    stepCounterEl.textContent = UI.stepFmt.replace("{i}", currentStepIdx + 1).replace("{n}", flow.steps.length);
+    narrEl.innerHTML = flow.steps.map((s, idx) => `
+      <div class="narr-item ${idx === currentStepIdx ? "active" : ""}" data-idx="${idx}">
+        <div class="narr-top">
+          <span class="narr-step-tag">${escHtml(s.tag)}</span>
+          <span class="narr-file mono">${escHtml(s.file)}</span>
+        </div>
+        <div class="narr-title">${escHtml(s.title)}</div>
+        <div class="narr-desc">${escHtml(s.desc)}</div>
+      </div>`).join("");
+
+    narrEl.querySelectorAll(".narr-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        currentStepIdx = Number(el.getAttribute("data-idx"));
+        selectedNodeId = flow.steps[currentStepIdx].node;
+        packetPhase = 0;
+        renderAllPanel();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const flow = FLOWS[currentFlowKey];
+    const node = flow.nodes.find((n) => n.id === selectedNodeId) || flow.nodes[0];
+    inspectorEl.innerHTML = `
+      <div class="inspector-k">
+        <span>${escHtml(UI.inspectorLabel)}</span>
+        <span>${escHtml(node.sub)}</span>
+      </div>
+      <div class="inspector-title">${escHtml(node.title)}</div>
+      <div class="inspector-body">${escHtml(node.role)}</div>
+      <div class="file-chips">
+        ${node.files.map((f) => `<span class="file-chip mono">${escHtml(f)}</span>`).join("")}
+      </div>`;
+  }
+
+  function renderAllPanel() {
+    renderFlowSvg();
+    renderNarration();
+    renderInspector();
+  }
+
+  function startLoop() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (!isPlaying) return;
+      const flow = FLOWS[currentFlowKey];
+      currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+      selectedNodeId = flow.steps[currentStepIdx].node;
+      packetPhase = 0;
+      renderAllPanel();
+    }, 3400);
+  }
+
+  function tickPacket(now) {
+    const dt = (now - lastFrame) / 1000;
+    lastFrame = now;
+    if (isPlaying) {
+      packetPhase = (packetPhase + dt * 0.55) % 1;
+      updatePacketPosition();
+    }
+    requestAnimationFrame(tickPacket);
+  }
+
+  document.querySelectorAll(".seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFlowKey = btn.getAttribute("data-flow");
+      currentStepIdx = 0;
+      selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
+      packetPhase = 0;
+      renderAllPanel();
+    });
+  });
+
+  btnPlay.addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? UI.pause : UI.play;
+    statusIndicator.innerHTML = isPlaying
+      ? '<span class="pulse"></span> ' + escHtml(UI.liveRunning)
+      : '● ' + escHtml(UI.livePaused);
+  });
+
+  document.getElementById("btn-prev-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx - 1 + flow.steps.length) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  document.getElementById("btn-next-step").addEventListener("click", () => {
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = 0;
+    renderAllPanel();
+  });
+
+  if (DATA.adaptive.kind === "learning") {
+    const renderMetrics = (key) => {
+      const rows = DATA.adaptive.metrics[key] || [];
+      const barsEl = document.getElementById("metric-bars");
+      if (!barsEl) return;
+      barsEl.innerHTML = rows.map((r) => `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escHtml(r.label)}</span>
+            <span class="mono" style="color:${escHtml(r.color)};">${escHtml(r.text)}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.min(100, Math.max(0, Number(r.val) || 0))}%;background:${escHtml(r.color)};"></div>
+          </div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".metric-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metric-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMetrics(btn.getAttribute("data-metric"));
+      });
+    });
+    renderMetrics(DATA.adaptive.defaultTab);
+  } else {
+    document.querySelectorAll(".journey-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        document.querySelectorAll(".journey-row").forEach((r) => r.classList.remove("active"));
+        row.classList.add("active");
+      });
+    });
+    const renderBoundaries = (key) => {
+      const items = DATA.adaptive.boundaries[key] || [];
+      const listEl = document.getElementById("bound-list");
+      if (!listEl) return;
+      listEl.innerHTML = items.map((it) => `
+        <div class="bound-item">
+          <div class="bound-item-head">
+            <span class="bound-item-title">${escHtml(it.title)}</span>
+            <span class="pill ${escHtml(it.badgeClass)}" style="margin:0;padding:2px 8px;font-size:11px;">${escHtml(it.badge)}</span>
+          </div>
+          <div class="bound-item-desc">${escHtml(it.desc)}</div>
+        </div>`).join("");
+    };
+    document.querySelectorAll(".bound-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bound-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBoundaries(btn.getAttribute("data-bound"));
+      });
+    });
+    renderBoundaries(DATA.adaptive.defaultTab);
+  }
+
+  const btnGems = document.getElementById("btn-toggle-gems");
+  btnGems.addEventListener("click", () => {
+    const cards = Array.from(document.querySelectorAll("details.gem-card"));
+    const allOpen = cards.every((c) => c.open);
+    cards.forEach((c) => { c.open = !allOpen; });
+    btnGems.textContent = allOpen ? UI.expandAll : UI.collapseAll;
+  });
+
+  const btnTheme = document.getElementById("btn-theme");
+  btnTheme.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    btnTheme.textContent = next === "light" ? UI.themeToDark : UI.themeToLight;
+  });
+
+  renderAllPanel();
+  startLoop();
+  requestAnimationFrame(tickPacket);
+})();
+</script>
+</body>
+</html>
