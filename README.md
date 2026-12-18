@@ -6,10 +6,10 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-[![Live Gallery](https://img.shields.io/badge/Live%20Gallery-6%20Flagship%20Demos-2563eb?style=flat-square)](https://kaiykk.github.io/repo-speed-guide/)
+[![Live Gallery](https://img.shields.io/badge/Live%20Gallery-6%20Flagship%20Demos-c84918?style=flat-square)](https://kaiykk.github.io/repo-speed-guide/)
 [![CI](https://github.com/kaiykk/repo-speed-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/kaiykk/repo-speed-guide/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20Stdlib%20Only-0f9d7a?style=flat-square)](scripts/build_guide.py)
-[![License: MIT](https://img.shields.io/badge/License-MIT-7c3aed?style=flat-square)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20Stdlib%20Only-2b7a53?style=flat-square)](scripts/build_guide.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4c4b46?style=flat-square)](LICENSE)
 
 [Open 6-Repo Demo Gallery](https://kaiykk.github.io/repo-speed-guide/) · [Hindsight (Learning)](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html) · [DeepSeek Harness (Tool)](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html) · [Paperclip (Product)](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html)
 
@@ -19,17 +19,19 @@
 
 ### Animated Previews — 3 Flagship 2026 Repositories (Learning · Tool · Product)
 
-| Learning & Benchmarks (`hindsightai/hindsight` · Light) | Developer Tool / Harness (`deepseek-ai/deepseek-harness` · Dark) |
-| --- | --- |
-| [![Hindsight live animated panel](docs/assets/hindsight-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html) | [![DeepSeek Harness live animated panel](docs/assets/deepseek-harness-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html) |
-| <sub>**5,932 files → 3-minute guide** · 74/74 paths verified · [Open EN](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html) · [中文](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html)</sub> | <sub>**26,065 files → 3-minute guide** · 93/93 paths verified · [Open EN](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html) · [中文](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html)</sub> |
-
 <div align="center">
 
-| Product Control Plane (`paperclipai/paperclip` · 19,437 files → 101/101 paths verified) |
-| --- |
-| [![Paperclip live animated panel](docs/assets/paperclip-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html) |
-| <sub>**Multi-Agent Company Control Plane** · [Open EN Demo](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html) · [中文版](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html) · [View All 6 Demos in Gallery →](https://kaiykk.github.io/repo-speed-guide/)</sub> |
+**1. Learning & Benchmarks · [`hindsightai/hindsight`](https://github.com/hindsightai/hindsight)** (5,932 files → 74/74 paths verified · [Open EN Demo](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html) · [中文版](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html))
+
+[![Hindsight live animated panel](docs/assets/hindsight-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html)
+
+**2. Developer Tool / Harness · [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness)** (26,065 files → 93/93 paths verified · [Open EN Demo](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html) · [中文版](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html))
+
+[![DeepSeek Harness live animated panel](docs/assets/deepseek-harness-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html)
+
+**3. Product Control Plane · [`paperclipai/paperclip`](https://github.com/paperclipai/paperclip)** (19,437 files → 101/101 paths verified · [Open EN Demo](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html) · [中文版](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html) · [View All 6 Demos →](https://kaiykk.github.io/repo-speed-guide/))
+
+[![Paperclip live animated panel](docs/assets/paperclip-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html)
 
 </div>
 
@@ -115,7 +117,7 @@ python3 scripts/build_guide.py \
 python3 scripts/record_webp.py \
   --html ./paperclip-guide.html \
   --out ./paperclip-live.webp \
-  --theme dark
+  --theme light
 ```
 
 ### Engineering Guarantees Built into `build_guide.py`
@@ -150,10 +152,9 @@ Run tests locally: `python3 -m unittest discover -s tests -v`
 
 ---
 
-## Credits & Inspiration
+## Demo Attribution
 
-- The lightweight *"Agent Skill + single JSON config + animated live panel"* philosophy was directly inspired by [**ythx-101/live-panel-skill**](https://github.com/ythx-101/live-panel-skill).
-- The 6 showcase demos analyze real open-source projects: [**hindsightai/hindsight**](https://github.com/hindsightai/hindsight), [**deepseek-ai/deepseek-harness**](https://github.com/deepseek-ai/deepseek-harness), [**paperclipai/paperclip**](https://github.com/paperclipai/paperclip), [**openclaw/openclaw**](https://github.com/openclaw/openclaw), [**bytedance/deer-flow**](https://github.com/bytedance/deer-flow), and [**NandhaKishorM/laya**](https://github.com/NandhaKishorM/laya). All rights to those repositories belong to their respective authors.
+The 6 showcase demos analyze real open-source projects: [**hindsightai/hindsight**](https://github.com/hindsightai/hindsight), [**deepseek-ai/deepseek-harness**](https://github.com/deepseek-ai/deepseek-harness), [**paperclipai/paperclip**](https://github.com/paperclipai/paperclip), [**openclaw/openclaw**](https://github.com/openclaw/openclaw), [**bytedance/deer-flow**](https://github.com/bytedance/deer-flow), and [**NandhaKishorM/laya**](https://github.com/NandhaKishorM/laya). All rights to those repositories belong to their respective authors.
 
 ## License
 

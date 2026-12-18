@@ -1,396 +1,1121 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Paperclip — 3 分钟仓库速成可视化解读</title>
 <style>
   :root, [data-theme="light"] {
-    --bg: #f6f7fb;
-    --bg-elev: #ffffff;
-    --bg-soft: #eef1f8;
-    --bg-panel: #f9fafd;
-    --border: #dfe4ee;
-    --border-strong: #c8d1e2;
-    --fg: #151c2c;
-    --fg-muted: #52607a;
-    --fg-subtle: #7a879e;
-    --acc1: #2563eb;
-    --acc1-soft: #eaf1ff;
-    --acc2: #0f9d7a;
-    --acc2-soft: #e6f7f2;
-    --acc3: #d97706;
-    --acc3-soft: #fef4e6;
-    --acc4: #7c3aed;
-    --acc4-soft: #f2ebff;
-    --acc5: #dc2626;
-    --acc5-soft: #feeceb;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
-    --canvas-bg: #fcfdff;
-    --canvas-grid: rgba(37, 99, 235, 0.06);
-    --wire: #b9c5dc;
-    --code-bg: #eef2f9;
+    --font-display: "Iowan Old Style", "New York", "Songti SC", "Noto Serif SC", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --canvas: #faf9f5;
+    --surface: #f4f3ec;
+    --surface-2: #eceae0;
+    --surface-hover: #e6e3d7;
+    --ink: #141413;
+    --ink-2: #4c4b46;
+    --ink-muted: #7a7870;
+    --hairline: #dedcd1;
+    --hairline-strong: #c5c2b6;
+
+    --accent: #c84918;
+    --accent-hover: #b23f13;
+    --accent-soft: rgba(200, 73, 24, 0.09);
+    --accent-ring: rgba(200, 73, 24, 0.34);
+    --sage: #2b7a53;
+    --sage-soft: rgba(43, 122, 83, 0.10);
+    --ochre: #9a6518;
+    --ochre-soft: rgba(154, 101, 24, 0.10);
+    --rust: #b83a2d;
+    --rust-soft: rgba(184, 58, 45, 0.10);
+
+    --btn-bg: #c84918;
+    --btn-fg: #faf9f5;
+    --node-bg: #faf9f5;
+    --node-active-bg: #fff6f1;
+    --wire: #c8c5b8;
+    --code-bg: #eeece3;
+    --nav-bg: rgba(250, 249, 245, 0.90);
+    --pre-bg: #efede5;
+    --pre-fg: #141413;
   }
 
   [data-theme="dark"] {
-    --bg: #0b101b;
-    --bg-elev: #111827;
-    --bg-soft: #172133;
-    --bg-panel: #0f1624;
-    --border: #233149;
-    --border-strong: #324464;
-    --fg: #eef3fb;
-    --fg-muted: #9eb0cc;
-    --fg-subtle: #6f82a3;
-    --acc1: #60a5fa;
-    --acc1-soft: rgba(96, 165, 250, 0.14);
-    --acc2: #34d399;
-    --acc2-soft: rgba(52, 211, 153, 0.14);
-    --acc3: #fbbf24;
-    --acc3-soft: rgba(251, 191, 36, 0.14);
-    --acc4: #a78bfa;
-    --acc4-soft: rgba(167, 139, 250, 0.15);
-    --acc5: #f87171;
-    --acc5-soft: rgba(248, 113, 113, 0.15);
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
-    --canvas-bg: #0a0f1a;
-    --canvas-grid: rgba(96, 165, 250, 0.07);
-    --wire: #304463;
-    --code-bg: #172236;
+    --font-display: "Iowan Old Style", "New York", "Songti SC", "Noto Serif SC", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --canvas: #161513;
+    --surface: #1e1d1a;
+    --surface-2: #252420;
+    --surface-hover: #2c2a25;
+    --ink: #f3f1ea;
+    --ink-2: #c2bdb2;
+    --ink-muted: #8c877d;
+    --hairline: #2f2e29;
+    --hairline-strong: #45433b;
+
+    --accent: #eb723d;
+    --accent-soft: rgba(235, 114, 61, 0.14);
+    --accent-ring: rgba(235, 114, 61, 0.42);
+    --sage: #55b084;
+    --sage-soft: rgba(85, 176, 132, 0.14);
+    --ochre: #d9a04a;
+    --ochre-soft: rgba(217, 160, 74, 0.14);
+    --rust: #e06b5c;
+    --rust-soft: rgba(224, 107, 92, 0.14);
+
+    --btn-bg: #f3f1ea;
+    --btn-fg: #161513;
+    --node-bg: #1a1916;
+    --node-active-bg: #29201a;
+    --wire: #423f37;
+    --code-bg: #252420;
+    --nav-bg: rgba(22, 21, 19, 0.90);
+    --pre-bg: #100f0d;
+    --pre-fg: #f3f1ea;
   }
 
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  a { color: var(--acc1); text-decoration: none; }
-  a:hover { text-decoration: underline; }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    background: var(--code-bg);
+    color: var(--ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
 
+  /* ── Quiet Top Navigation ── */
   .topnav {
     position: sticky;
     top: 0;
     z-index: 40;
-    backdrop-filter: blur(12px);
-    background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
-    border-bottom: 1px solid var(--border);
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
   }
   .topnav-inner {
-    max-width: 1180px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 10px 24px;
+    padding: 0 24px;
+    height: 54px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    flex-wrap: wrap;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
-  .brand-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--acc2), var(--acc1));
-    color: #fff;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #faf9f5;
     display: grid;
     place-items: center;
-    font-size: 14px;
-    font-weight: 800;
-  }
-  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-  .nav-links a { color: var(--fg-muted); font-size: 13px; padding: 5px 10px; border-radius: 7px; font-weight: 500; }
-  .nav-links a:hover { background: var(--bg-soft); color: var(--fg); text-decoration: none; }
-  .nav-actions { display: flex; align-items: center; gap: 8px; }
-  .btn {
-    border: 1px solid var(--border);
-    background: var(--bg-elev);
-    color: var(--fg);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 12.5px;
+    font-family: var(--font-display);
+    font-size: 13px;
     font-weight: 600;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: color 140ms ease, background 140ms ease;
+  }
+  .nav-links a:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    transition: all 0.15s ease;
+    transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
   }
-  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
-  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
-  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
-
-  .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
-  .section { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow-sm); }
-  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
-  .section-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--acc1); text-transform: uppercase; margin-bottom: 4px; }
-  .section-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
-  .section-sub { margin: 4px 0 0; color: var(--fg-muted); font-size: 13.5px; }
-
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
-  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
-  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
-  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
-  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
-  .pill-red { background: var(--acc5-soft); color: var(--acc5); }
-  .pill-neutral { background: var(--bg-soft); color: var(--fg-muted); border-color: var(--border); }
-
-  .hero {
-    background:
-      radial-gradient(900px 260px at 90% -10%, var(--acc2-soft), transparent 60%),
-      radial-gradient(650px 240px at 8% 110%, var(--acc1-soft), transparent 60%),
-      var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 30px 32px;
-    box-shadow: var(--shadow-md);
+  .btn:hover {
+    border-color: var(--hairline-strong);
+    color: var(--ink);
+    background: var(--surface-hover);
   }
-  .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.28; font-weight: 800; letter-spacing: -0.025em; }
-  .hero-lead { font-size: 16px; color: var(--fg-muted); max-width: 940px; margin: 0 0 22px; }
-  .hero-lead strong { color: var(--fg); }
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border-color: var(--btn-bg);
+  }
+  .btn-primary:hover {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    opacity: 0.9;
+  }
 
-  .example-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
-  .example-label { font-size: 12px; font-weight: 700; color: var(--acc2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-  .example-flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1.15fr; gap: 12px; align-items: center; }
-  .ex-step { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 13px; }
-  .ex-step-title { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); margin-bottom: 4px; }
-  .ex-arrow { color: var(--acc1); font-weight: 800; font-size: 18px; text-align: center; }
+  /* ── Page Container & Editorial Vertical Rhythm ── */
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 24px 88px;
+  }
+  .editorial-section {
+    padding-top: 52px;
+    margin-top: 52px;
+    border-top: 1px solid var(--hairline);
+  }
 
-  .fact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .fact-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
-  .fact-k { font-size: 12px; color: var(--fg-subtle); font-weight: 600; margin-bottom: 4px; }
-  .fact-v { font-size: 14px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
-  .fact-d { font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; }
+  /* ── 1. 30-Second Hero (Flat, typographic, zero box-in-box) ── */
+  .hero-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .repo-id-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .repo-slug {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .meta-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.18;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    max-width: 28ch;
+  }
+  .hero-lead {
+    margin: 0 0 26px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    max-width: 72ch;
+  }
+  .example-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 20px;
+  }
+  .ex-col {
+    padding: 15px 18px 15px 0;
+  }
+  .ex-col + .ex-col {
+    padding-left: 18px;
+    border-left: 1px solid var(--hairline);
+  }
+  .ex-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+  .ex-val {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
 
-  .panel-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .seg-tabs { display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; flex-wrap: wrap; }
-  .seg-tab { border: none; background: transparent; color: var(--fg-muted); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
-  .seg-tab.active { background: var(--bg-elev); color: var(--fg); box-shadow: var(--shadow-sm); }
-  .panel-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .live-grid { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.98fr); gap: 16px; align-items: start; }
-  .canvas-frame {
-    background: radial-gradient(circle at 1px 1px, var(--canvas-grid) 1px, transparent 0) 0 0 / 20px 20px, var(--canvas-bg);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+  .facts-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    padding-top: 4px;
+  }
+  .fact-col {
+    min-width: 0;
+  }
+  .fact-k {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+  }
+  .fact-v {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 2px;
+  }
+  .fact-d {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  /* ── Section Header (No uppercase eyebrow kickers!) ── */
+  .sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .sec-head h2 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 25px;
+    line-height: 1.24;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+  .sec-head p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+    max-width: 68ch;
+  }
+
+  /* ── 2. Live Architecture Workbench (Balanced Flat Split, Zero Box-in-Box) ── */
+  .panel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap;
+    margin-bottom: 14px;
+  }
+  .flow-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 7px;
+    padding: 3px;
+    gap: 2px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .flow-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .flow-btn:hover { color: var(--ink); }
+  .flow-btn.active {
+    background: var(--canvas);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
+  }
+  .ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.56fr) minmax(320px, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
     overflow: hidden;
+  }
+  .wb-left {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--hairline);
+    min-width: 0;
+  }
+  .wb-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .wb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .wb-title-mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .live-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--sage);
+    box-shadow: 0 0 0 3px var(--sage-soft);
+  }
+  .live-dot.paused {
+    background: var(--ink-muted);
+    box-shadow: none;
+  }
+
+  .svg-stage {
+    padding: 14px 14px 10px;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--canvas);
+  }
+  .svg-stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .node-group { cursor: pointer; }
+  .node-group rect.node-box {
+    transition: fill 150ms ease, stroke 150ms ease, stroke-width 150ms ease;
+  }
+
+  .wb-flow-summary {
+    padding: 8px 16px;
+    border-top: 1px solid var(--hairline);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--surface);
+  }
+
+  /* Integrated Bottom Inspector Dock — balances left/right column height! */
+  .inspector-dock {
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--hairline);
+    background: var(--surface-2);
+  }
+  .insp-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .insp-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .insp-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .insp-role {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin: 0 0 10px;
+  }
+  .file-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .file-chip {
+    font-size: 11px;
+    color: var(--ink-2);
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  /* Right column: Clean hairline narrative steps (zero nested step boxes!) */
+  .narr-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  .narr-item {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--hairline);
+    cursor: pointer;
+    transition: background 140ms ease;
+  }
+  .narr-item:last-child { border-bottom: none; }
+  .narr-item:hover { background: var(--surface-hover); }
+  .narr-item.active {
+    background: var(--accent-soft);
+  }
+  .narr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .narr-step-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .narr-item.active .narr-step-tag { color: var(--accent); }
+  .narr-file {
+    font-size: 10.8px;
+    color: var(--ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 210px;
+  }
+  .narr-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    line-height: 1.4;
+  }
+  .narr-item.active .narr-title {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .narr-desc {
+    display: none;
+    margin-top: 6px;
+    font-size: 12.8px;
+    line-height: 1.58;
+    color: var(--ink-2);
+  }
+  .narr-item.active .narr-desc { display: block; }
+
+  /* ── 3. Collapsible Design Highlights (Clean Hairline Accordion) ── */
+  .accordion {
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  details.gem-card {
+    border-bottom: 1px solid var(--hairline);
+  }
+  details.gem-card:last-child { border-bottom: none; }
+  details.gem-card summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 4px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 14px;
+    transition: background 140ms ease;
+  }
+  details.gem-card summary::-webkit-details-marker { display: none; }
+  details.gem-card summary:hover { background: var(--surface); }
+  .gem-idx {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .gem-title {
+    margin: 0 0 4px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .gem-oneliner {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+  .gem-toggle {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  details.gem-card[open] .gem-toggle { color: var(--accent); }
+  details.gem-card .gem-toggle::after { content: "展开深挖"; }
+  details.gem-card[open] .gem-toggle::after { content: "收起"; }
+
+  .gem-detail {
+    padding: 4px 4px 22px 50px;
+  }
+  .gem-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .gem-col h4 {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .gem-col p {
+    margin: 0;
+    font-size: 13.2px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .gem-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* ── 4. Mode-Adaptive Split (Timeline/Journey + Metrics/Boundaries) ── */
+  .split-editorial {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .timeline-list, .journey-list {
+    border-top: 1px solid var(--hairline);
+  }
+  .timeline-row, .journey-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--hairline);
+    align-items: baseline;
+  }
+  .journey-row {
+    cursor: pointer;
+    transition: background 140ms ease;
+  }
+  .journey-row:hover { background: var(--surface); }
+  .journey-row.active { background: var(--accent-soft); }
+  .timeline-row.deferred { opacity: 0.65; }
+  .row-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .row-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .inline-chip {
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .tag, .row-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-accent { background: var(--accent-soft); color: var(--accent); }
+  .tag-sage { background: var(--sage-soft); color: var(--sage); }
+  .tag-ochre { background: var(--ochre-soft); color: var(--ochre); }
+  .tag-rust { background: var(--rust-soft); color: var(--rust); }
+  .tag-ink { background: var(--surface-2); color: var(--ink); }
+  .tag-neutral { background: var(--surface-2); color: var(--ink-muted); }
+
+  .side-panel {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .side-panel-head h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .side-panel-head p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .seg-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 1px solid var(--hairline);
+    background: var(--canvas);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .seg-btn:hover { color: var(--ink); border-color: var(--hairline-strong); }
+  .seg-btn.active {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border-color: var(--btn-bg);
+  }
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    margin-bottom: 5px;
+    color: var(--ink);
+  }
+  .bar-track {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 260ms ease;
+  }
+
+  .insight-stack {
+    border-top: 1px solid var(--hairline);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .insight-row {
+    font-size: 12.8px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .insight-row strong { color: var(--ink); }
+
+  .bound-list {
     display: flex;
     flex-direction: column;
   }
-  .canvas-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-muted); }
-  .canvas-dots { display: flex; align-items: center; gap: 6px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; }
-  .dot-r { background: #f87171; }
-  .dot-y { background: #fbbf24; }
-  .dot-g { background: #34d399; }
-  .status-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--acc2); }
-  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); animation: pulse-ring 1.6s infinite; }
-  @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc2) 55%, transparent); }
-    70% { box-shadow: 0 0 0 7px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
+  .bound-item {
+    padding: 11px 0;
+    border-top: 1px solid var(--hairline);
   }
-  .svg-wrap { padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
-  svg#live-svg { width: 100%; height: auto; display: block; user-select: none; }
-  .node-group { cursor: pointer; }
-  .node-box { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
-  .node-group:hover .node-box { stroke: var(--acc1); stroke-width: 2.2; }
-  .canvas-hint { padding: 8px 14px; border-top: 1px solid var(--border); background: var(--bg-panel); font-size: 12px; color: var(--fg-subtle); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .bound-item:first-child { border-top: none; padding-top: 0; }
+  .bound-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .bound-item-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .bound-item-desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
 
-  .side-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
-  .side-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
-  .step-counter { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--acc1-soft); color: var(--acc1); }
-  .narration-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-  .narr-item { border: 1px solid var(--border); background: var(--bg-elev); border-radius: 9px; padding: 8px 11px; cursor: pointer; transition: all 0.2s ease; opacity: 0.72; }
-  .narr-item:hover { opacity: 0.96; border-color: var(--border-strong); }
-  .narr-item.active { opacity: 1; border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 55%, var(--bg-elev)); box-shadow: 0 3px 12px color-mix(in srgb, var(--acc1) 14%, transparent); padding: 10px 12px; }
-  .narr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
-  .narr-step-tag { font-size: 11px; font-weight: 800; color: var(--acc1); }
-  .narr-file { font-size: 10.5px; color: var(--fg-subtle); background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
-  .narr-title { font-size: 12.8px; font-weight: 700; }
-  .narr-desc { display: none; margin-top: 4px; font-size: 12.2px; color: var(--fg-muted); line-height: 1.5; }
-  .narr-item.active .narr-desc { display: block; }
+  /* ── 5. Denoised Repo Map (3 Hairline Columns, No Nested Boxes) ── */
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .map-col {
+    padding: 18px 20px 18px 0;
+  }
+  .map-col + .map-col {
+    padding-left: 20px;
+    border-left: 1px solid var(--hairline);
+  }
+  .map-col.col-skip { opacity: 0.78; }
+  .map-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .map-col-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .map-items {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .map-item-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .map-item-role {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
 
-  .inspector-box { border-top: 1px solid var(--border); background: var(--bg-elev); padding: 13px 15px; }
-  .inspector-k { font-size: 11.5px; font-weight: 700; color: var(--acc4); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .inspector-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
-  .inspector-body { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 8px; }
-  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .file-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--fg); }
+  /* ── 6. Competitor Comparison Table (Clean Editorial Rules) ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  table.comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 720px;
+  }
+  .comp-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--hairline-strong);
+    background: var(--surface);
+  }
+  .comp-table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .comp-table tbody tr:last-child td { border-bottom: none; }
+  .comp-table tr.highlight-row td {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .comp-name {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+  .comp-tag {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
 
-  .gem-list { display: flex; flex-direction: column; gap: 12px; }
-  details.gem-card { border: 1px solid var(--border); background: var(--bg-panel); border-radius: 14px; overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-  details.gem-card[open] { border-color: var(--acc1); background: var(--bg-elev); box-shadow: var(--shadow-sm); }
-  details.gem-card summary { list-style: none; cursor: pointer; padding: 16px 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
-  details.gem-card summary::-webkit-details-marker { display: none; }
-  .gem-num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
-  .gem-num-1 { background: var(--acc1-soft); color: var(--acc1); }
-  .gem-num-2 { background: var(--acc2-soft); color: var(--acc2); }
-  .gem-num-3 { background: var(--acc4-soft); color: var(--acc4); }
-  .gem-title { font-size: 15.5px; font-weight: 800; margin: 0 0 4px; }
-  .gem-oneliner { font-size: 13.5px; color: var(--fg-muted); margin: 0; }
-  .gem-toggle { font-size: 12px; font-weight: 700; color: var(--acc1); background: var(--acc1-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
-  details.gem-card[open] .gem-toggle::after { content: " 收起"; }
-  details.gem-card:not([open]) .gem-toggle::after { content: " 展开深挖"; }
-  .gem-detail { padding: 14px 20px 18px 68px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .gem-subcard { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
-  .gem-subcard h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--fg); }
-  .gem-subcard p { margin: 0; color: var(--fg-muted); font-size: 13px; }
-  .gem-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-muted); }
+  /* ── 7. 30-Minute Reading Roadmap & Quickstart ── */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .read-list {
+    border-top: 1px solid var(--hairline);
+  }
+  .read-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 13px 2px;
+    border-bottom: 1px solid var(--hairline);
+    align-items: baseline;
+  }
+  .read-idx {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .read-files {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .read-desc {
+    font-size: 12.8px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .read-time {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
 
-  .evo-results-grid, .product-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
-  .timeline, .journey-list { display: flex; flex-direction: column; gap: 9px; }
-  .stage-row, .journey-row { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: start; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
-  .stage-row.deferred { opacity: 0.65; border-style: dashed; }
-  .journey-row { cursor: pointer; transition: all 0.15s ease; }
-  .journey-row:hover { border-color: var(--border-strong); }
-  .journey-row.active { border-color: var(--acc1); background: color-mix(in srgb, var(--acc1-soft) 45%, var(--bg-elev)); }
-  .stage-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; text-align: center; }
-  .st-blue { background: var(--acc1-soft); color: var(--acc1); }
-  .st-green { background: var(--acc2-soft); color: var(--acc2); }
-  .st-amber { background: var(--acc3-soft); color: var(--acc3); }
-  .st-purple { background: var(--acc4-soft); color: var(--acc4); }
-  .st-red { background: var(--acc5-soft); color: var(--acc5); }
-  .st-neutral { background: var(--bg-soft); color: var(--fg-subtle); }
-  .stage-name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
-  .stage-desc { font-size: 12.5px; color: var(--fg-muted); }
-  .journey-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--fg-subtle); }
-  .journey-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; }
+  .qs-box {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .qs-box h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .qs-intro {
+    margin: 0 0 6px;
+    font-size: 12.8px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .qs-box pre {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: var(--pre-bg);
+    color: var(--pre-fg);
+    border: 1px solid var(--hairline);
+    border-radius: 7px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .qs-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
 
-  .chart-card, .boundary-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
-  .metric-tabs, .bound-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .metric-tab, .bound-tab { border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg-muted); padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .metric-tab.active, .bound-tab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
-  .bars, .bound-list { display: flex; flex-direction: column; gap: 10px; }
-  .bar-row { display: flex; flex-direction: column; gap: 4px; }
-  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 8px; }
-  .bar-track { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-  .insight-list { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
-  .insight-item { font-size: 12.5px; color: var(--fg-muted); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
-  .insight-item strong { color: var(--fg); }
-  .bound-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-  .bound-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-  .bound-item-title { font-size: 13px; font-weight: 700; }
-  .bound-item-desc { font-size: 12.3px; color: var(--fg-muted); }
-
-  .map-layers { display: grid; grid-template-columns: 1.38fr 0.84fr 0.78fr; gap: 14px; }
-  .layer-col { border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 10px; }
-  .layer-col.core { border-top: 3px solid var(--acc1); }
-  .layer-col.ext { border-top: 3px solid var(--acc3); }
-  .layer-col.skip { border-top: 3px solid var(--fg-subtle); opacity: 0.86; }
-  .layer-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .layer-title .pill { white-space: nowrap; flex-shrink: 0; }
-  .mod-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-  .mod-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
-  .mod-role { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 6px; }
-
-  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-  table.comp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 740px; }
-  .comp-table th, .comp-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-  .comp-table th { background: var(--bg-soft); font-weight: 700; font-size: 12.5px; color: var(--fg); }
-  .comp-table tr:last-child td { border-bottom: none; }
-  .comp-table tr.highlight-row td { background: color-mix(in srgb, var(--acc1-soft) 52%, var(--bg-elev)); }
-  .comp-name { font-weight: 800; font-size: 13.5px; margin-bottom: 2px; }
-  .comp-tag { font-size: 11.5px; color: var(--fg-subtle); }
-
-  .roadmap-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 18px; }
-  .read-list { display: flex; flex-direction: column; gap: 10px; }
-  .read-step { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; }
-  .read-idx { width: 28px; height: 28px; border-radius: 50%; background: var(--acc1); color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
-  .read-time { font-size: 11.5px; font-weight: 700; color: var(--fg-subtle); background: var(--bg-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-  .quickrun-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
-  pre.cmd { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--code-bg); border: 1px solid var(--border); font-size: 11.8px; overflow-x: auto; line-height: 1.55; color: var(--fg); }
-  .footer-note { text-align: center; font-size: 12px; color: var(--fg-subtle); padding-top: 8px; }
+  .footer-note {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
 
   @media (max-width: 960px) {
-    .example-flow { grid-template-columns: 1fr; }
-    .ex-arrow { transform: rotate(90deg); }
-    .fact-grid { grid-template-columns: repeat(2, 1fr); }
-    .live-grid, .evo-results-grid, .product-grid, .map-layers, .roadmap-grid { grid-template-columns: 1fr; }
-    .gem-detail { grid-template-columns: 1fr; padding-left: 20px; }
+    .panel-controls { flex-wrap: wrap; }
+    .workbench, .split-editorial, .roadmap-grid, .map-grid { grid-template-columns: 1fr; }
+    .wb-left { border-right: none; border-bottom: 1px solid var(--hairline); }
+    .map-col + .map-col { padding-left: 0; border-left: none; border-top: 1px solid var(--hairline); }
+    .example-strip { grid-template-columns: 1fr; }
+    .ex-col + .ex-col { padding-left: 0; border-left: none; border-top: 1px solid var(--hairline); }
+    .facts-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gem-cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero h1 { font-size: 28px; }
+    .facts-strip { grid-template-columns: 1fr; }
+    .gem-detail { padding-left: 4px; }
   }
 </style>
 </head>
 <body>
 
-<nav class="topnav">
+<header class="topnav">
   <div class="topnav-inner">
-    <div class="brand">
-      <span class="brand-badge">P</span>
+    <a class="brand" href="#overview">
+      <span class="brand-mark">P</span>
       <span>Paperclip 仓库速成解读</span>
-    </div>
-    <div class="nav-links">
+    </a>
+    <nav class="nav-links" aria-label="Section navigation">
       <a href="#overview">30秒速览</a>
       <a href="#live-panel">活架构面板</a>
       <a href="#highlights">3大亮点</a>
       <a href="#adaptive">旅程与边界</a>
-      <a href="#repomap">仓库地图</a>
+      <a href="#repo-map">仓库地图</a>
       <a href="#compare">同类对比</a>
       <a href="#roadmap">30分钟读码</a>
-    </div>
-    <div class="nav-actions">
-      <button class="btn" id="btn-theme" type="button">切换浅色信息图</button>
-    </div>
+    </nav>
+    <button class="btn" id="btn-theme" type="button">暖暗版</button>
   </div>
-</nav>
+</header>
 
 <main class="container">
-
+  <!-- 1. 30-Second Overview -->
   <section class="hero" id="overview">
-    <div class="pills">
-      <span class="pill pill-green">多 Agent 公司控制面 · 全栈应用</span>
-      <span class="pill pill-blue">TypeScript · Express 5 · React 19 · PG 18</span>
-      <span class="pill pill-purple">123k ★ · 19,437 文件 · 16 种运行时适配器</span>
-      <span class="pill pill-neutral">paperclipai/paperclip · v0.3.1</span>
-    </div>
-    <h1>Paperclip：用来管理整家“AI 员工公司”的开源控制面——组织架构、心跳调度与硬预算熔断</h1>
-    <p class="hero-lead">一句话看懂：<strong>如果 OpenClaw 或 Claude Code 是一名“AI 员工”，Paperclip 就是这家“公司”。</strong> 不用再盯 20 个各自为战的终端窗口，你可以在单个自托管 TypeScript + PostgreSQL 应用里画<strong>公司目标树、组织汇报线、月度预算硬上限和人工审批闸门</strong>，通过<strong>去重合并心跳与原子任务锁</strong>统一调度 Claude Code、Codex、Cursor、OpenClaw、Hermes 或任意自定义进程/HTTP 机器人。</p>
-
-    <div class="example-box">
-      <div class="example-label">● 举个最直观的真实场景：怎么用 Paperclip 管住一支 24 小时干活的 AI 团队不翻车？</div>
-      <div class="example-flow">
-        <div class="ex-step">
-          <div class="ex-step-title">① 设目标、搭架构并定死 $100 硬预算</div>
-          在看板里建公司目标、画好 CEO → 工程师汇报关系、给每个 Agent 设 <code>$100/月</code> 硬上限，并把工单 <code>PAP-42</code> 指派给 <code>claude_local</code> 或 <code>openclaw_gateway</code>。
-        </div>
-        <div class="ex-arrow">→</div>
-        <div class="ex-step">
-          <div class="ex-step-title">② 合并心跳唤醒 + 原子锁单 + 预占预算</div>
-          指派动作写入去重唤醒队列；<code>budgetService</code> 先检预占额度；<code>heartbeat.ts</code> 签发短时单次 JWT、隔离 git worktree/沙盒，并对 <code>PAP-42</code> 上原子执行锁。
-        </div>
-        <div class="ex-arrow">→</div>
-        <div class="ex-step">
-          <div class="ex-step-title">③ 实时看板交付 + 超预算自动熔断</div>
-          执行日志与 Diff 通过 WebSocket 推到 React 看板；一旦花超硬上限，<code>budget-enforcement-worker</code> 自动暂停范围、取消在途任务并拉起人工审批单。
-        </div>
+    <div class="hero-meta-row">
+      <div class="repo-id-group">
+        <span class="repo-slug">paperclipai/paperclip · v0.3.1</span>
+      </div>
+      <div class="meta-pills">
+        <span class="meta-pill">多 Agent 公司控制面 · 全栈应用</span>
+        <span class="meta-pill">TypeScript · Express 5 · React 19 · PG 18</span>
+        <span class="meta-pill">123k ★ · 19,437 文件 · 16 种运行时适配器</span>
+        <span class="meta-pill">paperclipai/paperclip · v0.3.1</span>
       </div>
     </div>
 
-    <div class="fact-grid">
-      <div class="fact-card">
+    <h1>Paperclip：用来管理整家“AI 员工公司”的开源控制面——组织架构、心跳调度与硬预算熔断</h1>
+    <p class="hero-lead">一句话看懂：<strong>如果 OpenClaw 或 Claude Code 是一名“AI 员工”，Paperclip 就是这家“公司”。</strong> 不用再盯 20 个各自为战的终端窗口，你可以在单个自托管 TypeScript + PostgreSQL 应用里画<strong>公司目标树、组织汇报线、月度预算硬上限和人工审批闸门</strong>，通过<strong>去重合并心跳与原子任务锁</strong>统一调度 Claude Code、Codex、Cursor、OpenClaw、Hermes 或任意自定义进程/HTTP 机器人。</p>
+
+    <div class="example-strip">
+        <div class="ex-col">
+          <div class="ex-label">① 设目标、搭架构并定死 $100 硬预算</div>
+          <div class="ex-val">在看板里建公司目标、画好 CEO → 工程师汇报关系、给每个 Agent 设 <code>$100/月</code> 硬上限，并把工单 <code>PAP-42</code> 指派给 <code>claude_local</code> 或 <code>openclaw_gateway</code>。</div>
+        </div>
+        <div class="ex-col">
+          <div class="ex-label">② 合并心跳唤醒 + 原子锁单 + 预占预算</div>
+          <div class="ex-val">指派动作写入去重唤醒队列；<code>budgetService</code> 先检预占额度；<code>heartbeat.ts</code> 签发短时单次 JWT、隔离 git worktree/沙盒，并对 <code>PAP-42</code> 上原子执行锁。</div>
+        </div>
+        <div class="ex-col">
+          <div class="ex-label">③ 实时看板交付 + 超预算自动熔断</div>
+          <div class="ex-val">执行日志与 Diff 通过 WebSocket 推到 React 看板；一旦花超硬上限，<code>budget-enforcement-worker</code> 自动暂停范围、取消在途任务并拉起人工审批单。</div>
+        </div>
+    </div>
+
+    <div class="facts-strip">
+      <div class="fact-col">
         <div class="fact-k">它真正解决什么痛点</div>
         <div class="fact-v">终结 20 个终端乱跑、撞车和烧穿账单</div>
         <div class="fact-d">给异构 AI Agent 补齐组织目标、原子防撞单、硬预算熔断和完整审计账本。</div>
       </div>
-      <div class="fact-card">
+      <div class="fact-col">
         <div class="fact-k">最适合谁来深读</div>
         <div class="fact-v">多 Agent 产品与协同平台开发者</div>
         <div class="fact-d">堪称学习“控制面与执行解耦、数据库并发不变量、财务级预算熔断”的典范项目。</div>
       </div>
-      <div class="fact-card">
+      <div class="fact-col">
         <div class="fact-k">上手与部署门槛</div>
         <div class="fact-v">一行命令即起（内置 PG 18）</div>
         <div class="fact-d"><code>npx paperclipai onboard --yes</code> 零配置拉起内嵌数据库与看板，生产可切外置 Postgres/Supabase。</div>
       </div>
-      <div class="fact-card">
+      <div class="fact-col">
         <div class="fact-k">最聪明的架构定位</div>
         <div class="fact-v">只做控制面，绝不重造 Agent 循环</div>
         <div class="fact-d">通过 16 个极窄适配器直接“雇佣”市面上最好的 CLI 和网关，坐享全生态模型红利。</div>
@@ -398,138 +1123,144 @@
     </div>
   </section>
 
-  <section class="section" id="live-panel">
-    <div class="section-head">
+  <!-- 2. Live Architecture Workbench -->
+  <section class="editorial-section" id="live-panel">
+    <div class="sec-head">
       <div>
-        <div class="section-kicker">LIVE ARCHITECTURE PANEL</div>
-        <h2 class="section-title">活的系统运转面板：看清心跳调度与硬预算审批两大闭环</h2>
-        <p class="section-sub">不用陷进 19,437 个文件——切换任务派发闭环与成本熔断治理闭环，点任意模块查真源码路径。</p>
-      </div>
-      <div class="panel-controls">
-        <button class="btn" id="btn-prev-step" type="button">← 上一步</button>
-        <button class="btn btn-primary" id="btn-play" type="button">⏸ 暂停动画</button>
-        <button class="btn" id="btn-next-step" type="button">下一步 →</button>
+        <h2>活的系统运转面板：看清心跳调度与硬预算审批两大闭环</h2>
+        <p>不用陷进 19,437 个文件——切换任务派发闭环与成本熔断治理闭环，点任意模块查真源码路径。</p>
       </div>
     </div>
 
-    <div class="panel-toolbar">
-      <div class="seg-tabs" role="tablist">
-        <button class="seg-tab active" data-flow="heartbeat" type="button">场景 1：目标与组织架构 → 合并心跳唤醒 → 16 种外部运行时执行</button>
-        <button class="seg-tab" data-flow="governance" type="button">场景 2：原子锁单、硬预算自动熔断、人工审批与审计溯源</button>
+    <div class="panel-controls">
+      <div class="flow-switch" role="tablist">
+          <button class="flow-btn active" data-flow="heartbeat" type="button">场景 1：目标与组织架构 → 合并心跳唤醒 → 16 种外部运行时执行</button>
+          <button class="flow-btn" data-flow="governance" type="button">场景 2：原子锁单、硬预算自动熔断、人工审批与审计溯源</button>
       </div>
-      <span class="pill pill-neutral" id="flow-summary-pill">指派工单 → 合并去重唤醒 → 签发单次 JWT → 调度任意外部 Agent</span>
+      <div class="ctrl-group">
+        <button class="btn" id="btn-prev-step" type="button" aria-label="Previous step">←</button>
+        <button class="btn btn-primary" id="btn-play" type="button">暂停</button>
+        <button class="btn" id="btn-next-step" type="button" aria-label="Next step">→</button>
+      </div>
     </div>
 
-    <div class="live-grid">
-      <div class="canvas-frame">
-        <div class="canvas-bar">
-          <div class="canvas-dots">
-            <span class="dot dot-r"></span>
-            <span class="dot dot-y"></span>
-            <span class="dot dot-g"></span>
-            <span class="mono" id="canvas-title" style="margin-left:6px;">paperclip :: heartbeat_and_adapter_dispatch</span>
-          </div>
-          <span class="status-live" id="status-indicator"><span class="pulse"></span> 实时模拟运转中</span>
+    <div class="workbench">
+      <div class="wb-left">
+        <div class="wb-bar">
+          <span class="wb-title-mono" id="canvas-title">paperclip :: heartbeat_and_adapter_dispatch</span>
+          <span class="live-status" id="status-indicator">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="live-text">实时流转中 · 1 / 6</span>
+          </span>
         </div>
-        <div class="svg-wrap">
-          <svg id="live-svg" viewBox="0 0 820 465" xmlns="http://www.w3.org/2000/svg"></svg>
+
+        <div class="svg-stage">
+          <svg id="live-svg" viewBox="0 0 856 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="活的系统运转面板：看清心跳调度与硬预算审批两大闭环"></svg>
         </div>
-        <div class="canvas-hint">
-          <span>💡 点击画布中任意模块方框，可在右侧底部查看对应职责与仓库真实路径</span>
-          <span class="mono">6 模块全景 · 零代码墙</span>
+
+        <div class="wb-flow-summary">
+          <span id="flow-summary-pill">指派工单 → 合并去重唤醒 → 签发单次 JWT → 调度任意外部 Agent</span>
+          <span class="mono">6 模块 · 零代码墙</span>
         </div>
+
+        <div class="inspector-dock" id="inspector-box"></div>
       </div>
 
-      <div class="side-panel">
-        <div class="side-head">
-          <span>实时运行旁白（白话同步）</span>
-          <span class="step-counter" id="step-counter">第 1 / 6 步</span>
+      <div class="wb-right">
+        <div class="wb-bar">
+          <span>白话运转旁白</span>
+          <span class="mono" id="step-counter">第 1 / 6 步</span>
         </div>
-        <div class="narration-list" id="narration-list"></div>
-        <div class="inspector-box" id="inspector-box"></div>
+        <div class="narr-list" id="narration-list"></div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="highlights">
-    <div class="section-head">
+  <!-- 3. Top 3 Core Design Highlights -->
+  <section class="editorial-section" id="highlights">
+    <div class="sec-head">
       <div>
-        <div class="section-kicker">TOP 3 DESIGN HIGHLIGHTS</div>
-        <h2 class="section-title">最值得抄作业的 3 个设计亮点</h2>
-        <p class="section-sub">默认只露 1~2 句人话精华；点开卡片看底层不变量与对应真实源码。</p>
+        <h2>最值得抄作业的 3 个设计亮点</h2>
+        <p>默认只露 1~2 句人话精华；点开卡片看底层不变量与对应真实源码。</p>
       </div>
       <button class="btn" id="btn-toggle-gems" type="button">全部展开</button>
     </div>
 
-    <div class="gem-list">
+    <div class="accordion">
       <details class="gem-card">
         <summary>
-          <span class="gem-num gem-num-1">01</span>
-          <div>
+          <span class="gem-idx mono">01</span>
+          <div class="gem-head">
             <h3 class="gem-title">“自带员工”架构：极窄无 DB 适配器契约 + 独立进程插件 Worker</h3>
             <p class="gem-oneliner">Paperclip 坚决不重造 Agent 循环，而是把控制面与执行彻底切开：用 16 个极窄适配器直接雇佣 Claude Code、Codex、Cursor、OpenClaw 等外部运行时，把厂商特化逻辑赶进跨进程 JSON-RPC 插件里。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
-          <div class="gem-subcard">
-            <h4>🎯 这条边界为什么极其高明？</h4>
-            <p><code>packages/adapter-utils/src/types.ts</code> 定义了一个完全不依赖 Drizzle/DB 的极简契约（上下文 → 执行结果 + 会话编解码）。因此一家 AI 公司里可以同时雇 Claude Code 写后端、Codex 做审查、OpenClaw 跑运维，全走同一套工单、预算和审计账本；同时通过 <code>rules/prefer-plugins-over-core.mdc</code> 严防核心代码膨胀。</p>
-          </div>
-          <div class="gem-subcard">
-            <h4>💡 怎么抄到你的多 Agent 产品里？</h4>
-            <p>做多 Agent 平台时，<strong>牢牢握住“状态、锁、预算、审批”，把“怎么调大模型循环”外包给适配器</strong>——只约定输入上下文、输出回执与跨次会话句柄，新模型和新 CLI 一出就能零成本接入。</p>
+          <div class="gem-cols">
+            <div class="gem-col">
+              <h4>🎯 这条边界为什么极其高明？</h4>
+              <p><code>packages/adapter-utils/src/types.ts</code> 定义了一个完全不依赖 Drizzle/DB 的极简契约（上下文 → 执行结果 + 会话编解码）。因此一家 AI 公司里可以同时雇 Claude Code 写后端、Codex 做审查、OpenClaw 跑运维，全走同一套工单、预算和审计账本；同时通过 <code>rules/prefer-plugins-over-core.mdc</code> 严防核心代码膨胀。</p>
+            </div>
+            <div class="gem-col">
+              <h4>💡 怎么抄到你的多 Agent 产品里？</h4>
+              <p>做多 Agent 平台时，<strong>牢牢握住“状态、锁、预算、审批”，把“怎么调大模型循环”外包给适配器</strong>——只约定输入上下文、输出回执与跨次会话句柄，新模型和新 CLI 一出就能零成本接入。</p>
+            </div>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>packages/adapter-utils/src/types.ts</code> · <code>server/src/adapters/registry.ts</code> · <code>server/src/adapters/builtin-adapter-types.ts</code> · <code>server/src/services/plugin-worker-manager.ts</code></span>
+            <span>关键源码：<code>packages/adapter-utils/src/types.ts</code> · <code>server/src/adapters/registry.ts</code> · <code>server/src/adapters/builtin-adapter-types.ts</code> · <code>server/src/services/plugin-worker-manager.ts</code></span>
             <span>关联文档：<code>doc/GOAL.md</code> · <code>doc/plugins/PLUGIN_SPEC.md</code> · <code>rules/prefer-plugins-over-core.mdc</code></span>
           </div>
         </div>
       </details>
       <details class="gem-card">
         <summary>
-          <span class="gem-num gem-num-2">02</span>
-          <div>
+          <span class="gem-idx mono">02</span>
+          <div class="gem-head">
             <h3 class="gem-title">把并发防撞钉死在数据库里：合并唤醒队列 + 原子检出锁 + 单次短时 JWT</h3>
             <p class="gem-oneliner">多 Agent 一并发最容易互相覆盖同一张工单或陷入无限互相唤醒。Paperclip 直接在 PostgreSQL 里做唤醒合并、租约代数锁（<code>claimEpoch</code>）和绑定单次运行的短时 JWT。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
-          <div class="gem-subcard">
-            <h4>🎯 怎么根治多 Agent 竞态灾难？</h4>
-            <p><code>agent_wakeup_requests</code> 用局部唯一幂等键和 <code>coalescedCount</code> 把短时高频事件折叠为单次唤醒；<code>issues</code> 强制单负责人 + <code>checkoutRunId</code> / <code>claimEpoch</code> / <code>statusVersion</code> 乐观并发检查；每次启动外部适配器只发一枚绑定当前 <code>runId</code> 的短时 HS256 JWT，杜绝静态管理员 Key 乱飞。</p>
-          </div>
-          <div class="gem-subcard">
-            <h4>💡 怎么抄到你的系统里？</h4>
-            <p>别拿内存事件总线协调异步 Agent！把<strong>去重唤醒队列</strong>和<strong>带代数版本号的任务租约锁</strong>直接放进数据库表，并且为每次执行签发最小权限的一次性短令牌。</p>
+          <div class="gem-cols">
+            <div class="gem-col">
+              <h4>🎯 怎么根治多 Agent 竞态灾难？</h4>
+              <p><code>agent_wakeup_requests</code> 用局部唯一幂等键和 <code>coalescedCount</code> 把短时高频事件折叠为单次唤醒；<code>issues</code> 强制单负责人 + <code>checkoutRunId</code> / <code>claimEpoch</code> / <code>statusVersion</code> 乐观并发检查；每次启动外部适配器只发一枚绑定当前 <code>runId</code> 的短时 HS256 JWT，杜绝静态管理员 Key 乱飞。</p>
+            </div>
+            <div class="gem-col">
+              <h4>💡 怎么抄到你的系统里？</h4>
+              <p>别拿内存事件总线协调异步 Agent！把<strong>去重唤醒队列</strong>和<strong>带代数版本号的任务租约锁</strong>直接放进数据库表，并且为每次执行签发最小权限的一次性短令牌。</p>
+            </div>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>packages/db/src/schema/issues.ts</code> · <code>packages/db/src/schema/agent_wakeup_requests.ts</code> · <code>server/src/services/heartbeat/queue.ts</code> · <code>server/src/agent-auth-jwt.ts</code></span>
+            <span>关键源码：<code>packages/db/src/schema/issues.ts</code> · <code>packages/db/src/schema/agent_wakeup_requests.ts</code> · <code>server/src/services/heartbeat/queue.ts</code> · <code>server/src/agent-auth-jwt.ts</code></span>
             <span>关联文档：<code>AGENTS.md</code> · <code>doc/PRODUCT.md</code></span>
           </div>
         </div>
       </details>
       <details class="gem-card">
         <summary>
-          <span class="gem-num gem-num-3">03</span>
-          <div>
+          <span class="gem-idx mono">03</span>
+          <div class="gem-head">
             <h3 class="gem-title">把“月度硬预算上限”做成控制面铁律，而不只是事后看一眼的统计图表</h3>
             <p class="gem-oneliner">失控循环一晚就能烧掉几百美元。Paperclip 把预算管控做成强约束：运行前预占额度、高精度 <code>numeric(24,7)</code> 记账、触顶自动暂停并取消在途任务，且直接联动人工审批豁免。</p>
           </div>
           <span class="gem-toggle"></span>
         </summary>
         <div class="gem-detail">
-          <div class="gem-subcard">
-            <h4>🎯 财务级熔断器怎么闭环？</h4>
-            <p>拉起运行前 <code>budgets.ts</code> 先核对 <code>reservationCents</code>，防止多个并发运行合谋打穿额度；一旦触及 <code>hardStopEnabled</code>，<code>budget-enforcement-worker.ts</code> 原子把范围置为 <code>paused</code>、递增 <code>enforcementVersion</code> 取消排队/运行中任务，并自动生成 <code>budget_override_required</code> 审批单交给人拍板。</p>
-          </div>
-          <div class="gem-subcard">
-            <h4>💡 怎么抄到你的系统里？</h4>
-            <p>把 Token 预算当成<strong>带预授权冻结的银行账户</strong>来做（预占 → 结算 → 触顶自动断路），并把超额解冻和“招新 Agent / 调敏感 MCP 工具”收进同一套人类审批队列。</p>
+          <div class="gem-cols">
+            <div class="gem-col">
+              <h4>🎯 财务级熔断器怎么闭环？</h4>
+              <p>拉起运行前 <code>budgets.ts</code> 先核对 <code>reservationCents</code>，防止多个并发运行合谋打穿额度；一旦触及 <code>hardStopEnabled</code>，<code>budget-enforcement-worker.ts</code> 原子把范围置为 <code>paused</code>、递增 <code>enforcementVersion</code> 取消排队/运行中任务，并自动生成 <code>budget_override_required</code> 审批单交给人拍板。</p>
+            </div>
+            <div class="gem-col">
+              <h4>💡 怎么抄到你的系统里？</h4>
+              <p>把 Token 预算当成<strong>带预授权冻结的银行账户</strong>来做（预占 → 结算 → 触顶自动断路），并把超额解冻和“招新 Agent / 调敏感 MCP 工具”收进同一套人类审批队列。</p>
+            </div>
           </div>
           <div class="gem-footer">
-            <span>关键源码入口：<code>packages/db/src/schema/budget_policies.ts</code> · <code>packages/db/src/schema/cost_events.ts</code> · <code>server/src/services/budgets.ts</code> · <code>server/src/services/budget-enforcement-worker.ts</code></span>
+            <span>关键源码：<code>packages/db/src/schema/budget_policies.ts</code> · <code>packages/db/src/schema/cost_events.ts</code> · <code>server/src/services/budgets.ts</code> · <code>server/src/services/budget-enforcement-worker.ts</code></span>
             <span>关联文档：<code>README.md</code> · <code>doc/DATABASE.md</code></span>
           </div>
         </div>
@@ -537,77 +1268,75 @@
     </div>
   </section>
 
-  <section class="section" id="adaptive">
-    <div class="section-head">
-      <div>
-        <div class="section-kicker">END-TO-END OPERATOR JOURNEY &amp; HARD BOUNDARIES</div>
-        <h2 class="section-title">管理员怎么从 0 跑起一家 AI 公司？它有哪些硬依赖与边界？</h2>
-        <p class="section-sub">左边看 6 步端到端运营旅程，右边清清楚楚核对外部依赖、治理护栏与诚实告知的局限。</p>
-      </div>
+  <!-- 4. Mode-Adaptive Section -->
+  <section class="editorial-section" id="adaptive">
+    <div class="sec-head">
+      <h2>管理员怎么从 0 跑起一家 AI 公司？它有哪些硬依赖与边界？</h2>
+      <p>左边看 6 步端到端运营旅程，右边清清楚楚核对外部依赖、治理护栏与诚实告知的局限。</p>
     </div>
 
-    <div class="product-grid">
+    <div class="split-editorial">
       <div class="journey-list" id="journey-list">
-        <div class="journey-row active" data-step="0">
-          <span class="stage-badge st-purple">Step 1</span>
-          <div>
-            <div class="stage-name">一行命令启动本地或内网实例</div>
-            <div class="stage-desc">运行 <code>npx paperclipai@latest onboard --yes</code>，自动拉起内置 PostgreSQL 18、跑迁移并在 <code>:3100</code> 打开看板。</div>
-            <div class="journey-meta"><span class="journey-chip">CLI：<code>cli/src/commands/onboard.ts</code></span><span class="journey-chip">零外置数据库配置</span></div>
+        <div class="journey-row active" data-step="0" tabindex="0" role="button">
+          <span class="row-badge tag-ink mono">Step 1</span>
+          <div class="timeline-body">
+            <div class="row-title">一行命令启动本地或内网实例</div>
+            <div class="row-desc">运行 <code>npx paperclipai@latest onboard --yes</code>，自动拉起内置 PostgreSQL 18、跑迁移并在 <code>:3100</code> 打开看板。</div>
+            <div class="chip-row"><span class="inline-chip mono">CLI：<code>cli/src/commands/onboard.ts</code></span><span class="inline-chip mono">零外置数据库配置</span></div>
           </div>
         </div>
-        <div class="journey-row" data-step="1">
-          <span class="stage-badge st-blue">Step 2</span>
-          <div>
-            <div class="stage-name">创建公司与层级业务目标树</div>
-            <div class="stage-desc">定下公司顶层目标与子目标，或一键导入现成的可移植公司/团队模板包。</div>
-            <div class="journey-meta"><span class="journey-chip">界面：<code>ui/src/pages/Goals.tsx</code></span><span class="journey-chip">支持整家公司导入导出</span></div>
+        <div class="journey-row" data-step="1" tabindex="0" role="button">
+          <span class="row-badge tag-accent mono">Step 2</span>
+          <div class="timeline-body">
+            <div class="row-title">创建公司与层级业务目标树</div>
+            <div class="row-desc">定下公司顶层目标与子目标，或一键导入现成的可移植公司/团队模板包。</div>
+            <div class="chip-row"><span class="inline-chip mono">界面：<code>ui/src/pages/Goals.tsx</code></span><span class="inline-chip mono">支持整家公司导入导出</span></div>
           </div>
         </div>
-        <div class="journey-row" data-step="2">
-          <span class="stage-badge st-blue">Step 3</span>
-          <div>
-            <div class="stage-name">在组织架构图里“雇佣”异构 Agent</div>
-            <div class="stage-desc">配置角色、汇报线（<code>reportsTo</code>）和 16 种适配器之一；开启门禁后新雇佣需看板批准。</div>
-            <div class="journey-meta"><span class="journey-chip">组织图：<code>ui/src/pages/OrgChart.production.tsx</code></span><span class="journey-chip">混编 Claude / Codex / OpenClaw</span></div>
+        <div class="journey-row" data-step="2" tabindex="0" role="button">
+          <span class="row-badge tag-accent mono">Step 3</span>
+          <div class="timeline-body">
+            <div class="row-title">在组织架构图里“雇佣”异构 Agent</div>
+            <div class="row-desc">配置角色、汇报线（<code>reportsTo</code>）和 16 种适配器之一；开启门禁后新雇佣需看板批准。</div>
+            <div class="chip-row"><span class="inline-chip mono">组织图：<code>ui/src/pages/OrgChart.production.tsx</code></span><span class="inline-chip mono">混编 Claude / Codex / OpenClaw</span></div>
           </div>
         </div>
-        <div class="journey-row" data-step="3">
-          <span class="stage-badge st-green">Step 4</span>
-          <div>
-            <div class="stage-name">派发工单与定时/Webhook 例行任务</div>
-            <div class="stage-desc">分派任务或建周期例行工作流；系统自动合并心跳唤醒并隔离 git worktree 或云沙盒。</div>
-            <div class="journey-meta"><span class="journey-chip">工单页：<code>ui/src/pages/Issues.tsx</code></span><span class="journey-chip">原子锁单防撞车</span></div>
+        <div class="journey-row" data-step="3" tabindex="0" role="button">
+          <span class="row-badge tag-sage mono">Step 4</span>
+          <div class="timeline-body">
+            <div class="row-title">派发工单与定时/Webhook 例行任务</div>
+            <div class="row-desc">分派任务或建周期例行工作流；系统自动合并心跳唤醒并隔离 git worktree 或云沙盒。</div>
+            <div class="chip-row"><span class="inline-chip mono">工单页：<code>ui/src/pages/Issues.tsx</code></span><span class="inline-chip mono">原子锁单防撞车</span></div>
           </div>
         </div>
-        <div class="journey-row" data-step="4">
-          <span class="stage-badge st-amber">Step 5</span>
-          <div>
-            <div class="stage-name">盯实时执行流、审审批单与控预算</div>
-            <div class="stage-desc">通过 WebSocket 实时看日志和产出；在 Approvals/Costs 页面批雇佣、高危 MCP 调用与超额豁免。</div>
-            <div class="journey-meta"><span class="journey-chip">实时流：<code>server/src/realtime/live-events-ws.ts</code></span><span class="journey-chip">触顶自动暂停</span></div>
+        <div class="journey-row" data-step="4" tabindex="0" role="button">
+          <span class="row-badge tag-ochre mono">Step 5</span>
+          <div class="timeline-body">
+            <div class="row-title">盯实时执行流、审审批单与控预算</div>
+            <div class="row-desc">通过 WebSocket 实时看日志和产出；在 Approvals/Costs 页面批雇佣、高危 MCP 调用与超额豁免。</div>
+            <div class="chip-row"><span class="inline-chip mono">实时流：<code>server/src/realtime/live-events-ws.ts</code></span><span class="inline-chip mono">触顶自动暂停</span></div>
           </div>
         </div>
-        <div class="journey-row" data-step="5">
-          <span class="stage-badge st-amber">Step 6</span>
-          <div>
-            <div class="stage-name">全量审计溯源与配置一键回滚</div>
-            <div class="stage-desc">查脱敏 <code>activity_log</code> 定位责任人与 <code>runId</code>，改坏 Agent 配置时直接回滚到历史版本。</div>
-            <div class="journey-meta"><span class="journey-chip">审计：<code>server/src/services/activity-log.ts</code></span><span class="journey-chip">配置带版本历史</span></div>
+        <div class="journey-row" data-step="5" tabindex="0" role="button">
+          <span class="row-badge tag-ochre mono">Step 6</span>
+          <div class="timeline-body">
+            <div class="row-title">全量审计溯源与配置一键回滚</div>
+            <div class="row-desc">查脱敏 <code>activity_log</code> 定位责任人与 <code>runId</code>，改坏 Agent 配置时直接回滚到历史版本。</div>
+            <div class="chip-row"><span class="inline-chip mono">审计：<code>server/src/services/activity-log.ts</code></span><span class="inline-chip mono">配置带版本历史</span></div>
           </div>
         </div>
       </div>
 
-      <div class="boundary-card">
-        <div>
-          <div style="font-size:14.5px;font-weight:800;margin-bottom:4px;">外部依赖、治理护栏与已知硬边界</div>
-          <div style="font-size:12px;color:var(--fg-muted);">全部核对自 <code>README.md</code>、<code>doc/ISSUE-PRIVACY.md</code>、<code>doc/plugins/PLUGIN_SPEC.md</code> 与 <code>ROADMAP.md</code></div>
+      <div class="side-panel">
+        <div class="side-panel-head">
+          <h3>外部依赖、治理护栏与已知硬边界</h3>
+          <p>全部核对自 <code>README.md</code>、<code>doc/ISSUE-PRIVACY.md</code>、<code>doc/plugins/PLUGIN_SPEC.md</code> 与 <code>ROADMAP.md</code></p>
         </div>
 
-        <div class="bound-tabs" id="bound-tabs">
-          <button class="bound-tab active" data-bound="deps" type="button">🔌 外部依赖与环境</button>
-          <button class="bound-tab" data-bound="safety" type="button">🛡️ 治理与成本护栏</button>
-          <button class="bound-tab" data-bound="limits" type="button">⚠️ 已知局限与权衡</button>
+        <div class="seg-bar" id="bound-tabs">
+          <button class="seg-btn active" data-bound="deps" type="button">🔌 外部依赖与环境</button>
+          <button class="seg-btn" data-bound="safety" type="button">🛡️ 治理与成本护栏</button>
+          <button class="seg-btn" data-bound="limits" type="button">⚠️ 已知局限与权衡</button>
         </div>
 
         <div class="bound-list" id="bound-list"></div>
@@ -615,90 +1344,96 @@
     </div>
   </section>
 
-  <section class="section" id="repomap">
-    <div class="section-head">
+  <!-- 5. Denoised Repo Map -->
+  <section class="editorial-section" id="repo-map">
+    <div class="sec-head">
       <div>
-        <div class="section-kicker">DENOISED REPO MAP</div>
-        <h2 class="section-title">去噪版「仓库地图」：19,437 个文件一眼摸清控制面骨架</h2>
-        <p class="section-sub">绕开 Storybook 视觉基线、E2E 用例和发版脚本，核心控制面全收敛在 <code>server/src/</code> 与 <code>packages/db/</code>。</p>
+        <h2>去噪版「仓库地图」：19,437 个文件一眼摸清控制面骨架</h2>
+        <p>绕开 Storybook 视觉基线、E2E 用例和发版脚本，核心控制面全收敛在 <code>server/src/</code> 与 <code>packages/db/</code>。</p>
       </div>
     </div>
 
-    <div class="map-layers">
-      <div class="layer-col core">
-        <div class="layer-title">
-          <span>🔥 核心控制面（必看）</span>
-          <span class="pill pill-blue" style="margin:0;">server + db</span>
+    <div class="map-grid">
+      <div class="map-col col-core">
+        <div class="map-col-head">
+          <span class="map-col-title">🔥 核心控制面（必看）</span>
+          <span class="tag tag-accent">server + db</span>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">1. 心跳调度器与唤醒队列</div>
-          <div class="mod-role">合并唤醒、沙盒/JWT 运行准备、适配器分发与运行结算。</div>
+        <div class="map-items">
+        <div class="map-item">
+          <div class="map-item-name">1. 心跳调度器与唤醒队列</div>
+          <div class="map-item-role">合并唤醒、沙盒/JWT 运行准备、适配器分发与运行结算。</div>
           <div class="file-chips"><span class="file-chip mono">server/src/services/heartbeat.ts</span><span class="file-chip mono">server/src/services/heartbeat/queue.ts</span><span class="file-chip mono">server/src/services/heartbeat/runtime-execution.ts</span><span class="file-chip mono">server/src/agent-auth-jwt.ts</span></div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">2. 工单原子检出与组织汇报链</div>
-          <div class="mod-role">层级目标、递归 CTE 汇报树、单负责人任务与租约锁。</div>
+        <div class="map-item">
+          <div class="map-item-name">2. 工单原子检出与组织汇报链</div>
+          <div class="map-item-role">层级目标、递归 CTE 汇报树、单负责人任务与租约锁。</div>
           <div class="file-chips"><span class="file-chip mono">server/src/services/issues.ts</span><span class="file-chip mono">server/src/services/issue-execution-policy.ts</span><span class="file-chip mono">server/src/services/agents.ts</span><span class="file-chip mono">server/src/services/goals.ts</span></div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">3. 硬预算熔断、审批与审计日志</div>
-          <div class="mod-role">并发预占、后台围栏暂停 Worker、审批闸门与责任人归因账本。</div>
+        <div class="map-item">
+          <div class="map-item-name">3. 硬预算熔断、审批与审计日志</div>
+          <div class="map-item-role">并发预占、后台围栏暂停 Worker、审批闸门与责任人归因账本。</div>
           <div class="file-chips"><span class="file-chip mono">server/src/services/budgets.ts</span><span class="file-chip mono">server/src/services/budget-enforcement-worker.ts</span><span class="file-chip mono">server/src/services/approvals.ts</span><span class="file-chip mono">server/src/services/activity-log.ts</span></div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">4. Drizzle PostgreSQL 表结构（~200+ 表）</div>
-          <div class="mod-role">多公司隔离、任务锁、预算策略、事件与审计的唯一真源。</div>
+        <div class="map-item">
+          <div class="map-item-name">4. Drizzle PostgreSQL 表结构（~200+ 表）</div>
+          <div class="map-item-role">多公司隔离、任务锁、预算策略、事件与审计的唯一真源。</div>
           <div class="file-chips"><span class="file-chip mono">packages/db/src/schema/index.ts</span><span class="file-chip mono">packages/db/src/schema/issues.ts</span><span class="file-chip mono">packages/db/src/schema/budget_policies.ts</span></div>
         </div>
-      </div>
-      <div class="layer-col ext">
-        <div class="layer-title">
-          <span>🧩 适配器、看板与 Rust 执行器</span>
-          <span class="pill pill-amber" style="margin:0;">按需看</span>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">16 种适配器与跨进程插件宿主</div>
-          <div class="mod-role">无 DB 适配器契约、本地/远端网关适配器与 JSON-RPC 插件 Worker。</div>
+      </div>
+      <div class="map-col col-ext">
+        <div class="map-col-head">
+          <span class="map-col-title">🧩 适配器、看板与 Rust 执行器</span>
+          <span class="tag tag-ochre">按需看</span>
+        </div>
+        <div class="map-items">
+        <div class="map-item">
+          <div class="map-item-name">16 种适配器与跨进程插件宿主</div>
+          <div class="map-item-role">无 DB 适配器契约、本地/远端网关适配器与 JSON-RPC 插件 Worker。</div>
           <div class="file-chips"><span class="file-chip mono">packages/adapter-utils/src/types.ts</span><span class="file-chip mono">server/src/adapters/registry.ts</span><span class="file-chip mono">server/src/services/plugin-worker-manager.ts</span></div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">React 19 运营看板与 CLI 向导</div>
-          <div class="mod-role">Dashboard、组织图、工单、审批、花费页以及 <code>paperclipai</code> CLI。</div>
+        <div class="map-item">
+          <div class="map-item-name">React 19 运营看板与 CLI 向导</div>
+          <div class="map-item-role">Dashboard、组织图、工单、审批、花费页以及 <code>paperclipai</code> CLI。</div>
           <div class="file-chips"><span class="file-chip mono">ui/src/App.tsx</span><span class="file-chip mono">ui/src/pages/Dashboard.tsx</span><span class="file-chip mono">cli/src/index.ts</span></div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name">可选原生 Rust 执行守护进程</div>
-          <div class="mod-role">高性能本地运行器 <code>paperclip-runnerd</code> 与协议包。</div>
+        <div class="map-item">
+          <div class="map-item-name">可选原生 Rust 执行守护进程</div>
+          <div class="map-item-role">高性能本地运行器 <code>paperclip-runnerd</code> 与协议包。</div>
           <div class="file-chips"><span class="file-chip mono">packages/paperclip-runner/runner/Cargo.toml</span></div>
         </div>
+        </div>
       </div>
-      <div class="layer-col skip">
-        <div class="layer-title">
-          <span>🧹 直接跳过</span>
-          <span class="pill pill-neutral" style="margin:0;">测试与杂项</span>
+      <div class="map-col col-skip">
+        <div class="map-col-head">
+          <span class="map-col-title">🧹 直接跳过</span>
+          <span class="tag tag-neutral">测试与杂项</span>
         </div>
-        <div class="mod-item">
-          <div class="mod-name"><code>tests/</code> 与 <code>evals/promptfoo/</code></div>
-          <div class="mod-role">Playwright 浏览器端到端用例与 Promptfoo 冒烟评测。</div>
+        <div class="map-items">
+        <div class="map-item">
+          <div class="map-item-name"><code>tests/</code> 与 <code>evals/promptfoo/</code></div>
+          <div class="map-item-role">Playwright 浏览器端到端用例与 Promptfoo 冒烟评测。</div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name"><code>scripts/</code>、<code>patches/</code> 与 <code>maps/</code></div>
-          <div class="mod-role">压测发布脚本、pnpm 补丁与能力参考地图。</div>
+        <div class="map-item">
+          <div class="map-item-name"><code>scripts/</code>、<code>patches/</code> 与 <code>maps/</code></div>
+          <div class="map-item-role">压测发布脚本、pnpm 补丁与能力参考地图。</div>
         </div>
-        <div class="mod-item">
-          <div class="mod-name"><code>ui/storybook/</code> 与 <code>packages/plugins/examples/</code></div>
-          <div class="mod-role">Storybook 视觉基线与示例插件夹具。</div>
+        <div class="map-item">
+          <div class="map-item-name"><code>ui/storybook/</code> 与 <code>packages/plugins/examples/</code></div>
+          <div class="map-item-role">Storybook 视觉基线与示例插件夹具。</div>
+        </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="compare">
-    <div class="section-head">
+  <!-- 6. Competitor Comparison -->
+  <section class="editorial-section" id="compare">
+    <div class="sec-head">
       <div>
-        <div class="section-kicker">COMPETITIVE LANDSCAPE</div>
-        <h2 class="section-title">同类产品对比：Paperclip vs OpenClaw vs CrewAI / AutoGen vs Linear / Jira</h2>
-        <p class="section-sub">Paperclip 站的是“AI 公司运营控制面”生态位——它是管 Agent 的，而不是替代单个 Agent。</p>
+        <h2>同类产品对比：Paperclip vs OpenClaw vs CrewAI / AutoGen vs Linear / Jira</h2>
+        <p>Paperclip 站的是“AI 公司运营控制面”生态位——它是管 Agent 的，而不是替代单个 Agent。</p>
       </div>
     </div>
 
@@ -759,64 +1494,64 @@
     </div>
   </section>
 
-  <section class="section" id="roadmap">
-    <div class="section-head">
+  <!-- 7. 30-Minute Reading Roadmap & Quickstart -->
+  <section class="editorial-section" id="roadmap">
+    <div class="sec-head">
       <div>
-        <div class="section-kicker">30-MINUTE SPEED-LEARNING ROADMAP</div>
-        <h2 class="section-title">30 分钟速成读码路线：顺着这 5 处看透整套控制面</h2>
-        <p class="section-sub">绕过 98% 的外围文件，按下面 5 步走一遍就能把 Paperclip 最核心的架构吃透。</p>
+        <h2>30 分钟速成读码路线：顺着这 5 处看透整套控制面</h2>
+        <p>绕过 98% 的外围文件，按下面 5 步走一遍就能把 Paperclip 最核心的架构吃透。</p>
       </div>
     </div>
 
     <div class="roadmap-grid">
       <div class="read-list">
-        <div class="read-step">
-          <span class="read-idx">1</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">doc/GOAL.md</code> + <code class="mono">AGENTS.md</code>（产品模型与 5 条硬不变量）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">先建立控制面与执行分离的总观：单负责人、原子检出、审批门禁、硬预算与审计。</div>
+        <div class="read-row">
+          <span class="read-idx mono">01</span>
+          <div class="read-body">
+            <div class="read-files"><code class="mono">doc/GOAL.md</code> + <code class="mono">AGENTS.md</code>（产品模型与 5 条硬不变量）</div>
+            <div class="read-desc">先建立控制面与执行分离的总观：单负责人、原子检出、审批门禁、硬预算与审计。</div>
           </div>
-          <span class="read-time">约 5 分钟</span>
+          <span class="read-time mono">约 5 分钟</span>
         </div>
-        <div class="read-step">
-          <span class="read-idx">2</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/db/src/schema/issues.ts</code> + <code class="mono">packages/db/src/schema/agent_wakeup_requests.ts</code> + <code class="mono">packages/db/src/schema/budget_policies.ts</code>（PostgreSQL 表结构即真源）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">看 <code>checkoutRunId</code>、<code>claimEpoch</code>、合并唤醒键与 <code>enforcementVersion</code> 如何直接落在数据库。</div>
+        <div class="read-row">
+          <span class="read-idx mono">02</span>
+          <div class="read-body">
+            <div class="read-files"><code class="mono">packages/db/src/schema/issues.ts</code> + <code class="mono">packages/db/src/schema/agent_wakeup_requests.ts</code> + <code class="mono">packages/db/src/schema/budget_policies.ts</code>（PostgreSQL 表结构即真源）</div>
+            <div class="read-desc">看 <code>checkoutRunId</code>、<code>claimEpoch</code>、合并唤醒键与 <code>enforcementVersion</code> 如何直接落在数据库。</div>
           </div>
-          <span class="read-time">约 6 分钟</span>
+          <span class="read-time mono">约 6 分钟</span>
         </div>
-        <div class="read-step">
-          <span class="read-idx">3</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">packages/adapter-utils/src/types.ts</code> + <code class="mono">server/src/adapters/builtin-adapter-types.ts</code> + <code class="mono">server/src/services/heartbeat/runtime-execution.ts</code>（心跳与极窄适配器边界）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">学 16 种差异巨大的本地 CLI 和远端网关如何收口到一个无 DB 契约里。</div>
+        <div class="read-row">
+          <span class="read-idx mono">03</span>
+          <div class="read-body">
+            <div class="read-files"><code class="mono">packages/adapter-utils/src/types.ts</code> + <code class="mono">server/src/adapters/builtin-adapter-types.ts</code> + <code class="mono">server/src/services/heartbeat/runtime-execution.ts</code>（心跳与极窄适配器边界）</div>
+            <div class="read-desc">学 16 种差异巨大的本地 CLI 和远端网关如何收口到一个无 DB 契约里。</div>
           </div>
-          <span class="read-time">约 7 分钟</span>
+          <span class="read-time mono">约 7 分钟</span>
         </div>
-        <div class="read-step">
-          <span class="read-idx">4</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">server/src/services/budget-enforcement-worker.ts</code> + <code class="mono">server/src/services/approvals.ts</code> + <code class="mono">server/src/services/activity-log.ts</code>（财务熔断器与统一审批）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">追踪预算超支如何自动暂停、强停在途任务、建审批单并落责任人审计账本。</div>
+        <div class="read-row">
+          <span class="read-idx mono">04</span>
+          <div class="read-body">
+            <div class="read-files"><code class="mono">server/src/services/budget-enforcement-worker.ts</code> + <code class="mono">server/src/services/approvals.ts</code> + <code class="mono">server/src/services/activity-log.ts</code>（财务熔断器与统一审批）</div>
+            <div class="read-desc">追踪预算超支如何自动暂停、强停在途任务、建审批单并落责任人审计账本。</div>
           </div>
-          <span class="read-time">约 7 分钟</span>
+          <span class="read-time mono">约 7 分钟</span>
         </div>
-        <div class="read-step">
-          <span class="read-idx">5</span>
-          <div>
-            <div style="font-size:13.5px;font-weight:700;"><code class="mono">server/src/app.ts</code> + <code class="mono">server/src/services/plugin-worker-manager.ts</code> + <code class="mono">ui/src/App.tsx</code>（路由装配、插件隔离与看板）</div>
-            <div style="font-size:12.5px;color:var(--fg-muted);">串起 Express 5 API、跨进程 JSON-RPC 插件 Worker 与 React 19 运营界面。</div>
+        <div class="read-row">
+          <span class="read-idx mono">05</span>
+          <div class="read-body">
+            <div class="read-files"><code class="mono">server/src/app.ts</code> + <code class="mono">server/src/services/plugin-worker-manager.ts</code> + <code class="mono">ui/src/App.tsx</code>（路由装配、插件隔离与看板）</div>
+            <div class="read-desc">串起 Express 5 API、跨进程 JSON-RPC 插件 Worker 与 React 19 运营界面。</div>
           </div>
-          <span class="read-time">约 5 分钟</span>
+          <span class="read-time mono">约 5 分钟</span>
         </div>
       </div>
 
-      <div class="quickrun-box">
-        <div style="font-size:14px;font-weight:800;">⚡ 一行命令本地启动体验</div>
-        <div style="font-size:12.5px;color:var(--fg-muted);">零配置最快启动（需 Node <code>24.11+</code>，自动内置 PG 18 并打开 <code>:3100</code>）：</div>
-        <div style="font-size:12.5px;color:var(--fg-muted);">或者 15 秒拉起一个一次性“测试公司 + CEO Agent”试驾：</div>
-<pre class="cmd">npx paperclipai@latest onboard --yes
+      <div class="qs-box">
+        <h3>⚡ 一行命令本地启动体验</h3>
+        <p class="qs-intro">零配置最快启动（需 Node <code>24.11+</code>，自动内置 PG 18 并打开 <code>:3100</code>）：</p>
+        <p class="qs-intro">或者 15 秒拉起一个一次性“测试公司 + CEO Agent”试驾：</p>
+        <pre>npx paperclipai@latest onboard --yes
 
 # 一次性试驾（自动建测试公司和 CEO）：
 ANTHROPIC_API_KEY=your_key npx paperclipai test-drive
@@ -824,25 +1559,26 @@ ANTHROPIC_API_KEY=your_key npx paperclipai test-drive
 # 源码启动：
 git clone https://github.com/paperclipai/paperclip.git
 cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
-        <div style="font-size:12px;color:var(--fg-subtle);">默认仅本机回环 <code>local_trusted</code> 模式；多人/局域网访问可加 <code>--bind lan</code> 或 <code>--bind tailnet</code> 开启鉴权。</div>
+        <div class="qs-note">默认仅本机回环 <code>local_trusted</code> 模式；多人/局域网访问可加 <code>--bind lan</code> 或 <code>--bind tailnet</code> 开启鉴权。</div>
       </div>
     </div>
   </section>
 
-  <div class="footer-note">
-    repo-speed-guide v1.0 (产品 / 工具型模板) · 全部数据与源码路径核对自 <code>paperclipai/paperclip</code> · v0.3.1 (commit <code>e0649ffc3e67</code>) · 100% 离线单文件 HTML
-  </div>
+  <footer class="footer-note">
+    repo-speed-guide (产品与工具型) · 全部事实与源码路径核对自 <code>paperclipai/paperclip</code> · v0.3.1 (commit <code>e0649ffc3e67</code>) · 100% 离线单文件 HTML
+  </footer>
 </main>
 
 <script>
 (function () {
-  const DATA = {"flows":{"heartbeat":{"id":"heartbeat","tab_label":"场景 1：目标与组织架构 → 合并心跳唤醒 → 16 种外部运行时执行","title":"paperclip :: heartbeat_and_adapter_dispatch","pill":"指派工单 → 合并去重唤醒 → 签发单次 JWT → 调度任意外部 Agent","nodes":[{"id":"org","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 目标树与组织架构","sub":"公司目标链 · reportsTo CTE","role":"用 goals.parentId 建公司任务树，用 agents.reportsTo 递归 CTE 查汇报链，让每个被唤醒的 Agent 都知道自己为什么干这活。","files":["packages/db/src/schema/goals.ts","packages/db/src/schema/agents.ts","server/src/services/agents.ts"]},{"id":"issues","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 单责任工单与例行任务","sub":"严格单负责人 · Cron/Webhook","role":"创建按公司隔离的层级工单（严格单 assigneeAgentId）或定时/Webhook 例行任务，从根源避免多头认领。","files":["packages/db/src/schema/issues.ts","server/src/services/issues.ts","server/src/services/routines.ts"]},{"id":"wakeup","x":600,"y":38,"w":196,"h":80,"accent":"acc2","title":"3. 去重合并唤醒队列","sub":"幂等索引 · 防唤醒风暴","role":"通过 agent_wakeup_requests 局部唯一幂等键与 coalescedCount，把短时间内的多次评论/改派合并成一次干净唤醒。","files":["server/src/services/issue-assignment-wakeup.ts","packages/db/src/schema/agent_wakeup_requests.ts","server/src/services/heartbeat/queue.ts"]},{"id":"prep","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 运行准备与单次 JWT","sub":"Worktree/沙盒 · 短时令牌","role":"核验预算预占、分配独立 git worktree 或云沙盒、注入 Skill 与 MCP 网关，并签发绑定单个 runId 的短时 HS256 JWT。","files":["server/src/services/heartbeat.ts","server/src/services/heartbeat/run-preparation.ts","server/src/agent-auth-jwt.ts"]},{"id":"adapter","x":312,"y":210,"w":196,"h":80,"accent":"acc1","title":"5. 16 种运行时适配器","sub":"Claude · Codex · OpenClaw · HTTP","role":"经极窄的无 DB 契约把任务发给本地 CLI、远程 OpenClaw/Hermes 网关、原生 Rust runnerd 或任意进程/HTTP 钩子。","files":["server/src/adapters/registry.ts","packages/adapter-utils/src/types.ts","packages/adapters/claude-local/src/server/execute.ts"]},{"id":"settle","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 运行结算、跨唤醒会话延续与实时看板 WebSocket","sub":"持久化 sessionParams · 记账高精度花费回执 · 实时推送 Diff 与状态到 React 看板","role":"完结 heartbeat_runs、保存下次唤醒续接上下文、写入幂等 numeric(24,7) 费用账本，并向 Dashboard/Issues 页面广播实时事件。","files":["server/src/services/heartbeat/run-completion.ts","server/src/realtime/live-events-ws.ts","ui/src/pages/Dashboard.tsx"]}],"edges":[{"id":"p1","from":"org","to":"issues","label":"目标上下文","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"p2","from":"issues","to":"wakeup","label":"指派 / 定时","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"p3","from":"wakeup","to":"prep","label":"合并唤醒","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"p4","from":"prep","to":"adapter","label":"JWT + 沙盒","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"p5","from":"adapter","to":"settle","label":"产出 + 费用","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"p6","from":"settle","to":"org","label":"实时看板","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"org","edge":"p1","tag":"STEP 1","file":"server/src/services/agents.ts","title":"构建公司目标树与递归汇报链","desc":"通过递归 CTE 查出上级目标与汇报线，确保每次唤醒的 Agent 都理解当前任务在公司里的位置。"},{"node":"issues","edge":"p2","tag":"STEP 2","file":"server/src/services/issues.ts","title":"派发单负责人任务或触发例行工作流","desc":"强制单人承接（单 assigneeAgentId），兼顾人工指派与 Cron/Webhook 自动触发。"},{"node":"wakeup","edge":"p3","tag":"STEP 3","file":"heartbeat/queue.ts","title":"入队并合并高频唤醒，杜绝唤醒风暴","desc":"同一工单短时间内多条评论或变更自动折叠成一次唤醒，不反复拉起重复会话。"},{"node":"prep","edge":"p4","tag":"STEP 4","file":"heartbeat/run-preparation.ts","title":"预占预算、隔离工作区并签发单次 JWT","desc":"为本次运行分配独立 git worktree 或云沙盒，并用单次短时 JWT 替代全局静态密钥。"},{"node":"adapter","edge":"p5","tag":"STEP 5","file":"server/src/adapters/registry.ts","title":"通过 16 种适配器调度任意外部 Agent","desc":"Claude Code、Codex、Cursor、OpenClaw 网关或自定义 HTTP 进程都在同一契约下透明运行。"},{"node":"settle","edge":"p6","tag":"STEP 6","file":"heartbeat/run-completion.ts","title":"落盘会话续接句柄、记账并直播到看板","desc":"保存 sessionParams 供下次唤醒续聊，写入幂等花费回执，并经 WebSocket 推送到前端。"}]},"governance":{"id":"governance","tab_label":"场景 2：原子锁单、硬预算自动熔断、人工审批与审计溯源","title":"paperclip :: budgets_approvals_and_audit","pill":"运行前预占额度 → 触顶自动暂停 → 人工审批放行 → 全链路审计","nodes":[{"id":"lock","x":24,"y":38,"w":196,"h":80,"accent":"acc1","title":"1. 原子检出与租约锁","sub":"checkoutRunId · claimEpoch","role":"通过执行锁、租约代数 claimEpoch、statusVersion 乐观锁和 X-Paperclip-Run-Id 请求头，彻底杜绝两个 Agent 同时改同一张工单。","files":["packages/db/src/schema/issues.ts","server/src/services/issue-execution-policy.ts"]},{"id":"ledger","x":312,"y":38,"w":196,"h":80,"accent":"acc4","title":"2. 预算预占与高精度账本","sub":"numeric(24,7) · 预占防超支","role":"按公司/Agent/项目/模型精确计量费用并做回执哈希去重，运行前检查 reservationCents 防止多路并发一起打穿上限。","files":["packages/db/src/schema/cost_events.ts","packages/db/src/schema/budget_policies.ts","server/src/services/budgets.ts"]},{"id":"breaker","x":600,"y":38,"w":196,"h":80,"accent":"acc5","title":"3. 硬上限自动熔断器","sub":"后台围栏 Worker · 强停队列","role":"一旦月度/总计花费触顶，budget-enforcement-worker 原子暂停对应范围、递增 enforcementVersion 并立刻取消在途与排队任务。","files":["server/src/services/budget-enforcement-worker.ts","packages/db/src/schema/budget_incidents.ts","server/src/services/agent-lifecycle.ts"]},{"id":"approvals","x":600,"y":210,"w":196,"h":80,"accent":"acc3","title":"4. 统一人工审批闸门","sub":"超额豁免 · 雇佣 · MCP 审批","role":"预算熔断自动建 budget_override_required 审批单，与新雇 Agent、方案评审及 Ask-first MCP 高危工具走同一状态机。","files":["packages/db/src/schema/approvals.ts","server/src/services/approvals.ts","server/src/services/tool-gateway.ts"]},{"id":"resolve","x":312,"y":210,"w":196,"h":80,"accent":"acc2","title":"5. 看板审阅与一键解冻","sub":"批准/打回 · 自动再唤醒","role":"管理员在 React Approvals/Costs 页面看明细并拍板；点批准后自动触发雇佣钩子或 resumeScopeFromBudget 恢复暂停任务。","files":["server/src/routes/approvals.ts","ui/src/pages/Approvals.tsx","ui/src/pages/Costs.tsx"]},{"id":"audit","x":24,"y":364,"w":772,"h":74,"accent":"acc2","title":"6. 脱敏活动审计日志、责任人归属与隔离进程插件总线","sub":"actorType + agentId + runId + responsibleUserId · 跨进程 JSON-RPC 插件 Worker","role":"每次写操作与状态变更都写一条脱敏 activity_log 并追溯到具体责任人，同时把领域事件发给独立进程运行的插件 Worker。","files":["packages/db/src/schema/activity_log.ts","server/src/services/activity-log.ts","server/src/services/plugin-worker-manager.ts"]}],"edges":[{"id":"g1","from":"lock","to":"ledger","label":"预占额度","path":"M 220 78 L 312 78","lx":266,"ly":60},{"id":"g2","from":"ledger","to":"breaker","label":"触顶告警","path":"M 508 78 L 600 78","lx":554,"ly":60},{"id":"g3","from":"breaker","to":"approvals","label":"暂停并建单","path":"M 698 118 L 698 210","lx":698,"ly":164},{"id":"g4","from":"approvals","to":"resolve","label":"人工审阅","path":"M 600 250 L 508 250","lx":554,"ly":232},{"id":"g5","from":"resolve","to":"audit","label":"解冻并审计","path":"M 410 290 L 410 364","lx":410,"ly":327},{"id":"g6","from":"audit","to":"lock","label":"恢复队列","dashed":true,"path":"M 122 364 L 122 118","lx":122,"ly":241}],"steps":[{"node":"lock","edge":"g1","tag":"STEP 1","file":"issue-execution-policy.ts","title":"用 checkoutRunId 与 claimEpoch 原子锁单","desc":"哪怕并发心跳同时到来，数据库租约也保证同一工单永远只有一个合法执行者。"},{"node":"ledger","edge":"g2","tag":"STEP 2","file":"server/src/services/budgets.ts","title":"高精度记账并扣减并发预占额度","desc":"未定价模型可配置直接拦截，并发启动前先扣 reservationCents 防止合计超支。"},{"node":"breaker","edge":"g3","tag":"STEP 3","file":"budget-enforcement-worker.ts","title":"触达硬上限立刻触发财务熔断","desc":"原子暂停对应公司/Agent/项目，更新 enforcementVersion 强停排队和在途运行。"},{"node":"approvals","edge":"g4","tag":"STEP 4","file":"server/src/services/approvals.ts","title":"预算豁免、雇佣与高危 MCP 进统一审批列","desc":"把花钱、招人和调用敏感外部工具全部收拢到一套可打回修订的人类审批流里。"},{"node":"resolve","edge":"g5","tag":"STEP 5","file":"ui/src/pages/Approvals.tsx","title":"管理员在看板拍板批准或要求返工","desc":"审批通过后自动解冻预算范围并唤醒此前被挂起的 Agent 继续推进工单。"},{"node":"audit","edge":"g6","tag":"STEP 6","file":"server/src/services/activity-log.ts","title":"记录脱敏审计账本并广播给独立插件进程","desc":"每笔变更精确归因到执行 runId 与责任人，并推送给隔离的 JSON-RPC 插件扩展。"}]}},"initialFlow":"heartbeat","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"Node.js 24.11+ 与内置/外置 PostgreSQL","badge":"基础环境","badgeClass":"pill-blue","desc":"本地默认零配置内嵌 PostgreSQL 18，生产可接外置 Postgres/Supabase 与 S3；仅从源码编译 Rust runnerd 时需 Rust 工具链。"},{"title":"自带外部 Agent CLI 或远端网关订阅","badge":"执行层","badgeClass":"pill-purple","desc":"需要自备模型 API Key 或本地订阅登录（claude、codex、cursor、opencode）或远端 OpenClaw/Hermes 网关。"},{"title":"可选云端沙盒提供商插件","badge":"隔离扩展","badgeClass":"pill-green","desc":"本地开箱支持 git worktree 隔离，云端可选接 E2B、Cloudflare、Daytona、Modal、Novita、boxd、exe.dev 或 K8s。"}],"safety":[{"title":"多范围硬预算上限与运行前预占","badge":"防烧钱","badgeClass":"pill-green","desc":"按公司/Agent/项目三级控费，含 reservationCents 预占、未定价模型阻断与触顶自动停机。"},{"title":"统一人工审批与 MCP 工具门禁","badge":"人类把关","badgeClass":"pill-blue","desc":"雇佣 Agent、超预算豁免、方案审阅以及 MCP 工具（Allowed / Ask first / Off）全部走状态化审批流。"},{"title":"多租户鉴权、私有工单与单次 JWT","badge":"权限隔离","badgeClass":"pill-purple","desc":"默认仅本机回环 local_trusted，多用户切 Better Auth + RBAC + Origin CSRF，全表按 companyId 隔离，私有破窗读取强制审计。"}],"limits":[{"title":"在途单轮调用可能带来短暂预算超冲","badge":"计量延迟","badgeClass":"pill-amber","desc":"熔断基于已回传的消耗记录，正在飞的 LLM 单轮调用或延迟用量回调在停机落地前可能轻微超额。"},{"title":"私有任务 ACL 是信任 Agent 模型（非 OS DLP）","badge":"隐私边界","badgeClass":"pill-red","desc":"私有工单权限控制的是控制面 API 可见性；合法执行该工单的 Agent 被信任不会把内容主动写进共享目录或发往外部工具。"},{"title":"插件前端同源执行 + 单节点动态安装","badge":"插件边界","badgeClass":"pill-neutral","desc":"插件 UI 与主应用同源运行（属于受信任代码而非沙盒 iframe），动态 npm 安装面向单节点自托管而非多节点水平集群。"}]}},"ui":{"pause":"⏸ 暂停动画","play":"▶ 继续运转","liveRunning":"实时模拟运转中","livePaused":"已暂停（可手动单步）","stepFmt":"第 {i} / {n} 步","inspectorLabel":"📌 当前聚焦模块详情","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"切换暗色面板","themeToLight":"切换浅色信息图"}};
+  const DATA = {"flows":{"heartbeat":{"id":"heartbeat","tab_label":"场景 1：目标与组织架构 → 合并心跳唤醒 → 16 种外部运行时执行","title":"paperclip :: heartbeat_and_adapter_dispatch","pill":"指派工单 → 合并去重唤醒 → 签发单次 JWT → 调度任意外部 Agent","nodes":[{"id":"org","x":24,"y":32,"w":204,"h":78,"accent":"acc1","title":"1. 目标树与组织架构","sub":"公司目标链 · reportsTo CTE","role":"用 goals.parentId 建公司任务树，用 agents.reportsTo 递归 CTE 查汇报链，让每个被唤醒的 Agent 都知道自己为什么干这活。","files":["packages/db/src/schema/goals.ts","packages/db/src/schema/agents.ts","server/src/services/agents.ts"]},{"id":"issues","x":324,"y":32,"w":204,"h":78,"accent":"acc4","title":"2. 单责任工单与例行任务","sub":"严格单负责人 · Cron/Webhook","role":"创建按公司隔离的层级工单（严格单 assigneeAgentId）或定时/Webhook 例行任务，从根源避免多头认领。","files":["packages/db/src/schema/issues.ts","server/src/services/issues.ts","server/src/services/routines.ts"]},{"id":"wakeup","x":624,"y":32,"w":204,"h":78,"accent":"acc2","title":"3. 去重合并唤醒队列","sub":"幂等索引 · 防唤醒风暴","role":"通过 agent_wakeup_requests 局部唯一幂等键与 coalescedCount，把短时间内的多次评论/改派合并成一次干净唤醒。","files":["server/src/services/issue-assignment-wakeup.ts","packages/db/src/schema/agent_wakeup_requests.ts","server/src/services/heartbeat/queue.ts"]},{"id":"prep","x":624,"y":192,"w":204,"h":78,"accent":"acc3","title":"4. 运行准备与单次 JWT","sub":"Worktree/沙盒 · 短时令牌","role":"核验预算预占、分配独立 git worktree 或云沙盒、注入 Skill 与 MCP 网关，并签发绑定单个 runId 的短时 HS256 JWT。","files":["server/src/services/heartbeat.ts","server/src/services/heartbeat/run-preparation.ts","server/src/agent-auth-jwt.ts"]},{"id":"adapter","x":324,"y":192,"w":204,"h":78,"accent":"acc1","title":"5. 16 种运行时适配器","sub":"Claude · Codex · OpenClaw · HTTP","role":"经极窄的无 DB 契约把任务发给本地 CLI、远程 OpenClaw/Hermes 网关、原生 Rust runnerd 或任意进程/HTTP 钩子。","files":["server/src/adapters/registry.ts","packages/adapter-utils/src/types.ts","packages/adapters/claude-local/src/server/execute.ts"]},{"id":"settle","x":24,"y":344,"w":804,"h":72,"accent":"acc2","title":"6. 运行结算、跨唤醒会话延续与实时看板 WebSocket","sub":"持久化 sessionParams · 记账高精度花费回执 · 实时推送 Diff 与状态到 React 看板","role":"完结 heartbeat_runs、保存下次唤醒续接上下文、写入幂等 numeric(24,7) 费用账本，并向 Dashboard/Issues 页面广播实时事件。","files":["server/src/services/heartbeat/run-completion.ts","server/src/realtime/live-events-ws.ts","ui/src/pages/Dashboard.tsx"]}],"edges":[{"id":"p1","from":"org","to":"issues","label":"目标上下文","path":"M 228 71 L 324 71","lx":276,"ly":55},{"id":"p2","from":"issues","to":"wakeup","label":"指派 / 定时","path":"M 528 71 L 624 71","lx":576,"ly":55},{"id":"p3","from":"wakeup","to":"prep","label":"合并唤醒","path":"M 726 110 L 726 192","lx":726,"ly":151},{"id":"p4","from":"prep","to":"adapter","label":"JWT + 沙盒","path":"M 624 231 L 528 231","lx":576,"ly":215},{"id":"p5","from":"adapter","to":"settle","label":"产出 + 费用","path":"M 426 270 L 426 344","lx":426,"ly":307},{"id":"p6","from":"settle","to":"org","label":"实时看板","dashed":true,"path":"M 126 344 L 126 110","lx":126,"ly":227}],"steps":[{"node":"org","edge":"p1","tag":"STEP 1","file":"server/src/services/agents.ts","title":"构建公司目标树与递归汇报链","desc":"通过递归 CTE 查出上级目标与汇报线，确保每次唤醒的 Agent 都理解当前任务在公司里的位置。"},{"node":"issues","edge":"p2","tag":"STEP 2","file":"server/src/services/issues.ts","title":"派发单负责人任务或触发例行工作流","desc":"强制单人承接（单 assigneeAgentId），兼顾人工指派与 Cron/Webhook 自动触发。"},{"node":"wakeup","edge":"p3","tag":"STEP 3","file":"heartbeat/queue.ts","title":"入队并合并高频唤醒，杜绝唤醒风暴","desc":"同一工单短时间内多条评论或变更自动折叠成一次唤醒，不反复拉起重复会话。"},{"node":"prep","edge":"p4","tag":"STEP 4","file":"heartbeat/run-preparation.ts","title":"预占预算、隔离工作区并签发单次 JWT","desc":"为本次运行分配独立 git worktree 或云沙盒，并用单次短时 JWT 替代全局静态密钥。"},{"node":"adapter","edge":"p5","tag":"STEP 5","file":"server/src/adapters/registry.ts","title":"通过 16 种适配器调度任意外部 Agent","desc":"Claude Code、Codex、Cursor、OpenClaw 网关或自定义 HTTP 进程都在同一契约下透明运行。"},{"node":"settle","edge":"p6","tag":"STEP 6","file":"heartbeat/run-completion.ts","title":"落盘会话续接句柄、记账并直播到看板","desc":"保存 sessionParams 供下次唤醒续聊，写入幂等花费回执，并经 WebSocket 推送到前端。"}]},"governance":{"id":"governance","tab_label":"场景 2：原子锁单、硬预算自动熔断、人工审批与审计溯源","title":"paperclip :: budgets_approvals_and_audit","pill":"运行前预占额度 → 触顶自动暂停 → 人工审批放行 → 全链路审计","nodes":[{"id":"lock","x":24,"y":32,"w":204,"h":78,"accent":"acc1","title":"1. 原子检出与租约锁","sub":"checkoutRunId · claimEpoch","role":"通过执行锁、租约代数 claimEpoch、statusVersion 乐观锁和 X-Paperclip-Run-Id 请求头，彻底杜绝两个 Agent 同时改同一张工单。","files":["packages/db/src/schema/issues.ts","server/src/services/issue-execution-policy.ts"]},{"id":"ledger","x":324,"y":32,"w":204,"h":78,"accent":"acc4","title":"2. 预算预占与高精度账本","sub":"numeric(24,7) · 预占防超支","role":"按公司/Agent/项目/模型精确计量费用并做回执哈希去重，运行前检查 reservationCents 防止多路并发一起打穿上限。","files":["packages/db/src/schema/cost_events.ts","packages/db/src/schema/budget_policies.ts","server/src/services/budgets.ts"]},{"id":"breaker","x":624,"y":32,"w":204,"h":78,"accent":"acc5","title":"3. 硬上限自动熔断器","sub":"后台围栏 Worker · 强停队列","role":"一旦月度/总计花费触顶，budget-enforcement-worker 原子暂停对应范围、递增 enforcementVersion 并立刻取消在途与排队任务。","files":["server/src/services/budget-enforcement-worker.ts","packages/db/src/schema/budget_incidents.ts","server/src/services/agent-lifecycle.ts"]},{"id":"approvals","x":624,"y":192,"w":204,"h":78,"accent":"acc3","title":"4. 统一人工审批闸门","sub":"超额豁免 · 雇佣 · MCP 审批","role":"预算熔断自动建 budget_override_required 审批单，与新雇 Agent、方案评审及 Ask-first MCP 高危工具走同一状态机。","files":["packages/db/src/schema/approvals.ts","server/src/services/approvals.ts","server/src/services/tool-gateway.ts"]},{"id":"resolve","x":324,"y":192,"w":204,"h":78,"accent":"acc2","title":"5. 看板审阅与一键解冻","sub":"批准/打回 · 自动再唤醒","role":"管理员在 React Approvals/Costs 页面看明细并拍板；点批准后自动触发雇佣钩子或 resumeScopeFromBudget 恢复暂停任务。","files":["server/src/routes/approvals.ts","ui/src/pages/Approvals.tsx","ui/src/pages/Costs.tsx"]},{"id":"audit","x":24,"y":344,"w":804,"h":72,"accent":"acc2","title":"6. 脱敏活动审计日志、责任人归属与隔离进程插件总线","sub":"actorType + agentId + runId + responsibleUserId · 跨进程 JSON-RPC 插件 Worker","role":"每次写操作与状态变更都写一条脱敏 activity_log 并追溯到具体责任人，同时把领域事件发给独立进程运行的插件 Worker。","files":["packages/db/src/schema/activity_log.ts","server/src/services/activity-log.ts","server/src/services/plugin-worker-manager.ts"]}],"edges":[{"id":"g1","from":"lock","to":"ledger","label":"预占额度","path":"M 228 71 L 324 71","lx":276,"ly":55},{"id":"g2","from":"ledger","to":"breaker","label":"触顶告警","path":"M 528 71 L 624 71","lx":576,"ly":55},{"id":"g3","from":"breaker","to":"approvals","label":"暂停并建单","path":"M 726 110 L 726 192","lx":726,"ly":151},{"id":"g4","from":"approvals","to":"resolve","label":"人工审阅","path":"M 624 231 L 528 231","lx":576,"ly":215},{"id":"g5","from":"resolve","to":"audit","label":"解冻并审计","path":"M 426 270 L 426 344","lx":426,"ly":307},{"id":"g6","from":"audit","to":"lock","label":"恢复队列","dashed":true,"path":"M 126 344 L 126 110","lx":126,"ly":227}],"steps":[{"node":"lock","edge":"g1","tag":"STEP 1","file":"issue-execution-policy.ts","title":"用 checkoutRunId 与 claimEpoch 原子锁单","desc":"哪怕并发心跳同时到来，数据库租约也保证同一工单永远只有一个合法执行者。"},{"node":"ledger","edge":"g2","tag":"STEP 2","file":"server/src/services/budgets.ts","title":"高精度记账并扣减并发预占额度","desc":"未定价模型可配置直接拦截，并发启动前先扣 reservationCents 防止合计超支。"},{"node":"breaker","edge":"g3","tag":"STEP 3","file":"budget-enforcement-worker.ts","title":"触达硬上限立刻触发财务熔断","desc":"原子暂停对应公司/Agent/项目，更新 enforcementVersion 强停排队和在途运行。"},{"node":"approvals","edge":"g4","tag":"STEP 4","file":"server/src/services/approvals.ts","title":"预算豁免、雇佣与高危 MCP 进统一审批列","desc":"把花钱、招人和调用敏感外部工具全部收拢到一套可打回修订的人类审批流里。"},{"node":"resolve","edge":"g5","tag":"STEP 5","file":"ui/src/pages/Approvals.tsx","title":"管理员在看板拍板批准或要求返工","desc":"审批通过后自动解冻预算范围并唤醒此前被挂起的 Agent 继续推进工单。"},{"node":"audit","edge":"g6","tag":"STEP 6","file":"server/src/services/activity-log.ts","title":"记录脱敏审计账本并广播给独立插件进程","desc":"每笔变更精确归因到执行 runId 与责任人，并推送给隔离的 JSON-RPC 插件扩展。"}]}},"initialFlow":"heartbeat","adaptive":{"kind":"product","defaultTab":"deps","boundaries":{"deps":[{"title":"Node.js 24.11+ 与内置/外置 PostgreSQL","badge":"基础环境","badgeClass":"tag-accent","desc":"本地默认零配置内嵌 PostgreSQL 18，生产可接外置 Postgres/Supabase 与 S3；仅从源码编译 Rust runnerd 时需 Rust 工具链。"},{"title":"自带外部 Agent CLI 或远端网关订阅","badge":"执行层","badgeClass":"tag-ink","desc":"需要自备模型 API Key 或本地订阅登录（claude、codex、cursor、opencode）或远端 OpenClaw/Hermes 网关。"},{"title":"可选云端沙盒提供商插件","badge":"隔离扩展","badgeClass":"tag-sage","desc":"本地开箱支持 git worktree 隔离，云端可选接 E2B、Cloudflare、Daytona、Modal、Novita、boxd、exe.dev 或 K8s。"}],"safety":[{"title":"多范围硬预算上限与运行前预占","badge":"防烧钱","badgeClass":"tag-sage","desc":"按公司/Agent/项目三级控费，含 reservationCents 预占、未定价模型阻断与触顶自动停机。"},{"title":"统一人工审批与 MCP 工具门禁","badge":"人类把关","badgeClass":"tag-accent","desc":"雇佣 Agent、超预算豁免、方案审阅以及 MCP 工具（Allowed / Ask first / Off）全部走状态化审批流。"},{"title":"多租户鉴权、私有工单与单次 JWT","badge":"权限隔离","badgeClass":"tag-ink","desc":"默认仅本机回环 local_trusted，多用户切 Better Auth + RBAC + Origin CSRF，全表按 companyId 隔离，私有破窗读取强制审计。"}],"limits":[{"title":"在途单轮调用可能带来短暂预算超冲","badge":"计量延迟","badgeClass":"tag-ochre","desc":"熔断基于已回传的消耗记录，正在飞的 LLM 单轮调用或延迟用量回调在停机落地前可能轻微超额。"},{"title":"私有任务 ACL 是信任 Agent 模型（非 OS DLP）","badge":"隐私边界","badgeClass":"tag-rust","desc":"私有工单权限控制的是控制面 API 可见性；合法执行该工单的 Agent 被信任不会把内容主动写进共享目录或发往外部工具。"},{"title":"插件前端同源执行 + 单节点动态安装","badge":"插件边界","badgeClass":"tag-neutral","desc":"插件 UI 与主应用同源运行（属于受信任代码而非沙盒 iframe），动态 npm 安装面向单节点自托管而非多节点水平集群。"}]}},"ui":{"pause":"暂停","play":"继续","liveRunning":"实时流转中","livePaused":"已暂停","stepFmt":"第 {i} / {n} 步","inspectorLabel":"当前聚焦模块","expandAll":"全部展开","collapseAll":"全部收起","themeToDark":"暖暗版","themeToLight":"暖浅版"}};
   const FLOWS = DATA.flows;
   const UI = DATA.ui;
   let currentFlowKey = DATA.initialFlow;
   let currentStepIdx = 0;
   let selectedNodeId = FLOWS[currentFlowKey].steps[0].node;
   let isPlaying = true;
+  let recordMode = false;
   let timer = null;
   let packetPhase = 0;
   let lastFrame = performance.now();
@@ -854,7 +1590,8 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
   const canvasTitleEl = document.getElementById("canvas-title");
   const flowPillEl = document.getElementById("flow-summary-pill");
   const btnPlay = document.getElementById("btn-play");
-  const statusIndicator = document.getElementById("status-indicator");
+  const liveDot = document.getElementById("live-dot");
+  const liveText = document.getElementById("live-text");
 
   function escHtml(s) {
     return String(s)
@@ -865,15 +1602,24 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
       .replace(/'/g, "&#39;");
   }
 
-  function accentVar(name) { return "var(--" + name + ")"; }
-  function accentSoftVar(name) { return "var(--" + name + "-soft)"; }
-
   function visualUnits(str) {
     let w = 0;
     for (const ch of String(str)) {
-      w += ch.charCodeAt(0) > 0x2e7f ? 11.2 : 6.4;
+      w += ch.charCodeAt(0) > 0x2e7f ? 10.6 : 6.0;
     }
     return w;
+  }
+
+  function renderStatusChrome() {
+    const flow = FLOWS[currentFlowKey];
+    const showLive = recordMode || isPlaying;
+    btnPlay.textContent = showLive ? UI.pause : UI.play;
+    liveDot.classList.toggle("paused", !showLive);
+    const prefix = showLive ? UI.liveRunning : UI.livePaused;
+    liveText.textContent = prefix + " · " + (currentStepIdx + 1) + " / " + flow.steps.length;
+    stepCounterEl.textContent = UI.stepFmt
+      .replace("{i}", String(currentStepIdx + 1))
+      .replace("{n}", String(flow.steps.length));
   }
 
   function renderFlowSvg() {
@@ -884,23 +1630,19 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
 
     const defs = `
       <defs>
-        <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--wire)" />
+        <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--wire)" />
         </marker>
-        <marker id="arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--acc1)" />
+        <marker id="arr-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)" />
         </marker>
-        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3.5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
       </defs>`;
 
     const edgesMarkup = flow.edges.map((e) => {
       const isActive = step.edge === e.id;
-      const stroke = isActive ? "var(--acc1)" : "var(--wire)";
-      const width = isActive ? 2.8 : 1.7;
-      const dash = e.dashed ? 'stroke-dasharray="5 5"' : "";
+      const stroke = isActive ? "var(--accent)" : "var(--wire)";
+      const width = isActive ? 2.2 : 1.3;
+      const dash = e.dashed ? 'stroke-dasharray="4 4"' : "";
       const marker = isActive ? "url(#arr-active)" : "url(#arr-idle)";
       return `<path id="edge-${escHtml(e.id)}" d="${escHtml(e.path)}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash} marker-end="${marker}" />`;
     }).join("");
@@ -908,44 +1650,46 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
     const nodesMarkup = flow.nodes.map((n) => {
       const isStepActive = step.node === n.id;
       const isSelected = selectedNodeId === n.id;
-      const stroke = isStepActive ? accentVar(n.accent) : (isSelected ? "var(--acc1)" : "var(--border-strong)");
-      const strokeW = isStepActive ? 2.6 : (isSelected ? 2 : 1.2);
-      const fill = isStepActive ? accentSoftVar(n.accent) : "var(--bg-elev)";
-      const filterAttr = isStepActive ? 'filter="url(#glow)"' : "";
+      const stroke = isStepActive ? "var(--accent)" : (isSelected ? "var(--ink-muted)" : "var(--hairline-strong)");
+      const strokeW = isStepActive ? 1.8 : 1.1;
+      const fill = isStepActive ? "var(--node-active-bg)" : "var(--node-bg)";
+      const ring = isStepActive
+        ? `<rect x="${n.x - 3.5}" y="${n.y - 3.5}" width="${n.w + 7}" height="${n.h + 7}" rx="11" fill="none" stroke="var(--accent-ring)" stroke-width="1.3" />`
+        : "";
       return `
-        <g class="node-group" data-node="${escHtml(n.id)}">
-          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" ${filterAttr} />
-          <rect x="${n.x + 1}" y="${n.y + 12}" width="4" height="${n.h - 24}" rx="2" fill="${accentVar(n.accent)}" />
-          <text x="${n.x + 16}" y="${n.y + 32}" fill="var(--fg)" font-size="14" font-weight="800">${escHtml(n.title)}</text>
-          <text x="${n.x + 16}" y="${n.y + 56}" fill="var(--fg-muted)" font-size="11.5" font-weight="500">${escHtml(n.sub)}</text>
+        <g class="node-group" data-node="${escHtml(n.id)}" tabindex="0" role="button" aria-label="${escHtml(n.title)}">
+          ${ring}
+          <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
+          <text x="${n.x + 14}" y="${n.y + 31}" fill="var(--ink)" font-size="13.5" font-weight="600" font-family="var(--font-body)">${escHtml(n.title)}</text>
+          <text x="${n.x + 14}" y="${n.y + 53}" fill="var(--ink-muted)" font-size="11" font-family="var(--font-body)">${escHtml(n.sub)}</text>
         </g>`;
     }).join("");
 
     const labelsMarkup = flow.edges.map((e) => {
       const isActive = step.edge === e.id;
-      const w = Math.max(58, Math.round(visualUnits(e.label) + 18));
-      const h = 21;
+      const w = Math.max(52, Math.round(visualUnits(e.label) + 16));
+      const h = 20;
       return `
         <g>
-          <rect x="${e.lx - w / 2}" y="${e.ly - h / 2}" width="${w}" height="${h}" rx="6"
-            fill="${isActive ? "var(--acc1)" : "var(--bg-elev)"}"
-            stroke="${isActive ? "var(--acc1)" : "var(--border)"}" stroke-width="1" />
-          <text x="${e.lx}" y="${e.ly + 4}" text-anchor="middle"
-            fill="${isActive ? "#ffffff" : "var(--fg-muted)"}" font-size="10.5" font-weight="700">${escHtml(e.label)}</text>
+          <rect x="${e.lx - w / 2}" y="${e.ly - h / 2}" width="${w}" height="${h}" rx="5"
+            fill="${isActive ? "var(--accent)" : "var(--surface)"}"
+            stroke="${isActive ? "var(--accent)" : "var(--hairline)"}" stroke-width="1" />
+          <text x="${e.lx}" y="${e.ly + 3.5}" text-anchor="middle"
+            fill="${isActive ? "#faf9f5" : "var(--ink-muted)"}" font-size="10" font-weight="600" font-family="var(--font-body)">${escHtml(e.label)}</text>
         </g>`;
     }).join("");
 
     const ambientDots = flow.edges.map((e) =>
-      `<circle class="ambient-dot" data-edge="${escHtml(e.id)}" r="3" fill="var(--wire)" opacity="0.55" />`
+      `<circle class="ambient-dot" data-edge="${escHtml(e.id)}" r="2.6" fill="var(--wire)" opacity="0.55" />`
     ).join("");
 
     const packetMarkup = `
       ${ambientDots}
-      <circle id="packet-trail" r="4.8" fill="var(--acc1)" opacity="0.32" />
-      <circle id="packet-dot" r="6.2" fill="var(--acc1)" filter="url(#glow)" />
+      <circle id="packet-trail" r="7.5" fill="var(--accent)" opacity="0.20" />
+      <circle id="packet-dot" r="4.5" fill="var(--accent)" />
     `;
 
-    svgEl.innerHTML = defs + edgesMarkup + nodesMarkup + labelsMarkup + packetMarkup;
+    svgEl.innerHTML = defs + edgesMarkup + packetMarkup + nodesMarkup + labelsMarkup;
 
     svgEl.querySelectorAll(".node-group").forEach((g) => {
       g.addEventListener("click", () => {
@@ -962,17 +1706,16 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
   function updatePacketPosition() {
     const flow = FLOWS[currentFlowKey];
     const step = flow.steps[currentStepIdx];
-    const pathEl = svgEl.querySelector('#edge-' + CSS.escape(step.edge));
+    const pathEl = svgEl.querySelector("#edge-" + CSS.escape(step.edge));
     const dot = svgEl.querySelector("#packet-dot");
     const trail = svgEl.querySelector("#packet-trail");
     if (pathEl && dot && trail) {
       const len = pathEl.getTotalLength();
       const p1 = pathEl.getPointAtLength(len * packetPhase);
-      const p0 = pathEl.getPointAtLength(len * Math.max(0, packetPhase - 0.08));
       dot.setAttribute("cx", p1.x.toFixed(1));
       dot.setAttribute("cy", p1.y.toFixed(1));
-      trail.setAttribute("cx", p0.x.toFixed(1));
-      trail.setAttribute("cy", p0.y.toFixed(1));
+      trail.setAttribute("cx", p1.x.toFixed(1));
+      trail.setAttribute("cy", p1.y.toFixed(1));
     }
     svgEl.querySelectorAll(".ambient-dot").forEach((ad, idx) => {
       const eid = ad.getAttribute("data-edge");
@@ -980,20 +1723,19 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
         ad.setAttribute("opacity", "0");
         return;
       }
-      const ep = svgEl.querySelector('#edge-' + CSS.escape(eid));
+      const ep = svgEl.querySelector("#edge-" + CSS.escape(eid));
       if (!ep) return;
       const len = ep.getTotalLength();
-      const ph = (packetPhase * 0.75 + idx * 0.19) % 1;
+      const ph = (packetPhase * 0.72 + idx * 0.21) % 1;
       const pt = ep.getPointAtLength(len * ph);
       ad.setAttribute("cx", pt.x.toFixed(1));
       ad.setAttribute("cy", pt.y.toFixed(1));
-      ad.setAttribute("opacity", "0.55");
+      ad.setAttribute("opacity", "0.48");
     });
   }
 
   function renderNarration() {
     const flow = FLOWS[currentFlowKey];
-    stepCounterEl.textContent = UI.stepFmt.replace("{i}", currentStepIdx + 1).replace("{n}", flow.steps.length);
     narrEl.innerHTML = flow.steps.map((s, idx) => `
       <div class="narr-item ${idx === currentStepIdx ? "active" : ""}" data-idx="${idx}">
         <div class="narr-top">
@@ -1018,18 +1760,18 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
     const flow = FLOWS[currentFlowKey];
     const node = flow.nodes.find((n) => n.id === selectedNodeId) || flow.nodes[0];
     inspectorEl.innerHTML = `
-      <div class="inspector-k">
-        <span>${escHtml(UI.inspectorLabel)}</span>
-        <span>${escHtml(node.sub)}</span>
+      <div class="insp-head">
+        <span class="insp-title">${escHtml(node.title)}</span>
+        <span class="insp-sub">${escHtml(node.sub)}</span>
       </div>
-      <div class="inspector-title">${escHtml(node.title)}</div>
-      <div class="inspector-body">${escHtml(node.role)}</div>
+      <p class="insp-role">${escHtml(node.role)}</p>
       <div class="file-chips">
         ${node.files.map((f) => `<span class="file-chip mono">${escHtml(f)}</span>`).join("")}
       </div>`;
   }
 
   function renderAllPanel() {
+    renderStatusChrome();
     renderFlowSvg();
     renderNarration();
     renderInspector();
@@ -1038,7 +1780,7 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
   function startLoop() {
     if (timer) clearInterval(timer);
     timer = setInterval(() => {
-      if (!isPlaying) return;
+      if (!isPlaying || recordMode) return;
       const flow = FLOWS[currentFlowKey];
       currentStepIdx = (currentStepIdx + 1) % flow.steps.length;
       selectedNodeId = flow.steps[currentStepIdx].node;
@@ -1048,18 +1790,28 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
   }
 
   function tickPacket(now) {
-    const dt = (now - lastFrame) / 1000;
+    const dt = Math.min((now - lastFrame) / 1000, 0.08);
     lastFrame = now;
-    if (isPlaying) {
+    if (isPlaying && !recordMode) {
       packetPhase = (packetPhase + dt * 0.55) % 1;
       updatePacketPosition();
     }
     requestAnimationFrame(tickPacket);
   }
 
-  document.querySelectorAll(".seg-tab").forEach((btn) => {
+  // Deterministic capture hook for record_webp.py — keeps live running chrome intact!
+  window.__setFrame = function (stepIdx, phase) {
+    recordMode = true;
+    const flow = FLOWS[currentFlowKey];
+    currentStepIdx = ((Number(stepIdx) % flow.steps.length) + flow.steps.length) % flow.steps.length;
+    selectedNodeId = flow.steps[currentStepIdx].node;
+    packetPhase = Math.max(0, Math.min(1, Number(phase) || 0));
+    renderAllPanel();
+  };
+
+  document.querySelectorAll(".flow-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".seg-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".flow-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentFlowKey = btn.getAttribute("data-flow");
       currentStepIdx = 0;
@@ -1070,11 +1822,9 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
   });
 
   btnPlay.addEventListener("click", () => {
+    recordMode = false;
     isPlaying = !isPlaying;
-    btnPlay.textContent = isPlaying ? UI.pause : UI.play;
-    statusIndicator.innerHTML = isPlaying
-      ? '<span class="pulse"></span> ' + escHtml(UI.liveRunning)
-      : '● ' + escHtml(UI.livePaused);
+    renderStatusChrome();
   });
 
   document.getElementById("btn-prev-step").addEventListener("click", () => {
@@ -1109,9 +1859,9 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
           </div>
         </div>`).join("");
     };
-    document.querySelectorAll(".metric-tab").forEach((btn) => {
+    document.querySelectorAll("#metric-tabs .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".metric-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#metric-tabs .seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         renderMetrics(btn.getAttribute("data-metric"));
       });
@@ -1132,14 +1882,14 @@ cd paperclip &amp;&amp; pnpm install &amp;&amp; pnpm dev</pre>
         <div class="bound-item">
           <div class="bound-item-head">
             <span class="bound-item-title">${escHtml(it.title)}</span>
-            <span class="pill ${escHtml(it.badgeClass)}" style="margin:0;padding:2px 8px;font-size:11px;">${escHtml(it.badge)}</span>
+            <span class="tag ${escHtml(it.badgeClass)}">${escHtml(it.badge)}</span>
           </div>
           <div class="bound-item-desc">${escHtml(it.desc)}</div>
         </div>`).join("");
     };
-    document.querySelectorAll(".bound-tab").forEach((btn) => {
+    document.querySelectorAll("#bound-tabs .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".bound-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#bound-tabs .seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         renderBoundaries(btn.getAttribute("data-bound"));
       });

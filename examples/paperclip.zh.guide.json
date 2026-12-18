@@ -12,12 +12,24 @@
     "page_title": "Paperclip — 3 分钟仓库速成可视化解读",
     "hero_title": "Paperclip：用来管理整家“AI 员工公司”的开源控制面——组织架构、心跳调度与硬预算熔断",
     "hero_lead": "一句话看懂：**如果 OpenClaw 或 Claude Code 是一名“AI 员工”，Paperclip 就是这家“公司”。** 不用再盯 20 个各自为战的终端窗口，你可以在单个自托管 TypeScript + PostgreSQL 应用里画**公司目标树、组织汇报线、月度预算硬上限和人工审批闸门**，通过**去重合并心跳与原子任务锁**统一调度 Claude Code、Codex、Cursor、OpenClaw、Hermes 或任意自定义进程/HTTP 机器人。",
-    "theme_default": "dark",
+    "theme_default": "light",
     "pills": [
-      { "text": "多 Agent 公司控制面 · 全栈应用", "tone": "green" },
-      { "text": "TypeScript · Express 5 · React 19 · PG 18", "tone": "blue" },
-      { "text": "123k ★ · 19,437 文件 · 16 种运行时适配器", "tone": "purple" },
-      { "text": "paperclipai/paperclip · v0.3.1", "tone": "neutral" }
+      {
+        "text": "多 Agent 公司控制面 · 全栈应用",
+        "tone": "green"
+      },
+      {
+        "text": "TypeScript · Express 5 · React 19 · PG 18",
+        "tone": "blue"
+      },
+      {
+        "text": "123k ★ · 19,437 文件 · 16 种运行时适配器",
+        "tone": "purple"
+      },
+      {
+        "text": "paperclipai/paperclip · v0.3.1",
+        "tone": "neutral"
+      }
     ]
   },
   "example": {
@@ -76,7 +88,11 @@
             "title": "1. 目标树与组织架构",
             "sub": "公司目标链 · reportsTo CTE",
             "role": "用 goals.parentId 建公司任务树，用 agents.reportsTo 递归 CTE 查汇报链，让每个被唤醒的 Agent 都知道自己为什么干这活。",
-            "files": ["packages/db/src/schema/goals.ts", "packages/db/src/schema/agents.ts", "server/src/services/agents.ts"]
+            "files": [
+              "packages/db/src/schema/goals.ts",
+              "packages/db/src/schema/agents.ts",
+              "server/src/services/agents.ts"
+            ]
           },
           {
             "id": "issues",
@@ -85,7 +101,11 @@
             "title": "2. 单责任工单与例行任务",
             "sub": "严格单负责人 · Cron/Webhook",
             "role": "创建按公司隔离的层级工单（严格单 assigneeAgentId）或定时/Webhook 例行任务，从根源避免多头认领。",
-            "files": ["packages/db/src/schema/issues.ts", "server/src/services/issues.ts", "server/src/services/routines.ts"]
+            "files": [
+              "packages/db/src/schema/issues.ts",
+              "server/src/services/issues.ts",
+              "server/src/services/routines.ts"
+            ]
           },
           {
             "id": "wakeup",
@@ -94,7 +114,11 @@
             "title": "3. 去重合并唤醒队列",
             "sub": "幂等索引 · 防唤醒风暴",
             "role": "通过 agent_wakeup_requests 局部唯一幂等键与 coalescedCount，把短时间内的多次评论/改派合并成一次干净唤醒。",
-            "files": ["server/src/services/issue-assignment-wakeup.ts", "packages/db/src/schema/agent_wakeup_requests.ts", "server/src/services/heartbeat/queue.ts"]
+            "files": [
+              "server/src/services/issue-assignment-wakeup.ts",
+              "packages/db/src/schema/agent_wakeup_requests.ts",
+              "server/src/services/heartbeat/queue.ts"
+            ]
           },
           {
             "id": "prep",
@@ -103,7 +127,11 @@
             "title": "4. 运行准备与单次 JWT",
             "sub": "Worktree/沙盒 · 短时令牌",
             "role": "核验预算预占、分配独立 git worktree 或云沙盒、注入 Skill 与 MCP 网关，并签发绑定单个 runId 的短时 HS256 JWT。",
-            "files": ["server/src/services/heartbeat.ts", "server/src/services/heartbeat/run-preparation.ts", "server/src/agent-auth-jwt.ts"]
+            "files": [
+              "server/src/services/heartbeat.ts",
+              "server/src/services/heartbeat/run-preparation.ts",
+              "server/src/agent-auth-jwt.ts"
+            ]
           },
           {
             "id": "adapter",
@@ -112,7 +140,11 @@
             "title": "5. 16 种运行时适配器",
             "sub": "Claude · Codex · OpenClaw · HTTP",
             "role": "经极窄的无 DB 契约把任务发给本地 CLI、远程 OpenClaw/Hermes 网关、原生 Rust runnerd 或任意进程/HTTP 钩子。",
-            "files": ["server/src/adapters/registry.ts", "packages/adapter-utils/src/types.ts", "packages/adapters/claude-local/src/server/execute.ts"]
+            "files": [
+              "server/src/adapters/registry.ts",
+              "packages/adapter-utils/src/types.ts",
+              "packages/adapters/claude-local/src/server/execute.ts"
+            ]
           },
           {
             "id": "settle",
@@ -121,16 +153,51 @@
             "title": "6. 运行结算、跨唤醒会话延续与实时看板 WebSocket",
             "sub": "持久化 sessionParams · 记账高精度花费回执 · 实时推送 Diff 与状态到 React 看板",
             "role": "完结 heartbeat_runs、保存下次唤醒续接上下文、写入幂等 numeric(24,7) 费用账本，并向 Dashboard/Issues 页面广播实时事件。",
-            "files": ["server/src/services/heartbeat/run-completion.ts", "server/src/realtime/live-events-ws.ts", "ui/src/pages/Dashboard.tsx"]
+            "files": [
+              "server/src/services/heartbeat/run-completion.ts",
+              "server/src/realtime/live-events-ws.ts",
+              "ui/src/pages/Dashboard.tsx"
+            ]
           }
         ],
         "edges": [
-          { "id": "p1", "from": "org", "to": "issues", "label": "目标上下文" },
-          { "id": "p2", "from": "issues", "to": "wakeup", "label": "指派 / 定时" },
-          { "id": "p3", "from": "wakeup", "to": "prep", "label": "合并唤醒" },
-          { "id": "p4", "from": "prep", "to": "adapter", "label": "JWT + 沙盒" },
-          { "id": "p5", "from": "adapter", "to": "settle", "label": "产出 + 费用" },
-          { "id": "p6", "from": "settle", "to": "org", "label": "实时看板", "dashed": true }
+          {
+            "id": "p1",
+            "from": "org",
+            "to": "issues",
+            "label": "目标上下文"
+          },
+          {
+            "id": "p2",
+            "from": "issues",
+            "to": "wakeup",
+            "label": "指派 / 定时"
+          },
+          {
+            "id": "p3",
+            "from": "wakeup",
+            "to": "prep",
+            "label": "合并唤醒"
+          },
+          {
+            "id": "p4",
+            "from": "prep",
+            "to": "adapter",
+            "label": "JWT + 沙盒"
+          },
+          {
+            "id": "p5",
+            "from": "adapter",
+            "to": "settle",
+            "label": "产出 + 费用"
+          },
+          {
+            "id": "p6",
+            "from": "settle",
+            "to": "org",
+            "label": "实时看板",
+            "dashed": true
+          }
         ],
         "steps": [
           {
@@ -196,7 +263,10 @@
             "title": "1. 原子检出与租约锁",
             "sub": "checkoutRunId · claimEpoch",
             "role": "通过执行锁、租约代数 claimEpoch、statusVersion 乐观锁和 X-Paperclip-Run-Id 请求头，彻底杜绝两个 Agent 同时改同一张工单。",
-            "files": ["packages/db/src/schema/issues.ts", "server/src/services/issue-execution-policy.ts"]
+            "files": [
+              "packages/db/src/schema/issues.ts",
+              "server/src/services/issue-execution-policy.ts"
+            ]
           },
           {
             "id": "ledger",
@@ -205,7 +275,11 @@
             "title": "2. 预算预占与高精度账本",
             "sub": "numeric(24,7) · 预占防超支",
             "role": "按公司/Agent/项目/模型精确计量费用并做回执哈希去重，运行前检查 reservationCents 防止多路并发一起打穿上限。",
-            "files": ["packages/db/src/schema/cost_events.ts", "packages/db/src/schema/budget_policies.ts", "server/src/services/budgets.ts"]
+            "files": [
+              "packages/db/src/schema/cost_events.ts",
+              "packages/db/src/schema/budget_policies.ts",
+              "server/src/services/budgets.ts"
+            ]
           },
           {
             "id": "breaker",
@@ -214,7 +288,11 @@
             "title": "3. 硬上限自动熔断器",
             "sub": "后台围栏 Worker · 强停队列",
             "role": "一旦月度/总计花费触顶，budget-enforcement-worker 原子暂停对应范围、递增 enforcementVersion 并立刻取消在途与排队任务。",
-            "files": ["server/src/services/budget-enforcement-worker.ts", "packages/db/src/schema/budget_incidents.ts", "server/src/services/agent-lifecycle.ts"]
+            "files": [
+              "server/src/services/budget-enforcement-worker.ts",
+              "packages/db/src/schema/budget_incidents.ts",
+              "server/src/services/agent-lifecycle.ts"
+            ]
           },
           {
             "id": "approvals",
@@ -223,7 +301,11 @@
             "title": "4. 统一人工审批闸门",
             "sub": "超额豁免 · 雇佣 · MCP 审批",
             "role": "预算熔断自动建 budget_override_required 审批单，与新雇 Agent、方案评审及 Ask-first MCP 高危工具走同一状态机。",
-            "files": ["packages/db/src/schema/approvals.ts", "server/src/services/approvals.ts", "server/src/services/tool-gateway.ts"]
+            "files": [
+              "packages/db/src/schema/approvals.ts",
+              "server/src/services/approvals.ts",
+              "server/src/services/tool-gateway.ts"
+            ]
           },
           {
             "id": "resolve",
@@ -232,7 +314,11 @@
             "title": "5. 看板审阅与一键解冻",
             "sub": "批准/打回 · 自动再唤醒",
             "role": "管理员在 React Approvals/Costs 页面看明细并拍板；点批准后自动触发雇佣钩子或 resumeScopeFromBudget 恢复暂停任务。",
-            "files": ["server/src/routes/approvals.ts", "ui/src/pages/Approvals.tsx", "ui/src/pages/Costs.tsx"]
+            "files": [
+              "server/src/routes/approvals.ts",
+              "ui/src/pages/Approvals.tsx",
+              "ui/src/pages/Costs.tsx"
+            ]
           },
           {
             "id": "audit",
@@ -241,16 +327,51 @@
             "title": "6. 脱敏活动审计日志、责任人归属与隔离进程插件总线",
             "sub": "actorType + agentId + runId + responsibleUserId · 跨进程 JSON-RPC 插件 Worker",
             "role": "每次写操作与状态变更都写一条脱敏 activity_log 并追溯到具体责任人，同时把领域事件发给独立进程运行的插件 Worker。",
-            "files": ["packages/db/src/schema/activity_log.ts", "server/src/services/activity-log.ts", "server/src/services/plugin-worker-manager.ts"]
+            "files": [
+              "packages/db/src/schema/activity_log.ts",
+              "server/src/services/activity-log.ts",
+              "server/src/services/plugin-worker-manager.ts"
+            ]
           }
         ],
         "edges": [
-          { "id": "g1", "from": "lock", "to": "ledger", "label": "预占额度" },
-          { "id": "g2", "from": "ledger", "to": "breaker", "label": "触顶告警" },
-          { "id": "g3", "from": "breaker", "to": "approvals", "label": "暂停并建单" },
-          { "id": "g4", "from": "approvals", "to": "resolve", "label": "人工审阅" },
-          { "id": "g5", "from": "resolve", "to": "audit", "label": "解冻并审计" },
-          { "id": "g6", "from": "audit", "to": "lock", "label": "恢复队列", "dashed": true }
+          {
+            "id": "g1",
+            "from": "lock",
+            "to": "ledger",
+            "label": "预占额度"
+          },
+          {
+            "id": "g2",
+            "from": "ledger",
+            "to": "breaker",
+            "label": "触顶告警"
+          },
+          {
+            "id": "g3",
+            "from": "breaker",
+            "to": "approvals",
+            "label": "暂停并建单"
+          },
+          {
+            "id": "g4",
+            "from": "approvals",
+            "to": "resolve",
+            "label": "人工审阅"
+          },
+          {
+            "id": "g5",
+            "from": "resolve",
+            "to": "audit",
+            "label": "解冻并审计"
+          },
+          {
+            "id": "g6",
+            "from": "audit",
+            "to": "lock",
+            "label": "恢复队列",
+            "dashed": true
+          }
         ],
         "steps": [
           {
@@ -316,8 +437,17 @@
         "why_body": "`packages/adapter-utils/src/types.ts` 定义了一个完全不依赖 Drizzle/DB 的极简契约（上下文 → 执行结果 + 会话编解码）。因此一家 AI 公司里可以同时雇 Claude Code 写后端、Codex 做审查、OpenClaw 跑运维，全走同一套工单、预算和审计账本；同时通过 `rules/prefer-plugins-over-core.mdc` 严防核心代码膨胀。",
         "copy_title": "💡 怎么抄到你的多 Agent 产品里？",
         "copy_body": "做多 Agent 平台时，**牢牢握住“状态、锁、预算、审批”，把“怎么调大模型循环”外包给适配器**——只约定输入上下文、输出回执与跨次会话句柄，新模型和新 CLI 一出就能零成本接入。",
-        "source_files": ["packages/adapter-utils/src/types.ts", "server/src/adapters/registry.ts", "server/src/adapters/builtin-adapter-types.ts", "server/src/services/plugin-worker-manager.ts"],
-        "doc_refs": ["doc/GOAL.md", "doc/plugins/PLUGIN_SPEC.md", "rules/prefer-plugins-over-core.mdc"]
+        "source_files": [
+          "packages/adapter-utils/src/types.ts",
+          "server/src/adapters/registry.ts",
+          "server/src/adapters/builtin-adapter-types.ts",
+          "server/src/services/plugin-worker-manager.ts"
+        ],
+        "doc_refs": [
+          "doc/GOAL.md",
+          "doc/plugins/PLUGIN_SPEC.md",
+          "rules/prefer-plugins-over-core.mdc"
+        ]
       },
       {
         "title": "把并发防撞钉死在数据库里：合并唤醒队列 + 原子检出锁 + 单次短时 JWT",
@@ -326,8 +456,16 @@
         "why_body": "`agent_wakeup_requests` 用局部唯一幂等键和 `coalescedCount` 把短时高频事件折叠为单次唤醒；`issues` 强制单负责人 + `checkoutRunId` / `claimEpoch` / `statusVersion` 乐观并发检查；每次启动外部适配器只发一枚绑定当前 `runId` 的短时 HS256 JWT，杜绝静态管理员 Key 乱飞。",
         "copy_title": "💡 怎么抄到你的系统里？",
         "copy_body": "别拿内存事件总线协调异步 Agent！把**去重唤醒队列**和**带代数版本号的任务租约锁**直接放进数据库表，并且为每次执行签发最小权限的一次性短令牌。",
-        "source_files": ["packages/db/src/schema/issues.ts", "packages/db/src/schema/agent_wakeup_requests.ts", "server/src/services/heartbeat/queue.ts", "server/src/agent-auth-jwt.ts"],
-        "doc_refs": ["AGENTS.md", "doc/PRODUCT.md"]
+        "source_files": [
+          "packages/db/src/schema/issues.ts",
+          "packages/db/src/schema/agent_wakeup_requests.ts",
+          "server/src/services/heartbeat/queue.ts",
+          "server/src/agent-auth-jwt.ts"
+        ],
+        "doc_refs": [
+          "AGENTS.md",
+          "doc/PRODUCT.md"
+        ]
       },
       {
         "title": "把“月度硬预算上限”做成控制面铁律，而不只是事后看一眼的统计图表",
@@ -336,8 +474,16 @@
         "why_body": "拉起运行前 `budgets.ts` 先核对 `reservationCents`，防止多个并发运行合谋打穿额度；一旦触及 `hardStopEnabled`，`budget-enforcement-worker.ts` 原子把范围置为 `paused`、递增 `enforcementVersion` 取消排队/运行中任务，并自动生成 `budget_override_required` 审批单交给人拍板。",
         "copy_title": "💡 怎么抄到你的系统里？",
         "copy_body": "把 Token 预算当成**带预授权冻结的银行账户**来做（预占 → 结算 → 触顶自动断路），并把超额解冻和“招新 Agent / 调敏感 MCP 工具”收进同一套人类审批队列。",
-        "source_files": ["packages/db/src/schema/budget_policies.ts", "packages/db/src/schema/cost_events.ts", "server/src/services/budgets.ts", "server/src/services/budget-enforcement-worker.ts"],
-        "doc_refs": ["README.md", "doc/DATABASE.md"]
+        "source_files": [
+          "packages/db/src/schema/budget_policies.ts",
+          "packages/db/src/schema/cost_events.ts",
+          "server/src/services/budgets.ts",
+          "server/src/services/budget-enforcement-worker.ts"
+        ],
+        "doc_refs": [
+          "README.md",
+          "doc/DATABASE.md"
+        ]
       }
     ]
   },
@@ -352,48 +498,83 @@
         "tone": "purple",
         "name": "一行命令启动本地或内网实例",
         "desc": "运行 `npx paperclipai@latest onboard --yes`，自动拉起内置 PostgreSQL 18、跑迁移并在 `:3100` 打开看板。",
-        "chips": ["CLI：`cli/src/commands/onboard.ts`", "零外置数据库配置"],
-        "source_files": ["cli/src/commands/onboard.ts", "server/src/index.ts"]
+        "chips": [
+          "CLI：`cli/src/commands/onboard.ts`",
+          "零外置数据库配置"
+        ],
+        "source_files": [
+          "cli/src/commands/onboard.ts",
+          "server/src/index.ts"
+        ]
       },
       {
         "badge": "Step 2",
         "tone": "blue",
         "name": "创建公司与层级业务目标树",
         "desc": "定下公司顶层目标与子目标，或一键导入现成的可移植公司/团队模板包。",
-        "chips": ["界面：`ui/src/pages/Goals.tsx`", "支持整家公司导入导出"],
-        "source_files": ["ui/src/pages/Goals.tsx", "server/src/services/company-portability.ts"]
+        "chips": [
+          "界面：`ui/src/pages/Goals.tsx`",
+          "支持整家公司导入导出"
+        ],
+        "source_files": [
+          "ui/src/pages/Goals.tsx",
+          "server/src/services/company-portability.ts"
+        ]
       },
       {
         "badge": "Step 3",
         "tone": "blue",
         "name": "在组织架构图里“雇佣”异构 Agent",
         "desc": "配置角色、汇报线（`reportsTo`）和 16 种适配器之一；开启门禁后新雇佣需看板批准。",
-        "chips": ["组织图：`ui/src/pages/OrgChart.production.tsx`", "混编 Claude / Codex / OpenClaw"],
-        "source_files": ["ui/src/pages/OrgChart.production.tsx", "server/src/services/agent-lifecycle.ts"]
+        "chips": [
+          "组织图：`ui/src/pages/OrgChart.production.tsx`",
+          "混编 Claude / Codex / OpenClaw"
+        ],
+        "source_files": [
+          "ui/src/pages/OrgChart.production.tsx",
+          "server/src/services/agent-lifecycle.ts"
+        ]
       },
       {
         "badge": "Step 4",
         "tone": "green",
         "name": "派发工单与定时/Webhook 例行任务",
         "desc": "分派任务或建周期例行工作流；系统自动合并心跳唤醒并隔离 git worktree 或云沙盒。",
-        "chips": ["工单页：`ui/src/pages/Issues.tsx`", "原子锁单防撞车"],
-        "source_files": ["ui/src/pages/Issues.tsx", "server/src/services/routines.ts"]
+        "chips": [
+          "工单页：`ui/src/pages/Issues.tsx`",
+          "原子锁单防撞车"
+        ],
+        "source_files": [
+          "ui/src/pages/Issues.tsx",
+          "server/src/services/routines.ts"
+        ]
       },
       {
         "badge": "Step 5",
         "tone": "amber",
         "name": "盯实时执行流、审审批单与控预算",
         "desc": "通过 WebSocket 实时看日志和产出；在 Approvals/Costs 页面批雇佣、高危 MCP 调用与超额豁免。",
-        "chips": ["实时流：`server/src/realtime/live-events-ws.ts`", "触顶自动暂停"],
-        "source_files": ["server/src/realtime/live-events-ws.ts", "ui/src/pages/Approvals.tsx"]
+        "chips": [
+          "实时流：`server/src/realtime/live-events-ws.ts`",
+          "触顶自动暂停"
+        ],
+        "source_files": [
+          "server/src/realtime/live-events-ws.ts",
+          "ui/src/pages/Approvals.tsx"
+        ]
       },
       {
         "badge": "Step 6",
         "tone": "amber",
         "name": "全量审计溯源与配置一键回滚",
         "desc": "查脱敏 `activity_log` 定位责任人与 `runId`，改坏 Agent 配置时直接回滚到历史版本。",
-        "chips": ["审计：`server/src/services/activity-log.ts`", "配置带版本历史"],
-        "source_files": ["server/src/services/activity-log.ts"]
+        "chips": [
+          "审计：`server/src/services/activity-log.ts`",
+          "配置带版本历史"
+        ],
+        "source_files": [
+          "server/src/services/activity-log.ts"
+        ]
       }
     ],
     "boundaries_title": "外部依赖、治理护栏与已知硬边界",
@@ -403,27 +584,72 @@
         "id": "deps",
         "label": "🔌 外部依赖与环境",
         "items": [
-          { "title": "Node.js 24.11+ 与内置/外置 PostgreSQL", "badge": "基础环境", "badge_tone": "blue", "desc": "本地默认零配置内嵌 PostgreSQL 18，生产可接外置 Postgres/Supabase 与 S3；仅从源码编译 Rust runnerd 时需 Rust 工具链。" },
-          { "title": "自带外部 Agent CLI 或远端网关订阅", "badge": "执行层", "badge_tone": "purple", "desc": "需要自备模型 API Key 或本地订阅登录（claude、codex、cursor、opencode）或远端 OpenClaw/Hermes 网关。" },
-          { "title": "可选云端沙盒提供商插件", "badge": "隔离扩展", "badge_tone": "green", "desc": "本地开箱支持 git worktree 隔离，云端可选接 E2B、Cloudflare、Daytona、Modal、Novita、boxd、exe.dev 或 K8s。" }
+          {
+            "title": "Node.js 24.11+ 与内置/外置 PostgreSQL",
+            "badge": "基础环境",
+            "badge_tone": "blue",
+            "desc": "本地默认零配置内嵌 PostgreSQL 18，生产可接外置 Postgres/Supabase 与 S3；仅从源码编译 Rust runnerd 时需 Rust 工具链。"
+          },
+          {
+            "title": "自带外部 Agent CLI 或远端网关订阅",
+            "badge": "执行层",
+            "badge_tone": "purple",
+            "desc": "需要自备模型 API Key 或本地订阅登录（claude、codex、cursor、opencode）或远端 OpenClaw/Hermes 网关。"
+          },
+          {
+            "title": "可选云端沙盒提供商插件",
+            "badge": "隔离扩展",
+            "badge_tone": "green",
+            "desc": "本地开箱支持 git worktree 隔离，云端可选接 E2B、Cloudflare、Daytona、Modal、Novita、boxd、exe.dev 或 K8s。"
+          }
         ]
       },
       {
         "id": "safety",
         "label": "🛡️ 治理与成本护栏",
         "items": [
-          { "title": "多范围硬预算上限与运行前预占", "badge": "防烧钱", "badge_tone": "green", "desc": "按公司/Agent/项目三级控费，含 reservationCents 预占、未定价模型阻断与触顶自动停机。" },
-          { "title": "统一人工审批与 MCP 工具门禁", "badge": "人类把关", "badge_tone": "blue", "desc": "雇佣 Agent、超预算豁免、方案审阅以及 MCP 工具（Allowed / Ask first / Off）全部走状态化审批流。" },
-          { "title": "多租户鉴权、私有工单与单次 JWT", "badge": "权限隔离", "badge_tone": "purple", "desc": "默认仅本机回环 local_trusted，多用户切 Better Auth + RBAC + Origin CSRF，全表按 companyId 隔离，私有破窗读取强制审计。" }
+          {
+            "title": "多范围硬预算上限与运行前预占",
+            "badge": "防烧钱",
+            "badge_tone": "green",
+            "desc": "按公司/Agent/项目三级控费，含 reservationCents 预占、未定价模型阻断与触顶自动停机。"
+          },
+          {
+            "title": "统一人工审批与 MCP 工具门禁",
+            "badge": "人类把关",
+            "badge_tone": "blue",
+            "desc": "雇佣 Agent、超预算豁免、方案审阅以及 MCP 工具（Allowed / Ask first / Off）全部走状态化审批流。"
+          },
+          {
+            "title": "多租户鉴权、私有工单与单次 JWT",
+            "badge": "权限隔离",
+            "badge_tone": "purple",
+            "desc": "默认仅本机回环 local_trusted，多用户切 Better Auth + RBAC + Origin CSRF，全表按 companyId 隔离，私有破窗读取强制审计。"
+          }
         ]
       },
       {
         "id": "limits",
         "label": "⚠️ 已知局限与权衡",
         "items": [
-          { "title": "在途单轮调用可能带来短暂预算超冲", "badge": "计量延迟", "badge_tone": "amber", "desc": "熔断基于已回传的消耗记录，正在飞的 LLM 单轮调用或延迟用量回调在停机落地前可能轻微超额。" },
-          { "title": "私有任务 ACL 是信任 Agent 模型（非 OS DLP）", "badge": "隐私边界", "badge_tone": "red", "desc": "私有工单权限控制的是控制面 API 可见性；合法执行该工单的 Agent 被信任不会把内容主动写进共享目录或发往外部工具。" },
-          { "title": "插件前端同源执行 + 单节点动态安装", "badge": "插件边界", "badge_tone": "neutral", "desc": "插件 UI 与主应用同源运行（属于受信任代码而非沙盒 iframe），动态 npm 安装面向单节点自托管而非多节点水平集群。" }
+          {
+            "title": "在途单轮调用可能带来短暂预算超冲",
+            "badge": "计量延迟",
+            "badge_tone": "amber",
+            "desc": "熔断基于已回传的消耗记录，正在飞的 LLM 单轮调用或延迟用量回调在停机落地前可能轻微超额。"
+          },
+          {
+            "title": "私有任务 ACL 是信任 Agent 模型（非 OS DLP）",
+            "badge": "隐私边界",
+            "badge_tone": "red",
+            "desc": "私有工单权限控制的是控制面 API 可见性；合法执行该工单的 Agent 被信任不会把内容主动写进共享目录或发往外部工具。"
+          },
+          {
+            "title": "插件前端同源执行 + 单节点动态安装",
+            "badge": "插件边界",
+            "badge_tone": "neutral",
+            "desc": "插件 UI 与主应用同源运行（属于受信任代码而非沙盒 iframe），动态 npm 安装面向单节点自托管而非多节点水平集群。"
+          }
         ]
       }
     ]
@@ -438,22 +664,41 @@
         {
           "name": "1. 心跳调度器与唤醒队列",
           "role": "合并唤醒、沙盒/JWT 运行准备、适配器分发与运行结算。",
-          "files": ["server/src/services/heartbeat.ts", "server/src/services/heartbeat/queue.ts", "server/src/services/heartbeat/runtime-execution.ts", "server/src/agent-auth-jwt.ts"]
+          "files": [
+            "server/src/services/heartbeat.ts",
+            "server/src/services/heartbeat/queue.ts",
+            "server/src/services/heartbeat/runtime-execution.ts",
+            "server/src/agent-auth-jwt.ts"
+          ]
         },
         {
           "name": "2. 工单原子检出与组织汇报链",
           "role": "层级目标、递归 CTE 汇报树、单负责人任务与租约锁。",
-          "files": ["server/src/services/issues.ts", "server/src/services/issue-execution-policy.ts", "server/src/services/agents.ts", "server/src/services/goals.ts"]
+          "files": [
+            "server/src/services/issues.ts",
+            "server/src/services/issue-execution-policy.ts",
+            "server/src/services/agents.ts",
+            "server/src/services/goals.ts"
+          ]
         },
         {
           "name": "3. 硬预算熔断、审批与审计日志",
           "role": "并发预占、后台围栏暂停 Worker、审批闸门与责任人归因账本。",
-          "files": ["server/src/services/budgets.ts", "server/src/services/budget-enforcement-worker.ts", "server/src/services/approvals.ts", "server/src/services/activity-log.ts"]
+          "files": [
+            "server/src/services/budgets.ts",
+            "server/src/services/budget-enforcement-worker.ts",
+            "server/src/services/approvals.ts",
+            "server/src/services/activity-log.ts"
+          ]
         },
         {
           "name": "4. Drizzle PostgreSQL 表结构（~200+ 表）",
           "role": "多公司隔离、任务锁、预算策略、事件与审计的唯一真源。",
-          "files": ["packages/db/src/schema/index.ts", "packages/db/src/schema/issues.ts", "packages/db/src/schema/budget_policies.ts"]
+          "files": [
+            "packages/db/src/schema/index.ts",
+            "packages/db/src/schema/issues.ts",
+            "packages/db/src/schema/budget_policies.ts"
+          ]
         }
       ]
     },
@@ -464,17 +709,27 @@
         {
           "name": "16 种适配器与跨进程插件宿主",
           "role": "无 DB 适配器契约、本地/远端网关适配器与 JSON-RPC 插件 Worker。",
-          "files": ["packages/adapter-utils/src/types.ts", "server/src/adapters/registry.ts", "server/src/services/plugin-worker-manager.ts"]
+          "files": [
+            "packages/adapter-utils/src/types.ts",
+            "server/src/adapters/registry.ts",
+            "server/src/services/plugin-worker-manager.ts"
+          ]
         },
         {
           "name": "React 19 运营看板与 CLI 向导",
           "role": "Dashboard、组织图、工单、审批、花费页以及 `paperclipai` CLI。",
-          "files": ["ui/src/App.tsx", "ui/src/pages/Dashboard.tsx", "cli/src/index.ts"]
+          "files": [
+            "ui/src/App.tsx",
+            "ui/src/pages/Dashboard.tsx",
+            "cli/src/index.ts"
+          ]
         },
         {
           "name": "可选原生 Rust 执行守护进程",
           "role": "高性能本地运行器 `paperclip-runnerd` 与协议包。",
-          "files": ["packages/paperclip-runner/runner/Cargo.toml"]
+          "files": [
+            "packages/paperclip-runner/runner/Cargo.toml"
+          ]
         }
       ]
     },
@@ -500,7 +755,13 @@
   "comparison": {
     "title": "同类产品对比：Paperclip vs OpenClaw vs CrewAI / AutoGen vs Linear / Jira",
     "subtitle": "Paperclip 站的是“AI 公司运营控制面”生态位——它是管 Agent 的，而不是替代单个 Agent。",
-    "columns": ["产品 / 方案", "核心抽象定位", "与 Agent 的关系", "成本与治理能力", "什么情况选它"],
+    "columns": [
+      "产品 / 方案",
+      "核心抽象定位",
+      "与 Agent 的关系",
+      "成本与治理能力",
+      "什么情况选它"
+    ],
     "rows": [
       {
         "name": "Paperclip（本仓库）",
@@ -551,31 +812,50 @@
     "steps": [
       {
         "label": "产品模型与 5 条硬不变量",
-        "files": ["doc/GOAL.md", "AGENTS.md"],
+        "files": [
+          "doc/GOAL.md",
+          "AGENTS.md"
+        ],
         "desc": "先建立控制面与执行分离的总观：单负责人、原子检出、审批门禁、硬预算与审计。",
         "time": "约 5 分钟"
       },
       {
         "label": "PostgreSQL 表结构即真源",
-        "files": ["packages/db/src/schema/issues.ts", "packages/db/src/schema/agent_wakeup_requests.ts", "packages/db/src/schema/budget_policies.ts"],
+        "files": [
+          "packages/db/src/schema/issues.ts",
+          "packages/db/src/schema/agent_wakeup_requests.ts",
+          "packages/db/src/schema/budget_policies.ts"
+        ],
         "desc": "看 `checkoutRunId`、`claimEpoch`、合并唤醒键与 `enforcementVersion` 如何直接落在数据库。",
         "time": "约 6 分钟"
       },
       {
         "label": "心跳与极窄适配器边界",
-        "files": ["packages/adapter-utils/src/types.ts", "server/src/adapters/builtin-adapter-types.ts", "server/src/services/heartbeat/runtime-execution.ts"],
+        "files": [
+          "packages/adapter-utils/src/types.ts",
+          "server/src/adapters/builtin-adapter-types.ts",
+          "server/src/services/heartbeat/runtime-execution.ts"
+        ],
         "desc": "学 16 种差异巨大的本地 CLI 和远端网关如何收口到一个无 DB 契约里。",
         "time": "约 7 分钟"
       },
       {
         "label": "财务熔断器与统一审批",
-        "files": ["server/src/services/budget-enforcement-worker.ts", "server/src/services/approvals.ts", "server/src/services/activity-log.ts"],
+        "files": [
+          "server/src/services/budget-enforcement-worker.ts",
+          "server/src/services/approvals.ts",
+          "server/src/services/activity-log.ts"
+        ],
         "desc": "追踪预算超支如何自动暂停、强停在途任务、建审批单并落责任人审计账本。",
         "time": "约 7 分钟"
       },
       {
         "label": "路由装配、插件隔离与看板",
-        "files": ["server/src/app.ts", "server/src/services/plugin-worker-manager.ts", "ui/src/App.tsx"],
+        "files": [
+          "server/src/app.ts",
+          "server/src/services/plugin-worker-manager.ts",
+          "ui/src/App.tsx"
+        ],
         "desc": "串起 Express 5 API、跨进程 JSON-RPC 插件 Worker 与 React 19 运营界面。",
         "time": "约 5 分钟"
       }

@@ -12,12 +12,24 @@
     "page_title": "DeepSeek Harness (dsh) — 3-Minute Visual Repo Guide",
     "hero_title": "DeepSeek Harness (dsh): An “Everything-Is-a-Plugin” Agent Runtime Composed Purely from Layered YAML Patches",
     "hero_lead": "In one sentence: **DeepSeek Harness (`dsh`)** is DeepSeek AI’s open-source developer runtime built on a vendored **Cordis** IoC/effect kernel with **zero privileged core**—the LLM client, event-sourced session store, prompt assembler, tool registry, OS sandbox, approval gate, and even the ReAct loop itself are swappable plugins composed from layered `cordis.patch.yml` profiles, powering a Web UI, Electron Desktop app, Headless CLI, TS/Python SDKs, and ACP server from one engine.",
-    "theme_default": "dark",
+    "theme_default": "light",
     "pills": [
-      { "text": "Plugin-First Agent Harness & Dev Tool", "tone": "blue" },
-      { "text": "TypeScript ESM · Cordis IoC · Multi-OS Sandbox", "tone": "green" },
-      { "text": "297k ★ · 26,065 Files · 50+ Plugin Groups", "tone": "purple" },
-      { "text": "deepseek-ai/deepseek-harness · v0.3.0-rc.4", "tone": "neutral" }
+      {
+        "text": "Plugin-First Agent Harness & Dev Tool",
+        "tone": "blue"
+      },
+      {
+        "text": "TypeScript ESM · Cordis IoC · Multi-OS Sandbox",
+        "tone": "green"
+      },
+      {
+        "text": "297k ★ · 26,065 Files · 50+ Plugin Groups",
+        "tone": "purple"
+      },
+      {
+        "text": "deepseek-ai/deepseek-harness · v0.3.0-rc.4",
+        "tone": "neutral"
+      }
     ]
   },
   "example": {
@@ -76,7 +88,10 @@
             "title": "1. Agent Registry & Scope",
             "sub": "ctx.agents · Bidirectional Scope",
             "role": "Callers (Web, Headless, SDK, ACP, Subagents) never import the loop directly—ctx.agents.create() mints a per-agent Scope with downward restrictions and upward event routing.",
-            "files": ["packages/core/agent/src/index.ts", "packages/core/scope/src/index.ts"]
+            "files": [
+              "packages/core/agent/src/index.ts",
+              "packages/core/scope/src/index.ts"
+            ]
           },
           {
             "id": "loop",
@@ -85,7 +100,10 @@
             "title": "2. ReactLoopAgent Plugin",
             "sub": "turn/start · Inbox · pre-step",
             "role": "Appends durable turn/start, claims queued inbox messages, snapshots ModelSelection + ToolStep, and runs the agent/pre-step waterfall before opening each step.",
-            "files": ["packages/core/agent-loop/src/index.ts", "packages/core/agent-loop/src/agent.ts"]
+            "files": [
+              "packages/core/agent-loop/src/index.ts",
+              "packages/core/agent-loop/src/agent.ts"
+            ]
           },
           {
             "id": "prompt",
@@ -94,7 +112,11 @@
             "title": "3. Prompt & Tool Registry",
             "sub": "Native Tools or PTC run_code",
             "role": "Assembles scoped system prompt sections + tool schemas from either tool-registry-native or CodeMode tool-registry-ptc via a single ctx.tools.setRoot() plugin swap.",
-            "files": ["packages/core/system-prompt/src/index.ts", "packages/core/tools/src/index.ts", "packages/core/tool-registry-ptc/src/index.ts"]
+            "files": [
+              "packages/core/system-prompt/src/index.ts",
+              "packages/core/tools/src/index.ts",
+              "packages/core/tool-registry-ptc/src/index.ts"
+            ]
           },
           {
             "id": "llm",
@@ -103,7 +125,11 @@
             "title": "4. Frozen Log → LLM Stream",
             "sub": "llm-deepseek · llm-pi-ai",
             "role": "Derives messages purely from session.deriveMessages(), deep-freezes the request, runs llm/stream (retry/checkpoint), streams transient chunks, and settles one durable assistant/message.",
-            "files": ["packages/llm/llm/src/index.ts", "packages/llm/llm-deepseek/src/index.ts", "packages/llm/llm-pi-ai/src/index.ts"]
+            "files": [
+              "packages/llm/llm/src/index.ts",
+              "packages/llm/llm-deepseek/src/index.ts",
+              "packages/llm/llm-pi-ai/src/index.ts"
+            ]
           },
           {
             "id": "pipeline",
@@ -112,7 +138,11 @@
             "title": "5. Guarded Tool Pipeline",
             "sub": "Approval → Monotonic Guards",
             "role": "Overlaps concurrency-safe tool bodies (up to 10) while keeping policy commits ordered: pre-execute → one-shot approval → non-overridable checkGuards() → execute → post-execute.",
-            "files": ["packages/core/tools/src/batch.ts", "packages/core/tools/src/pipeline.ts", "packages/interaction/user-approval/src/index.ts"]
+            "files": [
+              "packages/core/tools/src/batch.ts",
+              "packages/core/tools/src/pipeline.ts",
+              "packages/interaction/user-approval/src/index.ts"
+            ]
           },
           {
             "id": "sandbox",
@@ -121,16 +151,51 @@
             "title": "6. Multi-OS Confinement Seam (bwrap · Landlock · Seatbelt · Win ACL · SSH)",
             "sub": "Default workspace-write + fail-closed · Symlink canonical checks · Swappable to remote SSH host",
             "role": "Shell and FS tools route through ctx.sandboxPolicy + ctx.sandbox (or drop-in SSH providers), refusing execution when confinement is unavailable and feeding results back to next-step.",
-            "files": ["packages/sandbox/sandbox-local/src/index.ts", "packages/fs/fs-sandbox/src/index.ts", "packages/shell/bash-sandbox/src/index.ts"]
+            "files": [
+              "packages/sandbox/sandbox-local/src/index.ts",
+              "packages/fs/fs-sandbox/src/index.ts",
+              "packages/shell/bash-sandbox/src/index.ts"
+            ]
           }
         ],
         "edges": [
-          { "id": "d1", "from": "scope", "to": "loop", "label": "Mint Scope" },
-          { "id": "d2", "from": "loop", "to": "prompt", "label": "Open Step" },
-          { "id": "d3", "from": "prompt", "to": "llm", "label": "Frozen Req" },
-          { "id": "d4", "from": "llm", "to": "pipeline", "label": "Tool Batch" },
-          { "id": "d5", "from": "pipeline", "to": "sandbox", "label": "Guard Pass" },
-          { "id": "d6", "from": "sandbox", "to": "scope", "label": "Next Step", "dashed": true }
+          {
+            "id": "d1",
+            "from": "scope",
+            "to": "loop",
+            "label": "Mint Scope"
+          },
+          {
+            "id": "d2",
+            "from": "loop",
+            "to": "prompt",
+            "label": "Open Step"
+          },
+          {
+            "id": "d3",
+            "from": "prompt",
+            "to": "llm",
+            "label": "Frozen Req"
+          },
+          {
+            "id": "d4",
+            "from": "llm",
+            "to": "pipeline",
+            "label": "Tool Batch"
+          },
+          {
+            "id": "d5",
+            "from": "pipeline",
+            "to": "sandbox",
+            "label": "Guard Pass"
+          },
+          {
+            "id": "d6",
+            "from": "sandbox",
+            "to": "scope",
+            "label": "Next Step",
+            "dashed": true
+          }
         ],
         "steps": [
           {
@@ -196,7 +261,10 @@
             "title": "1. CLI & Hardened .env",
             "sub": "dsh bin · Reject Hijack Vars",
             "role": "Single launcher for web, desktop, headless, SDK, and ACP; loads layered .env while blocking PATH, LD_PRELOAD, NODE_OPTIONS, and DSH_* overrides.",
-            "files": ["apps/cli/src/bin.ts", "packages/boot/app-boot/src/index.ts"]
+            "files": [
+              "apps/cli/src/bin.ts",
+              "packages/boot/app-boot/src/index.ts"
+            ]
           },
           {
             "id": "patch",
@@ -205,7 +273,11 @@
             "title": "2. Profile Patch Stack",
             "sub": "cordis.patch.yml · !!js Guards",
             "role": "Stacks shipped bundles (dsh-base + profile) + user cordis.patch.yml + CLI --patch overlays over an empty root cordis.yml via vendor/include.",
-            "files": ["apps/cli/src/profile-boot.ts", "packages/bundle/base/cordis.patch.yml", "vendor/include/src/index.ts"]
+            "files": [
+              "apps/cli/src/profile-boot.ts",
+              "packages/bundle/base/cordis.patch.yml",
+              "vendor/include/src/index.ts"
+            ]
           },
           {
             "id": "cordis",
@@ -214,7 +286,11 @@
             "title": "3. Cordis Kernel & HMR",
             "sub": "Fiber Tree · Volatile Config",
             "role": "Mounts plugins declaratively by static inject readiness; supports hot module recomposition and in-place .volatile() config updates without remounting active agents.",
-            "files": ["vendor/cordis/src/fiber.ts", "packages/boot/hmr/src/index.ts", "packages/boot/plugin-manager/src/index.ts"]
+            "files": [
+              "vendor/cordis/src/fiber.ts",
+              "packages/boot/hmr/src/index.ts",
+              "packages/boot/plugin-manager/src/index.ts"
+            ]
           },
           {
             "id": "mcp",
@@ -223,7 +299,11 @@
             "title": "4. MCP Fleet & Dynamic Ext",
             "sub": "mcp-manager · cordis_inspect",
             "role": "Supervises stdio & Streamable HTTP/OAuth MCP servers (eager or on-demand) and allows human-approved dynamic Host/Client plugins.",
-            "files": ["packages/mcp/mcp-manager/src/index.ts", "packages/mcp/mcp-client/src/index.ts", "packages/extensions/cordis-host-runner/src/index.ts"]
+            "files": [
+              "packages/mcp/mcp-manager/src/index.ts",
+              "packages/mcp/mcp-client/src/index.ts",
+              "packages/extensions/cordis-host-runner/src/index.ts"
+            ]
           },
           {
             "id": "gateway",
@@ -232,7 +312,10 @@
             "title": "5. Dual-Face Typert RPC",
             "sub": "Host ↔ Browser/Desktop WS",
             "role": "Exposes @Remote host methods over authenticated RPC + multiplexed WS streams while keeping Host and Client TS Context types strictly split.",
-            "files": ["packages/api/gateway/src/index.ts", "packages/bundle/web-app/cordis.patch.yml"]
+            "files": [
+              "packages/api/gateway/src/index.ts",
+              "packages/bundle/web-app/cordis.patch.yml"
+            ]
           },
           {
             "id": "session",
@@ -241,16 +324,51 @@
             "title": "6. Event-Sourced Session Plane (Immutable Zstd JSONL vN + Projections)",
             "sub": "Pre-side-effect checkpoints · POSIX flock · Pure v0→v4 migrations · Swappable SQLite",
             "role": "Guarantees Model-Visible ⟺ Logged: flushes before every LLM/tool side effect, writes immutable checksummed generations, and serves fast cold UI lists from write-behind projections.",
-            "files": ["packages/session/session-persistence-jsonl/src/index.ts", "packages/session/session-checkpoint-policy/src/index.ts", "packages/session/session-projection/src/index.ts"]
+            "files": [
+              "packages/session/session-persistence-jsonl/src/index.ts",
+              "packages/session/session-checkpoint-policy/src/index.ts",
+              "packages/session/session-projection/src/index.ts"
+            ]
           }
         ],
         "edges": [
-          { "id": "b1", "from": "cli", "to": "patch", "label": "Safe Env" },
-          { "id": "b2", "from": "patch", "to": "cordis", "label": "Patch Tree" },
-          { "id": "b3", "from": "cordis", "to": "mcp", "label": "Mount Fleet" },
-          { "id": "b4", "from": "mcp", "to": "gateway", "label": "@Remote RPC" },
-          { "id": "b5", "from": "gateway", "to": "session", "label": "Flush Events" },
-          { "id": "b6", "from": "session", "to": "cli", "label": "Resume / Fork", "dashed": true }
+          {
+            "id": "b1",
+            "from": "cli",
+            "to": "patch",
+            "label": "Safe Env"
+          },
+          {
+            "id": "b2",
+            "from": "patch",
+            "to": "cordis",
+            "label": "Patch Tree"
+          },
+          {
+            "id": "b3",
+            "from": "cordis",
+            "to": "mcp",
+            "label": "Mount Fleet"
+          },
+          {
+            "id": "b4",
+            "from": "mcp",
+            "to": "gateway",
+            "label": "@Remote RPC"
+          },
+          {
+            "id": "b5",
+            "from": "gateway",
+            "to": "session",
+            "label": "Flush Events"
+          },
+          {
+            "id": "b6",
+            "from": "session",
+            "to": "cli",
+            "label": "Resume / Fork",
+            "dashed": true
+          }
         ],
         "steps": [
           {
@@ -316,8 +434,16 @@
         "why_body": "`dsh-scope` propagates restrictions *down* to per-agent scopes while routing events *up* to ancestor listeners. Replacing `tool-registry-native` with `tool-registry-ptc` swaps the entire tool-calling paradigm via one `ctx.tools.setRoot()` plugin, yet sub-calls inside PTC scripts still pass through the exact same guarded pipeline. Vendored patch P8 (`Volatile<T>`) even lets live config changes apply in place without remounting active agents.",
         "copy_title": "💡 Pattern to Steal for Your Platform",
         "copy_body": "Separate **interface package**, **implementation provider**, and **consumer** at every runtime boundary (FS, subprocess, sandbox, LLM, session store), and bind every registration to a reversible `effect()` lifecycle so plugins unload cleanly.",
-        "source_files": ["packages/core/scope/src/index.ts", "packages/core/tool-registry-native/src/index.ts", "packages/core/tool-registry-ptc/src/index.ts", "packages/bundle/base/cordis.patch.yml"],
-        "doc_refs": ["docs/architecture.md", "docs/capability-seams.md"]
+        "source_files": [
+          "packages/core/scope/src/index.ts",
+          "packages/core/tool-registry-native/src/index.ts",
+          "packages/core/tool-registry-ptc/src/index.ts",
+          "packages/bundle/base/cordis.patch.yml"
+        ],
+        "doc_refs": [
+          "docs/architecture.md",
+          "docs/capability-seams.md"
+        ]
       },
       {
         "title": "Fail-Closed Tool Pipeline: Frozen Args → One-Shot Approval → Monotonic Guards → Multi-OS Sandbox",
@@ -326,8 +452,17 @@
         "why_body": "`ToolExecutionPipeline` losslessly JSON-snapshots and `deepFreeze`s tool arguments before policy runs so approved args cannot be mutated. Monotonic guards can only deny or abstain—never re-allow. Below the pipeline, `sandbox-local` probes Linux `bwrap` → static `landlock-run`, macOS Seatbelt, and Windows restricted-token ACLs with canonical symlink rechecks (`fs-sandbox`), failing closed (`SANDBOX_UNAVAILABLE`) if confinement breaks.",
         "copy_title": "💡 Pattern to Steal for Your Agent",
         "copy_body": "Never mix convenience hooks with hard security checks in the same overridable chain. Freeze tool inputs before inspection, run **monotonic deny-only guards last**, and fail closed whenever an approval UI or sandbox backend is unreachable.",
-        "source_files": ["packages/core/tools/src/pipeline.ts", "packages/core/tools/src/batch.ts", "packages/sandbox/sandbox-local/src/index.ts", "packages/fs/fs-sandbox/src/index.ts"],
-        "doc_refs": ["docs/tool-execution-pipeline.md", "packages/sandbox/README.md", "SAFETY.md"]
+        "source_files": [
+          "packages/core/tools/src/pipeline.ts",
+          "packages/core/tools/src/batch.ts",
+          "packages/sandbox/sandbox-local/src/index.ts",
+          "packages/fs/fs-sandbox/src/index.ts"
+        ],
+        "doc_refs": [
+          "docs/tool-execution-pipeline.md",
+          "packages/sandbox/README.md",
+          "SAFETY.md"
+        ]
       },
       {
         "title": "“Model-Visible ⟺ Logged” Event-Sourced Sessions with Pre-Side-Effect Checkpoints & Immutable Generations",
@@ -336,8 +471,16 @@
         "why_body": "`session-checkpoint-policy` intercepts `llm/stream` and `tools/execute` to guarantee disk durability before external side effects occur. Migrations never mutate old session files in place: pure adjacent migrators produce a new verified generation (`session.vN.jsonl.zstd`) beside the original under POSIX `flock` leases, while `session-projection` folds titles, stats, and turn boundaries incrementally for instant cold UI startup.",
         "copy_title": "💡 Pattern to Steal for Your Agent",
         "copy_body": "Make the persisted event log the **only** source from which LLM messages are reconstructed (`deriveMessages()`), flush checkpoints *before* side-effecting tool execution, and separate raw event logs from read-optimized UI projections.",
-        "source_files": ["packages/core/session/src/index.ts", "packages/session/session-checkpoint-policy/src/index.ts", "packages/session/session-persistence-jsonl/src/index.ts", "packages/session/session-projection/src/index.ts"],
-        "doc_refs": ["docs/architecture.md", "packages/session/README.md"]
+        "source_files": [
+          "packages/core/session/src/index.ts",
+          "packages/session/session-checkpoint-policy/src/index.ts",
+          "packages/session/session-persistence-jsonl/src/index.ts",
+          "packages/session/session-projection/src/index.ts"
+        ],
+        "doc_refs": [
+          "docs/architecture.md",
+          "packages/session/README.md"
+        ]
       }
     ]
   },
@@ -352,48 +495,81 @@
         "tone": "purple",
         "name": "Boot Any Surface from One Profile Launcher",
         "desc": "Run `npx @deepseek-ai/dsh web` (`:3080`), `--profile headless`, Desktop app, SDK, or ACP; `profile-boot.ts` stacks YAML patches and boots Cordis.",
-        "chips": ["Entry: `apps/cli/src/bin.ts`", "Auto-hardens repo `.env`"],
-        "source_files": ["apps/cli/src/bin.ts", "apps/cli/src/profile-boot.ts"]
+        "chips": [
+          "Entry: `apps/cli/src/bin.ts`",
+          "Auto-hardens repo `.env`"
+        ],
+        "source_files": [
+          "apps/cli/src/bin.ts",
+          "apps/cli/src/profile-boot.ts"
+        ]
       },
       {
         "badge": "Step 2",
         "tone": "blue",
         "name": "Inspect & Override the Active Plugin Graph",
         "desc": "Run `dsh --profile web --dump-config` to see every mounted service, then layer user overrides in `cordis.patch.yml` or `--patch overlay.yml`.",
-        "chips": ["Boot: `packages/boot/app-boot/src/index.ts`", "Swap Native ↔ PTC tools"],
-        "source_files": ["packages/boot/app-boot/src/index.ts"]
+        "chips": [
+          "Boot: `packages/boot/app-boot/src/index.ts`",
+          "Swap Native ↔ PTC tools"
+        ],
+        "source_files": [
+          "packages/boot/app-boot/src/index.ts"
+        ]
       },
       {
         "badge": "Step 3",
         "tone": "blue",
         "name": "Add Optional Bundles, Connectors & MCP Servers",
         "desc": "Install Claude Code/Codex subagents, Feishu/Linear/Notion connectors, or stdio/HTTP MCP servers via `dsh plugin add` or live UI with HMR.",
-        "chips": ["Manager: `packages/boot/plugin-manager/src/index.ts`", "Hot recomposition"],
-        "source_files": ["packages/boot/plugin-manager/src/index.ts", "packages/mcp/mcp-manager/src/index.ts"]
+        "chips": [
+          "Manager: `packages/boot/plugin-manager/src/index.ts`",
+          "Hot recomposition"
+        ],
+        "source_files": [
+          "packages/boot/plugin-manager/src/index.ts",
+          "packages/mcp/mcp-manager/src/index.ts"
+        ]
       },
       {
         "badge": "Step 4",
         "tone": "green",
         "name": "Bind LLM Routes & Permission Presets",
         "desc": "Configure native DeepSeek API or multi-provider `pi-ai` routes and pick `read-only`, `workspace-write` (default), or `danger-full-access`.",
-        "chips": ["Presets: `packages/interaction/permission-presets/src/index.ts`", "Fail-closed default"],
-        "source_files": ["packages/interaction/permission-presets/src/index.ts"]
+        "chips": [
+          "Presets: `packages/interaction/permission-presets/src/index.ts`",
+          "Fail-closed default"
+        ],
+        "source_files": [
+          "packages/interaction/permission-presets/src/index.ts"
+        ]
       },
       {
         "badge": "Step 5",
         "tone": "amber",
         "name": "Run Parallel Tools, Approvals & KV-Fork Subagents",
         "desc": "Execute confined shell/FS/LSP/MCP batches with one-shot escalation prompts and spawn isolated or KV-cache-preserving forked subagents.",
-        "chips": ["Subagents: `packages/subagent/subagent/src/index.ts`", "Up to 10 parallel safe tools"],
-        "source_files": ["packages/subagent/subagent/src/index.ts"]
+        "chips": [
+          "Subagents: `packages/subagent/subagent/src/index.ts`",
+          "Up to 10 parallel safe tools"
+        ],
+        "source_files": [
+          "packages/subagent/subagent/src/index.ts"
+        ]
       },
       {
         "badge": "Step 6",
         "tone": "amber",
         "name": "Resume, Fork or Embed via JSON-RPC SDK / ACP",
         "desc": "Crash-recover or branch any session at turn boundaries from Zstd JSONL logs, or embed headless `dsh` from TypeScript/Python apps.",
-        "chips": ["SDK: `packages/sdk/server/src/index.ts`", "ACP: `packages/acp/acp/src/index.ts`"],
-        "source_files": ["packages/sdk/server/src/index.ts", "packages/acp/acp/src/index.ts"]
+        "chips": [
+          "SDK: `packages/sdk/server/src/index.ts`",
+          "ACP: `packages/acp/acp/src/index.ts`"
+        ],
+        "source_files": [
+          "packages/sdk/server/src/index.ts",
+          "packages/acp/acp/src/index.ts"
+        ]
       }
     ],
     "boundaries_title": "External Dependencies, Security Posture & Known Limits",
@@ -403,27 +579,72 @@
         "id": "deps",
         "label": "🔌 External Dependencies",
         "items": [
-          { "title": "Modern Node.js with Native Type-Stripping", "badge": "Runtime", "badge_tone": "blue", "desc": "Requires Node ^24.22.3 or >=26.13.1 (native TS strip-types required) and pnpm@11.28.5 with strict dependency build allowlists." },
-          { "title": "DeepSeek API or Multi-Provider pi-ai Bridge", "badge": "LLM", "badge_tone": "purple", "desc": "Native DeepSeek Messages API (API key or account), plus optional @earendil-works/pi-ai for third-party providers and optional Claude/Codex subagent SDKs." },
-          { "title": "Native OS Addons & Sandbox Primitives", "badge": "OS Layer", "badge_tone": "amber", "desc": "Uses prebuilt @deepseek-ai/node-addon-system (Linux landlock-run + POSIX flock), node-pty, Linux bwrap, macOS sandbox-exec, Windows ACLs, and Electron 44 for Desktop." }
+          {
+            "title": "Modern Node.js with Native Type-Stripping",
+            "badge": "Runtime",
+            "badge_tone": "blue",
+            "desc": "Requires Node ^24.22.3 or >=26.13.1 (native TS strip-types required) and pnpm@11.28.5 with strict dependency build allowlists."
+          },
+          {
+            "title": "DeepSeek API or Multi-Provider pi-ai Bridge",
+            "badge": "LLM",
+            "badge_tone": "purple",
+            "desc": "Native DeepSeek Messages API (API key or account), plus optional @earendil-works/pi-ai for third-party providers and optional Claude/Codex subagent SDKs."
+          },
+          {
+            "title": "Native OS Addons & Sandbox Primitives",
+            "badge": "OS Layer",
+            "badge_tone": "amber",
+            "desc": "Uses prebuilt @deepseek-ai/node-addon-system (Linux landlock-run + POSIX flock), node-pty, Linux bwrap, macOS sandbox-exec, Windows ACLs, and Electron 44 for Desktop."
+          }
         ]
       },
       {
         "id": "safety",
         "label": "🛡️ Security & Isolation",
         "items": [
-          { "title": "Fail-Closed OS Confinement & Symlink Rechecks", "badge": "Default On", "badge_tone": "green", "desc": "Ships with workspace-write + ask by default; refuses execution (SANDBOX_UNAVAILABLE) if confinement cannot initialize, and canonicalizes paths in fs-sandbox." },
-          { "title": "Non-Overridable Monotonic Tool Guards", "badge": "Hard Invariant", "badge_tone": "blue", "desc": "Arguments are deep-frozen before approval; ctx.tools.checkGuards() runs after pre-execute/approval and can never be overridden to re-allow a denied tool." },
-          { "title": "Layered .env Hijack Rejection", "badge": "Boot Guard", "badge_tone": "purple", "desc": "Blocks PATH, LD_PRELOAD, DYLD_*, NODE_OPTIONS, DSH_*, GIT_SSH_COMMAND, and CA/TLS overrides from repo .env files before any plugin loads." }
+          {
+            "title": "Fail-Closed OS Confinement & Symlink Rechecks",
+            "badge": "Default On",
+            "badge_tone": "green",
+            "desc": "Ships with workspace-write + ask by default; refuses execution (SANDBOX_UNAVAILABLE) if confinement cannot initialize, and canonicalizes paths in fs-sandbox."
+          },
+          {
+            "title": "Non-Overridable Monotonic Tool Guards",
+            "badge": "Hard Invariant",
+            "badge_tone": "blue",
+            "desc": "Arguments are deep-frozen before approval; ctx.tools.checkGuards() runs after pre-execute/approval and can never be overridden to re-allow a denied tool."
+          },
+          {
+            "title": "Layered .env Hijack Rejection",
+            "badge": "Boot Guard",
+            "badge_tone": "purple",
+            "desc": "Blocks PATH, LD_PRELOAD, DYLD_*, NODE_OPTIONS, DSH_*, GIT_SSH_COMMAND, and CA/TLS overrides from repo .env files before any plugin loads."
+          }
         ]
       },
       {
         "id": "limits",
         "label": "⚠️ Known Limits & Caveats",
         "items": [
-          { "title": "Same-World OS Sandbox Only (Unaudited Preview)", "badge": "SAFETY.md", "badge_tone": "red", "desc": "Developer preview (0.3.0-rc.4) with breaking changes expected. OS sandboxes share host kernel/reads (Windows ACL is partial); truly untrusted workloads still need a VM/container." },
-          { "title": "Heavy Monorepo Dual-Face Typecheck Memory", "badge": "Dev Cost", "badge_tone": "amber", "desc": "Host and Client declaration-merge Cordis Context separately, requiring split tsconfig aggregates + Typert codegen + 4.5–13 GiB cold typecheck RAM." },
-          { "title": "Mid-Stream Crash Window & Opt-in FTS", "badge": "Persistence", "badge_tone": "neutral", "desc": "A hard process kill mid-stream before settlement leaves no durable assistant/attempt; SQLite full-text session search is off by default until patched on." }
+          {
+            "title": "Same-World OS Sandbox Only (Unaudited Preview)",
+            "badge": "SAFETY.md",
+            "badge_tone": "red",
+            "desc": "Developer preview (0.3.0-rc.4) with breaking changes expected. OS sandboxes share host kernel/reads (Windows ACL is partial); truly untrusted workloads still need a VM/container."
+          },
+          {
+            "title": "Heavy Monorepo Dual-Face Typecheck Memory",
+            "badge": "Dev Cost",
+            "badge_tone": "amber",
+            "desc": "Host and Client declaration-merge Cordis Context separately, requiring split tsconfig aggregates + Typert codegen + 4.5–13 GiB cold typecheck RAM."
+          },
+          {
+            "title": "Mid-Stream Crash Window & Opt-in FTS",
+            "badge": "Persistence",
+            "badge_tone": "neutral",
+            "desc": "A hard process kill mid-stream before settlement leaves no durable assistant/attempt; SQLite full-text session search is off by default until patched on."
+          }
         ]
       }
     ]
@@ -438,22 +659,38 @@
         {
           "name": "1. Vendored Cordis IoC Kernel & YAML Patcher",
           "role": "Hardened Cordis v4 fiber tree, volatile config updates, and layered YAML patch composition.",
-          "files": ["vendor/cordis/src/fiber.ts", "vendor/loader/src/index.ts", "vendor/include/src/index.ts"]
+          "files": [
+            "vendor/cordis/src/fiber.ts",
+            "vendor/loader/src/index.ts",
+            "vendor/include/src/index.ts"
+          ]
         },
         {
           "name": "2. Profile Launcher & Scoped Agent Loop",
           "role": "Single CLI entrypoint, hardened .env loader, bidirectional agent Scope, and ReactLoopAgent.",
-          "files": ["apps/cli/src/profile-boot.ts", "packages/core/scope/src/index.ts", "packages/core/agent-loop/src/agent.ts"]
+          "files": [
+            "apps/cli/src/profile-boot.ts",
+            "packages/core/scope/src/index.ts",
+            "packages/core/agent-loop/src/agent.ts"
+          ]
         },
         {
           "name": "3. Guarded Tool Pipeline & Native/PTC Registries",
           "role": "Parallel safe batching, frozen-arg approval, monotonic guards, and swappable CodeMode (`run_code`).",
-          "files": ["packages/core/tools/src/pipeline.ts", "packages/core/tools/src/batch.ts", "packages/core/tool-registry-ptc/src/index.ts"]
+          "files": [
+            "packages/core/tools/src/pipeline.ts",
+            "packages/core/tools/src/batch.ts",
+            "packages/core/tool-registry-ptc/src/index.ts"
+          ]
         },
         {
           "name": "4. Event-Sourced Session & OS Sandbox Seams",
           "role": "Pre-side-effect checkpoints, immutable Zstd JSONL generations, projections, and multi-OS confinement.",
-          "files": ["packages/session/session-persistence-jsonl/src/index.ts", "packages/session/session-checkpoint-policy/src/index.ts", "packages/sandbox/sandbox-local/src/index.ts"]
+          "files": [
+            "packages/session/session-persistence-jsonl/src/index.ts",
+            "packages/session/session-checkpoint-policy/src/index.ts",
+            "packages/sandbox/sandbox-local/src/index.ts"
+          ]
         }
       ]
     },
@@ -464,17 +701,30 @@
         {
           "name": "Shipped Bundle & Profile Declarations",
           "role": "Declarative YAML composition for `base`, `web-app`, `headless`, `sdk`, and `acp` profiles.",
-          "files": ["packages/bundle/base/cordis.patch.yml", "packages/bundle/web-app/cordis.patch.yml", "packages/util/official-bundles/src/bundles.ts"]
+          "files": [
+            "packages/bundle/base/cordis.patch.yml",
+            "packages/bundle/web-app/cordis.patch.yml",
+            "packages/util/official-bundles/src/bundles.ts"
+          ]
         },
         {
           "name": "MCP Fleet, Dynamic Plugins & SSH World",
           "role": "OAuth/stdio MCP supervision, live Host/Client plugin runner, and remote SSH execution providers.",
-          "files": ["packages/mcp/mcp-manager/src/index.ts", "packages/extensions/cordis-host-runner/src/index.ts", "packages/ssh/ssh/src/index.ts"]
+          "files": [
+            "packages/mcp/mcp-manager/src/index.ts",
+            "packages/extensions/cordis-host-runner/src/index.ts",
+            "packages/ssh/ssh/src/index.ts"
+          ]
         },
         {
           "name": "Web, Desktop, SDK & Python Clients",
           "role": "Dual-face Typert RPC gateway powering browser UI, Electron 44 Desktop, and TS/Python SDKs.",
-          "files": ["packages/api/gateway/src/index.ts", "apps/web/", "apps/desktop/", "python/README.md"]
+          "files": [
+            "packages/api/gateway/src/index.ts",
+            "apps/web/",
+            "apps/desktop/",
+            "python/README.md"
+          ]
         }
       ]
     },
@@ -500,7 +750,13 @@
   "comparison": {
     "title": "Competitive Landscape: DeepSeek Harness vs Claude Code / Codex vs OpenCode / Pi vs LangGraph",
     "subtitle": "Where an everything-is-a-plugin IoC harness shines — and when a leaner CLI or graph library fits better.",
-    "columns": ["Harness / Tool", "Core Architecture", "Extensibility & Surfaces", "Trade-offs", "When to Pick It"],
+    "columns": [
+      "Harness / Tool",
+      "Core Architecture",
+      "Extensibility & Surfaces",
+      "Trade-offs",
+      "When to Pick It"
+    ],
     "rows": [
       {
         "name": "DeepSeek Harness (This Repo)",
@@ -551,31 +807,47 @@
     "steps": [
       {
         "label": "Mental model & YAML composition",
-        "files": ["docs/architecture.md", "packages/bundle/base/cordis.patch.yml"],
+        "files": [
+          "docs/architecture.md",
+          "packages/bundle/base/cordis.patch.yml"
+        ],
         "desc": "See how 3-role capability seams and flat `cordis.patch.yml` rows compose an entire runnable agent.",
         "time": "~5 min"
       },
       {
         "label": "Boot & .env hardening",
-        "files": ["apps/cli/src/bin.ts", "apps/cli/src/profile-boot.ts", "packages/boot/app-boot/src/index.ts"],
+        "files": [
+          "apps/cli/src/bin.ts",
+          "apps/cli/src/profile-boot.ts",
+          "packages/boot/app-boot/src/index.ts"
+        ],
         "desc": "Trace profile layering, dangerous `.env` rejection, and live `recomposeProfile()` hot reloading.",
         "time": "~6 min"
       },
       {
         "label": "Scoped ReAct loop",
-        "files": ["packages/core/scope/src/index.ts", "packages/core/agent-loop/src/agent.ts"],
+        "files": [
+          "packages/core/scope/src/index.ts",
+          "packages/core/agent-loop/src/agent.ts"
+        ],
         "desc": "Follow bidirectional scope isolation, log-derived `buildRequest()`, streaming, and durable turn settlement.",
         "time": "~7 min"
       },
       {
         "label": "Guarded tool pipeline & PTC",
-        "files": ["packages/core/tools/src/pipeline.ts", "packages/core/tool-registry-ptc/src/index.ts"],
+        "files": [
+          "packages/core/tools/src/pipeline.ts",
+          "packages/core/tool-registry-ptc/src/index.ts"
+        ],
         "desc": "Learn how frozen args, one-shot approval, monotonic guards, and CodeMode `run_code` interlock.",
         "time": "~6 min"
       },
       {
         "label": "Zstd sessions & OS sandbox",
-        "files": ["packages/session/session-persistence-jsonl/src/index.ts", "packages/sandbox/sandbox-local/src/index.ts"],
+        "files": [
+          "packages/session/session-persistence-jsonl/src/index.ts",
+          "packages/sandbox/sandbox-local/src/index.ts"
+        ],
         "desc": "Inspect pre-side-effect checkpoints, immutable `vN` generations, and Linux/macOS/Windows confinement.",
         "time": "~6 min"
       }

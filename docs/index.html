@@ -5,98 +5,264 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>repo-speed-guide — 2026 Flagship Demo Gallery</title>
 <style>
-  :root, [data-theme="light"] {
-    --bg: #f6f7fb; --bg-elev: #ffffff; --bg-soft: #eef1f8; --border: #dfe4ee;
-    --fg: #151c2c; --fg-muted: #52607a; --fg-subtle: #7a879e;
-    --acc1: #2563eb; --acc1-soft: #eaf1ff; --acc2: #0f9d7a; --acc2-soft: #e6f7f2;
-    --acc3: #d97706; --acc3-soft: #fef4e6; --acc4: #7c3aed; --acc4-soft: #f2ebff;
-    --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  :root {
+    --font-display: "Iowan Old Style", "New York", "Songti SC", "Noto Serif SC", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --canvas: #faf9f5;
+    --surface: #f4f3ec;
+    --surface-2: #eceae0;
+    --surface-hover: #e6e3d7;
+    --ink: #141413;
+    --ink-2: #4c4b46;
+    --ink-muted: #7a7870;
+    --hairline: #dedcd1;
+    --hairline-strong: #c5c2b6;
+    --accent: #c84918;
+    --accent-soft: rgba(200, 73, 24, 0.09);
+    --sage: #2b7a53;
+    --sage-soft: rgba(43, 122, 83, 0.10);
+    --ochre: #9a6518;
+    --ochre-soft: rgba(154, 101, 24, 0.10);
   }
-  [data-theme="dark"] {
-    --bg: #0b101b; --bg-elev: #111827; --bg-soft: #172133; --border: #233149;
-    --fg: #eef3fb; --fg-muted: #9eb0cc; --fg-subtle: #6f82a3;
-    --acc1: #60a5fa; --acc1-soft: rgba(96,165,250,0.14); --acc2: #34d399; --acc2-soft: rgba(52,211,153,0.14);
-    --acc3: #fbbf24; --acc3-soft: rgba(251,191,36,0.14); --acc4: #a78bfa; --acc4-soft: rgba(167,139,250,0.15);
-    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-  }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
     line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  .wrap { max-width: 1140px; margin: 0 auto; padding: 40px 24px 80px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
-  .badge {
-    width: 30px; height: 30px; border-radius: 9px;
-    background: linear-gradient(135deg, var(--acc1), var(--acc2));
-    color: #fff; display: grid; place-items: center; font-weight: 800;
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(250, 249, 245, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .topnav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #faf9f5;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
   }
   .btn {
-    border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg);
-    padding: 7px 13px; border-radius: 9px; font-size: 12.8px; font-weight: 600;
-    text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    appearance: none;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: inherit;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
   }
-  .btn:hover { border-color: var(--acc1); color: var(--acc1); }
-  .btn-primary { background: var(--acc1); border-color: var(--acc1); color: #fff; }
-  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+  .btn:hover { border-color: var(--hairline-strong); color: var(--ink); background: var(--surface-hover); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #faf9f5;
+  }
+  .btn-primary:hover { background: var(--accent); color: #faf9f5; opacity: 0.9; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 44px 24px 88px; }
+
   .hero {
-    background:
-      radial-gradient(700px 220px at 90% -10%, var(--acc1-soft), transparent 60%),
-      radial-gradient(500px 200px at 10% 110%, var(--acc2-soft), transparent 60%),
-      var(--bg-elev);
-    border: 1px solid var(--border); border-radius: 20px;
-    padding: 30px 32px; box-shadow: var(--shadow); margin-bottom: 28px;
+    padding-bottom: 28px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--hairline);
   }
-  .hero h1 { margin: 0 0 10px; font-size: 29px; line-height: 1.25; letter-spacing: -0.02em; }
-  .hero p { margin: 0 0 16px; color: var(--fg-muted); font-size: 15px; max-width: 860px; }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.18;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    max-width: 28ch;
+  }
+  .hero p {
+    margin: 0 0 20px;
+    color: var(--ink-2);
+    font-size: 15.5px;
+    max-width: 74ch;
+  }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
   .ftab {
-    border: 1px solid var(--border); background: var(--bg-soft); color: var(--fg-muted);
-    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: inherit;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 140ms ease;
   }
-  .ftab.active { background: var(--acc1); border-color: var(--acc1); color: #fff; }
-  .sec-title { font-size: 15px; font-weight: 800; margin: 26px 0 14px; display: flex; align-items: center; gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .ftab:hover { color: var(--ink); border-color: var(--hairline-strong); }
+  .ftab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #faf9f5;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 36px 0 16px;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+  .sec-head span { font-size: 12.5px; color: var(--ink-muted); }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
   .card {
-    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px;
-    padding: 18px; display: flex; flex-direction: column; gap: 10px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 150ms ease;
   }
-  .card:hover { transform: translateY(-2px); border-color: var(--acc1); }
+  .card:hover { border-color: var(--hairline-strong); }
   .card.hidden { display: none; }
-  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-  .pill-blue { background: var(--acc1-soft); color: var(--acc1); }
-  .pill-green { background: var(--acc2-soft); color: var(--acc2); }
-  .pill-amber { background: var(--acc3-soft); color: var(--acc3); }
-  .pill-purple { background: var(--acc4-soft); color: var(--acc4); }
-  .stars { font-size: 12px; font-weight: 700; color: var(--fg-subtle); }
-  .card h2 { margin: 0; font-size: 17.5px; }
-  .card p { margin: 0; color: var(--fg-muted); font-size: 13px; flex: 1; }
-  .card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); }
-  .meta-line { font-size: 11.5px; color: var(--fg-subtle); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-  .foot { margin-top: 40px; text-align: center; font-size: 12.5px; color: var(--fg-subtle); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-accent { background: var(--accent-soft); color: var(--accent); }
+  .tag-sage { background: var(--sage-soft); color: var(--sage); }
+  .tag-ochre { background: var(--ochre-soft); color: var(--ochre); }
+  .stars { font-size: 11.5px; color: var(--ink-muted); }
+  .card h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .card p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.58;
+    flex: 1;
+  }
+  .card img {
+    width: 100%;
+    border-radius: 7px;
+    border: 1px solid var(--hairline);
+    background: var(--canvas);
+    display: block;
+  }
+  .meta-line {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding-top: 4px;
+    border-top: 1px solid var(--hairline);
+  }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .foot {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .foot a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 920px) { .grid-3 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="brand"><span class="badge">G</span><span>repo-speed-guide · Showcase Gallery</span></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn" id="theme-btn" type="button">Dark Mode</button>
-      <a class="btn" href="https://github.com/kaiykk/repo-speed-guide">GitHub Repo →</a>
-    </div>
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">R</span>
+      <span>repo-speed-guide · Showcase Gallery</span>
+    </a>
+    <a class="btn" href="https://github.com/kaiykk/repo-speed-guide">GitHub Repo →</a>
   </div>
+</header>
 
-  <div class="hero">
-    <h1>2026 Flagship Codebase Speed-Guides · Demo Gallery</h1>
+<main class="wrap">
+  <section class="hero">
+    <h1>2026 Flagship Codebase Speed-Guides</h1>
     <p>
-      Every interactive HTML guide below is <strong>100% offline, single-file, zero-CDN</strong>, and deterministically built by <code>scripts/build_guide.py</code> after verifying every cited file path directly against the real repository checkout (~129,000+ total files across 6 repositories, 1,000,000+ combined GitHub stars).
-      <br />下方 6 个 2026 年现象级高复杂度仓库（覆盖学习评测、插件工具、个人/企业产品与 Jev 生态）均经过源码实查与 100% 路径核验，点击即可在线交互体验。
+      Every interactive HTML guide below is <strong>100% offline, single-file, zero-CDN</strong>, deterministically built by <code>scripts/build_guide.py</code> after verifying every cited file path directly against the real repository checkout (~129,000+ total files across 6 repositories).
+      <br />下方 6 个 2026 年高复杂度开源仓（覆盖学习评测、插件工具、个人/企业产品与 Jev 生态）均经源码实查与 100% 路径核验，点击即可在线交互体验。
     </p>
     <div class="filters" id="filters">
       <button class="ftab active" data-cat="all" type="button">All 6 Repos · 全部</button>
@@ -104,112 +270,112 @@
       <button class="ftab" data-cat="tool" type="button">Tool &amp; Harness · 工具引擎</button>
       <button class="ftab" data-cat="product" type="button">Product &amp; App · 完整产品</button>
     </div>
-  </div>
+  </section>
 
-  <div class="sec-title">★ Featured Flagships (Bilingual EN + 中文 · Animated Live Previews)</div>
+  <div class="sec-head">
+    <h2>Featured Flagships</h2>
+    <span>Bilingual EN + 中文 · Animated Live Previews</span>
+  </div>
   <div class="grid-3">
-    <div class="card" data-cat="learning">
+    <article class="card" data-cat="learning">
       <div class="card-top">
-        <span class="pill pill-blue">Learning · Memory Engine</span>
-        <span class="stars">★ 74.6k · 5,932 files</span>
+        <span class="tag tag-accent">Learning · Memory Engine</span>
+        <span class="stars mono">★ 74.6k · 5,932 files</span>
       </div>
-      <h2>hindsightai/hindsight</h2>
+      <h3>hindsightai/hindsight</h3>
       <img src="assets/hindsight-live.webp" alt="Hindsight animated live architecture panel" />
       <p>PostgreSQL-native biomimetic agent memory engine with 4-arm SQL recall and an open 0.8B System-1 decision model (94.6% LongMemEval-S, 64.1% BEAM 10M).</p>
-      <div class="meta-line">74/74 repo paths verified · learning mode</div>
+      <div class="meta-line mono">74/74 repo paths verified · learning mode</div>
       <div class="actions">
         <a class="btn btn-primary" href="demos/hindsight.html">English Demo →</a>
         <a class="btn" href="demos/hindsight.zh.html">中文版</a>
       </div>
-    </div>
+    </article>
 
-    <div class="card" data-cat="tool">
+    <article class="card" data-cat="tool">
       <div class="card-top">
-        <span class="pill pill-purple">Tool · Plugin Harness</span>
-        <span class="stars">★ 297k · 26,065 files</span>
+        <span class="tag tag-ochre">Tool · Plugin Harness</span>
+        <span class="stars mono">★ 297k · 26,065 files</span>
       </div>
-      <h2>deepseek-ai/deepseek-harness</h2>
+      <h3>deepseek-ai/deepseek-harness</h3>
       <img src="assets/deepseek-harness-live.webp" alt="DeepSeek Harness animated live architecture panel" />
       <p>Everything-is-a-plugin Cordis IoC agent runtime composed from layered YAML patches, monotonic tool security guards, and immutable Zstd JSONL sessions.</p>
-      <div class="meta-line">93/93 repo paths verified · product mode</div>
+      <div class="meta-line mono">93/93 repo paths verified · product mode</div>
       <div class="actions">
         <a class="btn btn-primary" href="demos/deepseek-harness.html">English Demo →</a>
         <a class="btn" href="demos/deepseek-harness.zh.html">中文版</a>
       </div>
-    </div>
+    </article>
 
-    <div class="card" data-cat="product">
+    <article class="card" data-cat="product">
       <div class="card-top">
-        <span class="pill pill-green">Product · Agent Control Plane</span>
-        <span class="stars">★ 123k · 19,437 files</span>
+        <span class="tag tag-sage">Product · Agent Control Plane</span>
+        <span class="stars mono">★ 123k · 19,437 files</span>
       </div>
-      <h2>paperclipai/paperclip</h2>
+      <h3>paperclipai/paperclip</h3>
       <img src="assets/paperclip-live.webp" alt="Paperclip animated live architecture panel" />
       <p>Self-hosted control plane to run an entire AI-agent company: org charts, coalesced heartbeats, atomic issue locks, 16 runtime adapters, and hard cost ceilings.</p>
-      <div class="meta-line">101/101 repo paths verified · product mode</div>
+      <div class="meta-line mono">101/101 repo paths verified · product mode</div>
       <div class="actions">
         <a class="btn btn-primary" href="demos/paperclip.html">English Demo →</a>
         <a class="btn" href="demos/paperclip.zh.html">中文版</a>
       </div>
-    </div>
+    </article>
   </div>
 
-  <div class="sec-title">🏛️ Curated Collection Cabinet · 收藏品展示柜台（中文深度解读）</div>
+  <div class="sec-head">
+    <h2>Curated Collection Cabinet · 收藏品展示柜台</h2>
+    <span>中文深度解读 · 100% 离线单文件</span>
+  </div>
   <div class="grid-3">
-    <div class="card" data-cat="product">
+    <article class="card" data-cat="product">
       <div class="card-top">
-        <span class="pill pill-green">Product · 个人 AI 网关</span>
-        <span class="stars">★ 396k · 69,807 files</span>
+        <span class="tag tag-sage">Product · 个人 AI 网关</span>
+        <span class="stars mono">★ 396k · 69,807 files</span>
       </div>
-      <h2>openclaw/openclaw</h2>
-      <p>2026 现象级本地常驻个人 AI 助手（小龙虾 🦞）：单一 Gateway 统一收拢 20+ 聊天软件与伴生设备、双层显式配对防社工、可移动 Docker 沙盒与原生 Codex Harness 插件。</p>
-      <div class="meta-line">99/99 源码路径核验 · product mode</div>
+      <h3>openclaw/openclaw</h3>
+      <p>2026 现象级本地常驻个人 AI 助手：单一 Gateway 统一收拢 20+ 聊天软件与伴生设备、双层显式配对防社工、可移动 Docker 沙盒与原生 Codex Harness 插件。</p>
+      <div class="meta-line mono">99/99 源码路径核验 · product mode</div>
       <div class="actions">
         <a class="btn btn-primary" href="demos/openclaw.zh.html">打开中文导览 →</a>
         <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/openclaw.zh.guide.json">JSON</a>
       </div>
-    </div>
+    </article>
 
-    <div class="card" data-cat="tool">
+    <article class="card" data-cat="tool">
       <div class="card-top">
-        <span class="pill pill-amber">SuperAgent · 长程研究/编程</span>
-        <span class="stars">★ 86.6k · 4,986 files</span>
+        <span class="tag tag-ochre">SuperAgent · 长程研究/编程</span>
+        <span class="stars mono">★ 86.6k · 4,986 files</span>
       </div>
-      <h2>bytedance/deer-flow</h2>
+      <h3>bytedance/deer-flow</h3>
       <p>字节从零重写的 v2 长程 SuperAgent Harness：虚路径抽象 7 种多云沙盒、带确定性产物验收的并行子 Agent、围绕 Prefix Cache 设计的 20 层中间件栈与 DeerMem 记忆。</p>
-      <div class="meta-line">80/80 源码路径核验 · product mode</div>
+      <div class="meta-line mono">80/80 源码路径核验 · product mode</div>
       <div class="actions">
         <a class="btn btn-primary" href="demos/deer-flow.zh.html">打开中文导览 →</a>
         <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/deer-flow.zh.guide.json">JSON</a>
       </div>
-    </div>
+    </article>
 
-    <div class="card" data-cat="learning">
+    <article class="card" data-cat="learning">
       <div class="card-top">
-        <span class="pill pill-blue">Jev #1 · System-1 决策引擎</span>
-        <span class="stars">★ 36.4k · 2,491 files</span>
+        <span class="tag tag-accent">Jev #1 · System-1 决策引擎</span>
+        <span class="stars mono">★ 36.4k · 2,491 files</span>
       </div>
-      <h2>NandhaKishorM/laya</h2>
+      <h3>NandhaKishorM/laya</h3>
       <p>GitHub <code>jev</code> 主题第一的开源非自回归决策引擎：<code>[MASK]</code> 槽位 0 生成 Token、TileLang 2.8 ms 极速推理、100% 顺序不变性，以及 Vega 秒级零梯度 TTT 拟合（Banking77 87.5% 反超闭源 Jev）。</p>
-      <div class="meta-line">77/77 源码路径核验 · learning mode</div>
+      <div class="meta-line mono">77/77 源码路径核验 · learning mode</div>
       <div class="actions">
         <a class="btn btn-primary" href="demos/laya.zh.html">打开中文导览 →</a>
         <a class="btn" href="https://github.com/kaiykk/repo-speed-guide/blob/main/examples/laya.zh.guide.json">JSON</a>
       </div>
-    </div>
+    </article>
   </div>
 
-  <div class="foot">
+  <footer class="foot">
     MIT Licensed · Zero-dependency Python 3 standard library · <a href="https://github.com/kaiykk/repo-speed-guide">kaiykk/repo-speed-guide</a>
-  </div>
-</div>
+  </footer>
+</main>
 <script>
-document.getElementById("theme-btn").addEventListener("click", function () {
-  const cur = document.documentElement.getAttribute("data-theme") || "light";
-  const next = cur === "light" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", next);
-  this.textContent = next === "light" ? "Dark Mode" : "Light Mode";
-});
 document.querySelectorAll(".ftab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".ftab").forEach((b) => b.classList.remove("active"));

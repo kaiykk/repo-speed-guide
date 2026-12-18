@@ -12,12 +12,24 @@
     "page_title": "Paperclip — 3-Minute Visual Repo Guide",
     "hero_title": "Paperclip: The Open-Source Control Plane to Manage an Entire AI-Agent Company — Org Charts, Heartbeats & Hard Budgets",
     "hero_lead": "In one sentence: **If OpenClaw or Claude Code is an employee, Paperclip is the company.** Instead of babysitting 20 disconnected terminal tabs, operators define **companies, goal trees, org charts, monthly spend ceilings, and human approval gates** in one self-hosted TypeScript + PostgreSQL app that wakes heterogeneous agents (Claude Code, Codex, Cursor, OpenClaw, Hermes, or custom HTTP/process workers) via **coalesced heartbeats and atomic task locks**.",
-    "theme_default": "dark",
+    "theme_default": "light",
     "pills": [
-      { "text": "Multi-Agent Company Control Plane · App", "tone": "green" },
-      { "text": "TypeScript · Express 5 · React 19 · PG 18", "tone": "blue" },
-      { "text": "123k ★ · 19,437 Files · 16 Runtime Adapters", "tone": "purple" },
-      { "text": "paperclipai/paperclip · v0.3.1", "tone": "neutral" }
+      {
+        "text": "Multi-Agent Company Control Plane · App",
+        "tone": "green"
+      },
+      {
+        "text": "TypeScript · Express 5 · React 19 · PG 18",
+        "tone": "blue"
+      },
+      {
+        "text": "123k ★ · 19,437 Files · 16 Runtime Adapters",
+        "tone": "purple"
+      },
+      {
+        "text": "paperclipai/paperclip · v0.3.1",
+        "tone": "neutral"
+      }
     ]
   },
   "example": {
@@ -76,7 +88,11 @@
             "title": "1. Goals & Org Chart",
             "sub": "Mission Tree · reportsTo CTE",
             "role": "Models hierarchical company goals (goals.parentId) and agent reporting lines (agents.reportsTo queried via recursive CTE) so every task carries company context.",
-            "files": ["packages/db/src/schema/goals.ts", "packages/db/src/schema/agents.ts", "server/src/services/agents.ts"]
+            "files": [
+              "packages/db/src/schema/goals.ts",
+              "packages/db/src/schema/agents.ts",
+              "server/src/services/agents.ts"
+            ]
           },
           {
             "id": "issues",
@@ -85,7 +101,11 @@
             "title": "2. Issues & Routines",
             "sub": "Single Assignee · Cron/Webhook",
             "role": "Creates company-scoped hierarchical tickets assigned to one agent (or triggered automatically by cron/webhook routines) with strict tenant isolation.",
-            "files": ["packages/db/src/schema/issues.ts", "server/src/services/issues.ts", "server/src/services/routines.ts"]
+            "files": [
+              "packages/db/src/schema/issues.ts",
+              "server/src/services/issues.ts",
+              "server/src/services/routines.ts"
+            ]
           },
           {
             "id": "wakeup",
@@ -94,7 +114,11 @@
             "title": "3. Coalesced Wake Queue",
             "sub": "Idempotent · Zero Wake Storms",
             "role": "Writes durable agent_wakeup_requests with partial unique idempotency indexes and coalescedCount so rapid comment/assignment bursts collapse cleanly into one run.",
-            "files": ["server/src/services/issue-assignment-wakeup.ts", "packages/db/src/schema/agent_wakeup_requests.ts", "server/src/services/heartbeat/queue.ts"]
+            "files": [
+              "server/src/services/issue-assignment-wakeup.ts",
+              "packages/db/src/schema/agent_wakeup_requests.ts",
+              "server/src/services/heartbeat/queue.ts"
+            ]
           },
           {
             "id": "prep",
@@ -103,7 +127,11 @@
             "title": "4. Run Prep & JWT Mint",
             "sub": "Worktree/Sandbox · Scoped JWT",
             "role": "Checks budget reservations, resolves isolated git worktrees or cloud sandboxes, injects Paperclip skills/MCP gateway, and mints a short-lived HS256 run JWT.",
-            "files": ["server/src/services/heartbeat.ts", "server/src/services/heartbeat/run-preparation.ts", "server/src/agent-auth-jwt.ts"]
+            "files": [
+              "server/src/services/heartbeat.ts",
+              "server/src/services/heartbeat/run-preparation.ts",
+              "server/src/agent-auth-jwt.ts"
+            ]
           },
           {
             "id": "adapter",
@@ -112,7 +140,11 @@
             "title": "5. 16 Runtime Adapters",
             "sub": "Claude · Codex · OpenClaw · HTTP",
             "role": "Dispatches via a narrow Drizzle-free contract to local CLIs, remote OpenClaw/Hermes WebSocket gateways, native Rust runnerd, or raw process/HTTP hooks.",
-            "files": ["server/src/adapters/registry.ts", "packages/adapter-utils/src/types.ts", "packages/adapters/claude-local/src/server/execute.ts"]
+            "files": [
+              "server/src/adapters/registry.ts",
+              "packages/adapter-utils/src/types.ts",
+              "packages/adapters/claude-local/src/server/execute.ts"
+            ]
           },
           {
             "id": "settle",
@@ -121,16 +153,51 @@
             "title": "6. Run Settlement, Session Resume & Live Board WebSocket Stream",
             "sub": "Persist sessionParams · Exact numeric(24,7) cost receipts · Live WebSocket React Board",
             "role": "Finalizes heartbeat_runs, saves cross-run session handles, records numeric(24,7) cost_events, and broadcasts live status updates over WebSocket to Dashboard & Issues.",
-            "files": ["server/src/services/heartbeat/run-completion.ts", "server/src/realtime/live-events-ws.ts", "ui/src/pages/Dashboard.tsx"]
+            "files": [
+              "server/src/services/heartbeat/run-completion.ts",
+              "server/src/realtime/live-events-ws.ts",
+              "ui/src/pages/Dashboard.tsx"
+            ]
           }
         ],
         "edges": [
-          { "id": "p1", "from": "org", "to": "issues", "label": "Goal Ancestry" },
-          { "id": "p2", "from": "issues", "to": "wakeup", "label": "Assign / Cron" },
-          { "id": "p3", "from": "wakeup", "to": "prep", "label": "Coalesced Wake" },
-          { "id": "p4", "from": "prep", "to": "adapter", "label": "JWT + Sandbox" },
-          { "id": "p5", "from": "adapter", "to": "settle", "label": "Output + Cost" },
-          { "id": "p6", "from": "settle", "to": "org", "label": "Live Board", "dashed": true }
+          {
+            "id": "p1",
+            "from": "org",
+            "to": "issues",
+            "label": "Goal Ancestry"
+          },
+          {
+            "id": "p2",
+            "from": "issues",
+            "to": "wakeup",
+            "label": "Assign / Cron"
+          },
+          {
+            "id": "p3",
+            "from": "wakeup",
+            "to": "prep",
+            "label": "Coalesced Wake"
+          },
+          {
+            "id": "p4",
+            "from": "prep",
+            "to": "adapter",
+            "label": "JWT + Sandbox"
+          },
+          {
+            "id": "p5",
+            "from": "adapter",
+            "to": "settle",
+            "label": "Output + Cost"
+          },
+          {
+            "id": "p6",
+            "from": "settle",
+            "to": "org",
+            "label": "Live Board",
+            "dashed": true
+          }
         ],
         "steps": [
           {
@@ -196,7 +263,10 @@
             "title": "1. Atomic Issue Checkout",
             "sub": "checkoutRunId · claimEpoch",
             "role": "Prevents two concurrent runs from double-working a ticket via execution locks, lease epochs, statusVersion guards, and X-Paperclip-Run-Id headers.",
-            "files": ["packages/db/src/schema/issues.ts", "server/src/services/issue-execution-policy.ts"]
+            "files": [
+              "packages/db/src/schema/issues.ts",
+              "server/src/services/issue-execution-policy.ts"
+            ]
           },
           {
             "id": "ledger",
@@ -205,7 +275,11 @@
             "title": "2. Budget & Cost Ledger",
             "sub": "numeric(24,7) · Reservations",
             "role": "Tracks exact spend across company/agent/project/model with idempotent receipt hashes and pre-run reservationCents so parallel runs cannot overshoot together.",
-            "files": ["packages/db/src/schema/cost_events.ts", "packages/db/src/schema/budget_policies.ts", "server/src/services/budgets.ts"]
+            "files": [
+              "packages/db/src/schema/cost_events.ts",
+              "packages/db/src/schema/budget_policies.ts",
+              "server/src/services/budgets.ts"
+            ]
           },
           {
             "id": "breaker",
@@ -214,7 +288,11 @@
             "title": "3. Hard-Stop Auto-Pause",
             "sub": "Fenced Worker · Cancel Runs",
             "role": "When monthly/lifetime spend breaches a policy ceiling, budget-enforcement-worker atomically pauses the scope, bumps enforcementVersion, and cancels active/queued runs.",
-            "files": ["server/src/services/budget-enforcement-worker.ts", "packages/db/src/schema/budget_incidents.ts", "server/src/services/agent-lifecycle.ts"]
+            "files": [
+              "server/src/services/budget-enforcement-worker.ts",
+              "packages/db/src/schema/budget_incidents.ts",
+              "server/src/services/agent-lifecycle.ts"
+            ]
           },
           {
             "id": "approvals",
@@ -223,7 +301,11 @@
             "title": "4. Human Approval Gates",
             "sub": "Override · Hire · MCP Gateway",
             "role": "Auto-opens budget_override_required tickets alongside hire_agent, plan reviews, and governed MCP tool calls (Allowed / Ask first / Off).",
-            "files": ["packages/db/src/schema/approvals.ts", "server/src/services/approvals.ts", "server/src/services/tool-gateway.ts"]
+            "files": [
+              "packages/db/src/schema/approvals.ts",
+              "server/src/services/approvals.ts",
+              "server/src/services/tool-gateway.ts"
+            ]
           },
           {
             "id": "resolve",
@@ -232,7 +314,11 @@
             "title": "5. Board Review & Resume",
             "sub": "Approve / Revise · Wake Agents",
             "role": "Operators review diffs, costs, and requests in the React Approvals/Costs UI; approving lifts holds (resumeScopeFromBudget) and wakes stalled agents.",
-            "files": ["server/src/routes/approvals.ts", "ui/src/pages/Approvals.tsx", "ui/src/pages/Costs.tsx"]
+            "files": [
+              "server/src/routes/approvals.ts",
+              "ui/src/pages/Approvals.tsx",
+              "ui/src/pages/Costs.tsx"
+            ]
           },
           {
             "id": "audit",
@@ -241,16 +327,51 @@
             "title": "6. Redacted Activity Log, Human Attribution & Isolated Plugin Event Bus",
             "sub": "actorType + agentId + runId + responsibleUserId · Out-of-process JSON-RPC plugin workers",
             "role": "Every mutating route and governance transition records a redacted activity_log row with responsible-human attribution and dispatches domain events to isolated plugin workers.",
-            "files": ["packages/db/src/schema/activity_log.ts", "server/src/services/activity-log.ts", "server/src/services/plugin-worker-manager.ts"]
+            "files": [
+              "packages/db/src/schema/activity_log.ts",
+              "server/src/services/activity-log.ts",
+              "server/src/services/plugin-worker-manager.ts"
+            ]
           }
         ],
         "edges": [
-          { "id": "g1", "from": "lock", "to": "ledger", "label": "Reserve Cap" },
-          { "id": "g2", "from": "ledger", "to": "breaker", "label": "Cap Breach" },
-          { "id": "g3", "from": "breaker", "to": "approvals", "label": "Pause & Ticket" },
-          { "id": "g4", "from": "approvals", "to": "resolve", "label": "Board Review" },
-          { "id": "g5", "from": "resolve", "to": "audit", "label": "Resume & Log" },
-          { "id": "g6", "from": "audit", "to": "lock", "label": "Unblock Queue", "dashed": true }
+          {
+            "id": "g1",
+            "from": "lock",
+            "to": "ledger",
+            "label": "Reserve Cap"
+          },
+          {
+            "id": "g2",
+            "from": "ledger",
+            "to": "breaker",
+            "label": "Cap Breach"
+          },
+          {
+            "id": "g3",
+            "from": "breaker",
+            "to": "approvals",
+            "label": "Pause & Ticket"
+          },
+          {
+            "id": "g4",
+            "from": "approvals",
+            "to": "resolve",
+            "label": "Board Review"
+          },
+          {
+            "id": "g5",
+            "from": "resolve",
+            "to": "audit",
+            "label": "Resume & Log"
+          },
+          {
+            "id": "g6",
+            "from": "audit",
+            "to": "lock",
+            "label": "Unblock Queue",
+            "dashed": true
+          }
         ],
         "steps": [
           {
@@ -316,8 +437,17 @@
         "why_body": "Every adapter implements one minimal, DB-free interface (`AdapterExecutionContext` → `AdapterExecutionResult` + `AdapterSessionCodec`) in `packages/adapter-utils/src/types.ts`. Because core never absorbs vendor-specific logic (`rules/prefer-plugins-over-core.mdc`), one company org chart can mix a Claude Code engineer, a Codex reviewer, and an OpenClaw ops agent under the exact same tickets, budgets, and audit logs.",
         "copy_title": "💡 Pattern to Steal for Your Product",
         "copy_body": "If you are building multi-agent orchestration, **own state, locking, budgets, and approvals—not the LLM loop**. Let external runtimes plug in via a stateless context/result + session-resume codec so your platform rides every new model/CLI wave automatically.",
-        "source_files": ["packages/adapter-utils/src/types.ts", "server/src/adapters/registry.ts", "server/src/adapters/builtin-adapter-types.ts", "server/src/services/plugin-worker-manager.ts"],
-        "doc_refs": ["doc/GOAL.md", "doc/plugins/PLUGIN_SPEC.md", "rules/prefer-plugins-over-core.mdc"]
+        "source_files": [
+          "packages/adapter-utils/src/types.ts",
+          "server/src/adapters/registry.ts",
+          "server/src/adapters/builtin-adapter-types.ts",
+          "server/src/services/plugin-worker-manager.ts"
+        ],
+        "doc_refs": [
+          "doc/GOAL.md",
+          "doc/plugins/PLUGIN_SPEC.md",
+          "rules/prefer-plugins-over-core.mdc"
+        ]
       },
       {
         "title": "Database-Enforced Concurrency: Coalesced Wakeups + Atomic Issue Checkout + Run-Scoped JWTs",
@@ -326,8 +456,16 @@
         "why_body": "`agent_wakeup_requests` uses partial unique idempotency indexes and `coalescedCount` to collapse rapid bursts into a single wake. `issues` enforces single-assignee ownership plus `checkoutRunId`, `executionRunId`, `claimEpoch`, and `statusVersion`. Every spawned adapter receives a short-lived `PAPERCLIP_API_KEY` JWT bound to that run so all API mutations are cryptographically attributed to one execution.",
         "copy_title": "💡 Pattern to Steal for Your Product",
         "copy_body": "Never coordinate autonomous workers with in-memory event emitters alone. Put **coalesced wake queues** and **compare-and-swap task leases (`claimEpoch`)** directly in your database, and mint per-run credentials instead of sharing static admin keys.",
-        "source_files": ["packages/db/src/schema/issues.ts", "packages/db/src/schema/agent_wakeup_requests.ts", "server/src/services/heartbeat/queue.ts", "server/src/agent-auth-jwt.ts"],
-        "doc_refs": ["AGENTS.md", "doc/PRODUCT.md"]
+        "source_files": [
+          "packages/db/src/schema/issues.ts",
+          "packages/db/src/schema/agent_wakeup_requests.ts",
+          "server/src/services/heartbeat/queue.ts",
+          "server/src/agent-auth-jwt.ts"
+        ],
+        "doc_refs": [
+          "AGENTS.md",
+          "doc/PRODUCT.md"
+        ]
       },
       {
         "title": "Hard Monthly Cost Ceilings as a Control-Plane Invariant (Not Just a Dashboard Chart)",
@@ -336,8 +474,16 @@
         "why_body": "Before launching a run, `budgets.ts` checks `reservationCents` so concurrent runs cannot collectively blow a ceiling. When spend trips `hardStopEnabled`, `budget-enforcement-worker.ts` atomically pauses the scope, bumps `enforcementVersion` to cancel queued/active work, and inserts a `budget_override_required` row into the same human approval loop used for hiring and `Ask first` MCP tool calls.",
         "copy_title": "💡 Pattern to Steal for Your Product",
         "copy_body": "Treat token spend like a **rate-limited bank balance with pre-authorization holds**, not post-hoc billing logs—and wire budget breaches directly into your human-in-the-loop approval queue.",
-        "source_files": ["packages/db/src/schema/budget_policies.ts", "packages/db/src/schema/cost_events.ts", "server/src/services/budgets.ts", "server/src/services/budget-enforcement-worker.ts"],
-        "doc_refs": ["README.md", "doc/DATABASE.md"]
+        "source_files": [
+          "packages/db/src/schema/budget_policies.ts",
+          "packages/db/src/schema/cost_events.ts",
+          "server/src/services/budgets.ts",
+          "server/src/services/budget-enforcement-worker.ts"
+        ],
+        "doc_refs": [
+          "README.md",
+          "doc/DATABASE.md"
+        ]
       }
     ]
   },
@@ -352,48 +498,83 @@
         "tone": "purple",
         "name": "One-Command Local or Private Onboard",
         "desc": "Run `npx paperclipai@latest onboard --yes` to boot embedded PostgreSQL 18, apply Drizzle migrations, and open the Board UI on `:3100`.",
-        "chips": ["CLI: `cli/src/commands/onboard.ts`", "Zero external Postgres needed"],
-        "source_files": ["cli/src/commands/onboard.ts", "server/src/index.ts"]
+        "chips": [
+          "CLI: `cli/src/commands/onboard.ts`",
+          "Zero external Postgres needed"
+        ],
+        "source_files": [
+          "cli/src/commands/onboard.ts",
+          "server/src/index.ts"
+        ]
       },
       {
         "badge": "Step 2",
         "tone": "blue",
         "name": "Create Company & Hierarchical Goal Tree",
         "desc": "Define top-level company missions and sub-goals, or import a portable company/team template package.",
-        "chips": ["UI: `ui/src/pages/Goals.tsx`", "Portable exports supported"],
-        "source_files": ["ui/src/pages/Goals.tsx", "server/src/services/company-portability.ts"]
+        "chips": [
+          "UI: `ui/src/pages/Goals.tsx`",
+          "Portable exports supported"
+        ],
+        "source_files": [
+          "ui/src/pages/Goals.tsx",
+          "server/src/services/company-portability.ts"
+        ]
       },
       {
         "badge": "Step 3",
         "tone": "blue",
         "name": "Hire Agents into the Org Chart",
         "desc": "Assign roles, reporting lines (`reportsTo`), and any of 16 runtime adapters; gate new hires through board approval if enabled.",
-        "chips": ["Org: `ui/src/pages/OrgChart.production.tsx`", "Mix Claude, Codex & OpenClaw"],
-        "source_files": ["ui/src/pages/OrgChart.production.tsx", "server/src/services/agent-lifecycle.ts"]
+        "chips": [
+          "Org: `ui/src/pages/OrgChart.production.tsx`",
+          "Mix Claude, Codex & OpenClaw"
+        ],
+        "source_files": [
+          "ui/src/pages/OrgChart.production.tsx",
+          "server/src/services/agent-lifecycle.ts"
+        ]
       },
       {
         "badge": "Step 4",
         "tone": "green",
         "name": "Assign Issues & Schedule Cron/Webhook Routines",
         "desc": "Assign tickets or configure recurring routines; Paperclip coalesces heartbeats and spins up isolated git worktrees or cloud sandboxes.",
-        "chips": ["Issues: `ui/src/pages/Issues.tsx`", "Atomic checkout locks"],
-        "source_files": ["ui/src/pages/Issues.tsx", "server/src/services/routines.ts"]
+        "chips": [
+          "Issues: `ui/src/pages/Issues.tsx`",
+          "Atomic checkout locks"
+        ],
+        "source_files": [
+          "ui/src/pages/Issues.tsx",
+          "server/src/services/routines.ts"
+        ]
       },
       {
         "badge": "Step 5",
         "tone": "amber",
         "name": "Supervise Live Runs, Approvals & Hard Caps",
         "desc": "Watch WebSocket run streams on the Dashboard; approve hires, `Ask first` MCP tool calls, or budget overrides in `Approvals` and `Costs`.",
-        "chips": ["Live WS: `server/src/realtime/live-events-ws.ts`", "Auto-pause on cap breach"],
-        "source_files": ["server/src/realtime/live-events-ws.ts", "ui/src/pages/Approvals.tsx"]
+        "chips": [
+          "Live WS: `server/src/realtime/live-events-ws.ts`",
+          "Auto-pause on cap breach"
+        ],
+        "source_files": [
+          "server/src/realtime/live-events-ws.ts",
+          "ui/src/pages/Approvals.tsx"
+        ]
       },
       {
         "badge": "Step 6",
         "tone": "amber",
         "name": "Audit Every Mutation & Roll Back Bad Configs",
         "desc": "Inspect redacted `activity_log` attributed to responsible humans and `runId`, or roll back agent config revisions in one click.",
-        "chips": ["Audit: `server/src/services/activity-log.ts`", "Revisioned agent configs"],
-        "source_files": ["server/src/services/activity-log.ts"]
+        "chips": [
+          "Audit: `server/src/services/activity-log.ts`",
+          "Revisioned agent configs"
+        ],
+        "source_files": [
+          "server/src/services/activity-log.ts"
+        ]
       }
     ],
     "boundaries_title": "External Dependencies, Governance Controls & Known Limits",
@@ -403,27 +584,72 @@
         "id": "deps",
         "label": "🔌 External Dependencies",
         "items": [
-          { "title": "Node.js 24.11+ & Embedded or External PostgreSQL", "badge": "Runtime", "badge_tone": "blue", "desc": "Ships embedded PostgreSQL 18 locally with zero setup; production supports external Postgres/Supabase + S3 storage; Rust toolchain only if building runnerd from source." },
-          { "title": "Bring-Your-Own Agent CLIs or Gateways", "badge": "Adapters", "badge_tone": "purple", "desc": "Requires your own API keys or subscriptions for local CLIs (claude, codex, cursor, opencode) or remote gateways (OpenClaw, Hermes)." },
-          { "title": "Optional Cloud Sandbox Plugins", "badge": "Execution", "badge_tone": "green", "desc": "Supports local git worktrees out of the box, plus optional E2B, Cloudflare, Daytona, Modal, Novita, boxd, exe.dev, and Kubernetes sandboxes." }
+          {
+            "title": "Node.js 24.11+ & Embedded or External PostgreSQL",
+            "badge": "Runtime",
+            "badge_tone": "blue",
+            "desc": "Ships embedded PostgreSQL 18 locally with zero setup; production supports external Postgres/Supabase + S3 storage; Rust toolchain only if building runnerd from source."
+          },
+          {
+            "title": "Bring-Your-Own Agent CLIs or Gateways",
+            "badge": "Adapters",
+            "badge_tone": "purple",
+            "desc": "Requires your own API keys or subscriptions for local CLIs (claude, codex, cursor, opencode) or remote gateways (OpenClaw, Hermes)."
+          },
+          {
+            "title": "Optional Cloud Sandbox Plugins",
+            "badge": "Execution",
+            "badge_tone": "green",
+            "desc": "Supports local git worktrees out of the box, plus optional E2B, Cloudflare, Daytona, Modal, Novita, boxd, exe.dev, and Kubernetes sandboxes."
+          }
         ]
       },
       {
         "id": "safety",
         "label": "🛡️ Governance & Guardrails",
         "items": [
-          { "title": "Multi-Scope Hard Budgets & Pre-Run Holds", "badge": "Cost Cap", "badge_tone": "green", "desc": "Enforces company/agent/project limits with reservationCents, unpriced-usage blocking, and automatic run cancellation on breach." },
-          { "title": "Unified Approval & MCP Tool Gateway", "badge": "Human Gate", "badge_tone": "blue", "desc": "Gates agent hiring, budget overrides, plan reviews, and per-action MCP tool policies (Allowed / Ask first / Off) in one audit trail." },
-          { "title": "Multi-Tenant Auth, Private ACLs & Run JWTs", "badge": "Isolation", "badge_tone": "purple", "desc": "Loopback local_trusted default or authenticated Better Auth + RBAC + Origin CSRF guard, strict companyId scoping, and audited ?breakGlass=true private reads." }
+          {
+            "title": "Multi-Scope Hard Budgets & Pre-Run Holds",
+            "badge": "Cost Cap",
+            "badge_tone": "green",
+            "desc": "Enforces company/agent/project limits with reservationCents, unpriced-usage blocking, and automatic run cancellation on breach."
+          },
+          {
+            "title": "Unified Approval & MCP Tool Gateway",
+            "badge": "Human Gate",
+            "badge_tone": "blue",
+            "desc": "Gates agent hiring, budget overrides, plan reviews, and per-action MCP tool policies (Allowed / Ask first / Off) in one audit trail."
+          },
+          {
+            "title": "Multi-Tenant Auth, Private ACLs & Run JWTs",
+            "badge": "Isolation",
+            "badge_tone": "purple",
+            "desc": "Loopback local_trusted default or authenticated Better Auth + RBAC + Origin CSRF guard, strict companyId scoping, and audited ?breakGlass=true private reads."
+          }
         ]
       },
       {
         "id": "limits",
         "label": "⚠️ Known Limits & Trade-offs",
         "items": [
-          { "title": "Brief Budget Overshoot Possible on In-Flight Turns", "badge": "Metering Lag", "badge_tone": "amber", "desc": "Hard stops enforce on reported/recorded spend; an already in-flight LLM turn or delayed usage callback can slightly overshoot before cancellation lands." },
-          { "title": "Trusted-Agent Privacy Model (Not OS DLP)", "badge": "Privacy", "badge_tone": "red", "desc": "Private-task ACLs control API visibility, not OS DLP—an agent authorized to execute a private ticket is trusted not to leak data into shared files or external tools." },
-          { "title": "Same-Origin Plugin UI & Single-Node Dynamic Installs", "badge": "Plugins", "badge_tone": "neutral", "desc": "Plugin UI bundles run as trusted same-origin JS inside the main app, and dynamic npm plugin installs target single-node persistent self-hosted deployments." }
+          {
+            "title": "Brief Budget Overshoot Possible on In-Flight Turns",
+            "badge": "Metering Lag",
+            "badge_tone": "amber",
+            "desc": "Hard stops enforce on reported/recorded spend; an already in-flight LLM turn or delayed usage callback can slightly overshoot before cancellation lands."
+          },
+          {
+            "title": "Trusted-Agent Privacy Model (Not OS DLP)",
+            "badge": "Privacy",
+            "badge_tone": "red",
+            "desc": "Private-task ACLs control API visibility, not OS DLP—an agent authorized to execute a private ticket is trusted not to leak data into shared files or external tools."
+          },
+          {
+            "title": "Same-Origin Plugin UI & Single-Node Dynamic Installs",
+            "badge": "Plugins",
+            "badge_tone": "neutral",
+            "desc": "Plugin UI bundles run as trusted same-origin JS inside the main app, and dynamic npm plugin installs target single-node persistent self-hosted deployments."
+          }
         ]
       }
     ]
@@ -438,22 +664,41 @@
         {
           "name": "1. Heartbeat Scheduler & Wakeup Queue",
           "role": "Coalesced wakeups, workspace/JWT run preparation, adapter dispatch, and completion settlement.",
-          "files": ["server/src/services/heartbeat.ts", "server/src/services/heartbeat/queue.ts", "server/src/services/heartbeat/runtime-execution.ts", "server/src/agent-auth-jwt.ts"]
+          "files": [
+            "server/src/services/heartbeat.ts",
+            "server/src/services/heartbeat/queue.ts",
+            "server/src/services/heartbeat/runtime-execution.ts",
+            "server/src/agent-auth-jwt.ts"
+          ]
         },
         {
           "name": "2. Issues, Atomic Checkout & Org Chart",
           "role": "Hierarchical goals, recursive CTE reporting lines, single-assignee tickets, and lease locks.",
-          "files": ["server/src/services/issues.ts", "server/src/services/issue-execution-policy.ts", "server/src/services/agents.ts", "server/src/services/goals.ts"]
+          "files": [
+            "server/src/services/issues.ts",
+            "server/src/services/issue-execution-policy.ts",
+            "server/src/services/agents.ts",
+            "server/src/services/goals.ts"
+          ]
         },
         {
           "name": "3. Hard Budgets, Approvals & Audit Log",
           "role": "Pre-run reservations, fenced auto-pause enforcement worker, approval gates, and redacted attribution.",
-          "files": ["server/src/services/budgets.ts", "server/src/services/budget-enforcement-worker.ts", "server/src/services/approvals.ts", "server/src/services/activity-log.ts"]
+          "files": [
+            "server/src/services/budgets.ts",
+            "server/src/services/budget-enforcement-worker.ts",
+            "server/src/services/approvals.ts",
+            "server/src/services/activity-log.ts"
+          ]
         },
         {
           "name": "4. Drizzle PostgreSQL Schema (~200+ Tables)",
           "role": "The true source of truth for multi-company tenancy, locks, budgets, incidents, and audit trails.",
-          "files": ["packages/db/src/schema/index.ts", "packages/db/src/schema/issues.ts", "packages/db/src/schema/budget_policies.ts"]
+          "files": [
+            "packages/db/src/schema/index.ts",
+            "packages/db/src/schema/issues.ts",
+            "packages/db/src/schema/budget_policies.ts"
+          ]
         }
       ]
     },
@@ -464,17 +709,27 @@
         {
           "name": "16 Runtime Adapters & Plugin Worker Host",
           "role": "Drizzle-free adapter contract, local CLI/gateway adapters, and out-of-process JSON-RPC plugins.",
-          "files": ["packages/adapter-utils/src/types.ts", "server/src/adapters/registry.ts", "server/src/services/plugin-worker-manager.ts"]
+          "files": [
+            "packages/adapter-utils/src/types.ts",
+            "server/src/adapters/registry.ts",
+            "server/src/services/plugin-worker-manager.ts"
+          ]
         },
         {
           "name": "React 19 Board UI & Onboarding CLI",
           "role": "Dashboard, OrgChart, Issues, Approvals, Costs views plus `paperclipai` CLI wizard.",
-          "files": ["ui/src/App.tsx", "ui/src/pages/Dashboard.tsx", "cli/src/index.ts"]
+          "files": [
+            "ui/src/App.tsx",
+            "ui/src/pages/Dashboard.tsx",
+            "cli/src/index.ts"
+          ]
         },
         {
           "name": "Optional Native Rust Runner (`paperclip-runnerd`)",
           "role": "High-performance local execution daemon with protocol packs.",
-          "files": ["packages/paperclip-runner/runner/Cargo.toml"]
+          "files": [
+            "packages/paperclip-runner/runner/Cargo.toml"
+          ]
         }
       ]
     },
@@ -500,7 +755,13 @@
   "comparison": {
     "title": "Competitive Landscape: Paperclip vs OpenClaw vs CrewAI / AutoGen vs Linear / Jira",
     "subtitle": "Paperclip occupies the “AI Company Control Plane” layer — complementing individual agents rather than replacing them.",
-    "columns": ["Product / Tool", "Core Abstraction", "Agent Runtime Model", "Cost & Governance", "When to Pick It"],
+    "columns": [
+      "Product / Tool",
+      "Core Abstraction",
+      "Agent Runtime Model",
+      "Cost & Governance",
+      "When to Pick It"
+    ],
     "rows": [
       {
         "name": "Paperclip (This Repo)",
@@ -551,31 +812,50 @@
     "steps": [
       {
         "label": "Product model & 5 core invariants",
-        "files": ["doc/GOAL.md", "AGENTS.md"],
+        "files": [
+          "doc/GOAL.md",
+          "AGENTS.md"
+        ],
         "desc": "Lock in the control-plane vs execution split: single-assignee, atomic checkout, approvals, hard budgets, and audit.",
         "time": "~5 min"
       },
       {
         "label": "PostgreSQL schema as source of truth",
-        "files": ["packages/db/src/schema/issues.ts", "packages/db/src/schema/agent_wakeup_requests.ts", "packages/db/src/schema/budget_policies.ts"],
+        "files": [
+          "packages/db/src/schema/issues.ts",
+          "packages/db/src/schema/agent_wakeup_requests.ts",
+          "packages/db/src/schema/budget_policies.ts"
+        ],
         "desc": "See how `checkoutRunId`, `claimEpoch`, coalesced wakeups, and `enforcementVersion` live directly in Postgres.",
         "time": "~6 min"
       },
       {
         "label": "Heartbeat & narrow adapter boundary",
-        "files": ["packages/adapter-utils/src/types.ts", "server/src/adapters/builtin-adapter-types.ts", "server/src/services/heartbeat/runtime-execution.ts"],
+        "files": [
+          "packages/adapter-utils/src/types.ts",
+          "server/src/adapters/builtin-adapter-types.ts",
+          "server/src/services/heartbeat/runtime-execution.ts"
+        ],
         "desc": "Study how 16 radically different local CLIs and remote gateways fit behind one Drizzle-free interface.",
         "time": "~7 min"
       },
       {
         "label": "Financial circuit-breaker & approvals",
-        "files": ["server/src/services/budget-enforcement-worker.ts", "server/src/services/approvals.ts", "server/src/services/activity-log.ts"],
+        "files": [
+          "server/src/services/budget-enforcement-worker.ts",
+          "server/src/services/approvals.ts",
+          "server/src/services/activity-log.ts"
+        ],
         "desc": "Trace how hard budget breaches auto-pause scopes, cancel work, open override approvals, and attribute humans.",
         "time": "~7 min"
       },
       {
         "label": "App wiring, plugin isolation & Board UI",
-        "files": ["server/src/app.ts", "server/src/services/plugin-worker-manager.ts", "ui/src/App.tsx"],
+        "files": [
+          "server/src/app.ts",
+          "server/src/services/plugin-worker-manager.ts",
+          "ui/src/App.tsx"
+        ],
         "desc": "Connect Express 5 routes, out-of-process JSON-RPC plugin workers, and the React 19 board views.",
         "time": "~5 min"
       }

@@ -6,10 +6,10 @@
 
 [English](README.md) · **简体中文**
 
-[![在线收藏柜台](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E6%94%B6%E8%97%8F%E6%9F%9C%E5%8F%B0-6%20%E4%B8%AA%202026%20%E9%A1%B6%E6%B5%81%E4%BB%93-2563eb?style=flat-square)](https://kaiykk.github.io/repo-speed-guide/)
+[![在线收藏柜台](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E6%94%B6%E8%97%8F%E6%9F%9C%E5%8F%B0-6%20%E4%B8%AA%202026%20%E9%A1%B6%E6%B5%81%E4%BB%93-c84918?style=flat-square)](https://kaiykk.github.io/repo-speed-guide/)
 [![CI](https://github.com/kaiykk/repo-speed-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/kaiykk/repo-speed-guide/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E9%9B%B6%E4%BE%9D%E8%B5%96-0f9d7a?style=flat-square)](scripts/build_guide.py)
-[![License: MIT](https://img.shields.io/badge/License-MIT-7c3aed?style=flat-square)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E9%9B%B6%E4%BE%9D%E8%B5%96-2b7a53?style=flat-square)](scripts/build_guide.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4c4b46?style=flat-square)](LICENSE)
 
 [进入 6 仓收藏展示柜台](https://kaiykk.github.io/repo-speed-guide/) · [Hindsight（学习评测）](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html) · [DeepSeek Harness（工具引擎）](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html) · [Paperclip（多 Agent 产品）](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html)
 
@@ -19,17 +19,19 @@
 
 ### 动态预览 — 3 大 2026 标杆仓库（学习评测 · 工具引擎 · 完整产品）
 
-| 学习与评测（`hindsightai/hindsight` · 浅色信息图风） | 开发工具 / Harness（`deepseek-ai/deepseek-harness` · 暗色面板风） |
-| --- | --- |
-| [![Hindsight 活架构动态图](docs/assets/hindsight-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html) | [![DeepSeek Harness 活架构动态图](docs/assets/deepseek-harness-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html) |
-| <sub>**5,932 文件 → 3 分钟看透** · 74/74 路径核验 · [打开中文版](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html) · [English](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html)</sub> | <sub>**26,065 文件 → 3 分钟看透** · 93/93 路径核验 · [打开中文版](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html) · [English](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html)</sub> |
-
 <div align="center">
 
-| 完整产品控制面（`paperclipai/paperclip` · 19,437 文件 → 101/101 路径核验） |
-| --- |
-| [![Paperclip 活架构动态图](docs/assets/paperclip-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html) |
-| <sub>**AI 公司多 Agent 协同控制面** · [打开中文版](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html) · [English](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html) · [逛完整 6 仓收藏柜台 →](https://kaiykk.github.io/repo-speed-guide/)</sub> |
+**1. 学习与评测 · [`hindsightai/hindsight`](https://github.com/hindsightai/hindsight)**（5,932 文件 → 74/74 路径核验 · [打开中文版](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html) · [English](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.html)）
+
+[![Hindsight 活架构动态图](docs/assets/hindsight-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/hindsight.zh.html)
+
+**2. 开发工具 / Harness · [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness)**（26,065 文件 → 93/93 路径核验 · [打开中文版](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html) · [English](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.html)）
+
+[![DeepSeek Harness 活架构动态图](docs/assets/deepseek-harness-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/deepseek-harness.zh.html)
+
+**3. 完整产品控制面 · [`paperclipai/paperclip`](https://github.com/paperclipai/paperclip)**（19,437 文件 → 101/101 路径核验 · [打开中文版](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html) · [English](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.html) · [逛完整 6 仓收藏柜台 →](https://kaiykk.github.io/repo-speed-guide/)）
+
+[![Paperclip 活架构动态图](docs/assets/paperclip-live.webp)](https://kaiykk.github.io/repo-speed-guide/demos/paperclip.zh.html)
 
 </div>
 
@@ -113,15 +115,14 @@ python3 scripts/build_guide.py \
 python3 scripts/record_webp.py \
   --html ./paperclip-guide.html \
   --out ./paperclip-live.webp \
-  --theme dark
+  --theme light
 ```
 
 ---
 
-## 致谢
+## 示例来源说明
 
-- 「轻量 Agent Skill + 单 JSON 配置 + 会动的活架构面板」的设计哲学深受 [**ythx-101/live-panel-skill**](https://github.com/ythx-101/live-panel-skill) 启发。
-- 收藏柜台的 6 份真实解读示例分别基于 [**hindsightai/hindsight**](https://github.com/hindsightai/hindsight)、[**deepseek-ai/deepseek-harness**](https://github.com/deepseek-ai/deepseek-harness)、[**paperclipai/paperclip**](https://github.com/paperclipai/paperclip)、[**openclaw/openclaw**](https://github.com/openclaw/openclaw)、[**bytedance/deer-flow**](https://github.com/bytedance/deer-flow) 与 [**NandhaKishorM/laya**](https://github.com/NandhaKishorM/laya)，原项目版权归各自作者所有。
+收藏柜台的 6 份真实解读示例分别基于 [**hindsightai/hindsight**](https://github.com/hindsightai/hindsight)、[**deepseek-ai/deepseek-harness**](https://github.com/deepseek-ai/deepseek-harness)、[**paperclipai/paperclip**](https://github.com/paperclipai/paperclip)、[**openclaw/openclaw**](https://github.com/openclaw/openclaw)、[**bytedance/deer-flow**](https://github.com/bytedance/deer-flow) 与 [**NandhaKishorM/laya**](https://github.com/NandhaKishorM/laya)，原项目版权归各自作者所有。
 
 ## 开源协议
 
